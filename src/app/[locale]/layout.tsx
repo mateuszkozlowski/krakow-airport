@@ -59,6 +59,12 @@ export default async function LocaleLayout({
             </a>{" "}
             · <a href="https://www.krakowairport.pl/">Kraków Airport</a>
           </p>
+          <p>
+            {locale === "pl" ? "Autor:" : "Created by:"}{" "}
+            <a href="https://mateuszkozlowski.xyz" rel="author">
+              Mateusz Kozłowski
+            </a>
+          </p>
         </footer>
       </div>
     </LanguageProvider>
