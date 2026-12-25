@@ -7,6 +7,7 @@ import { ArrowBendRightUpIcon } from "@phosphor-icons/react/dist/ssr/ArrowBendRi
 import { ArrowUpRightIcon } from "@phosphor-icons/react/dist/ssr/ArrowUpRight";
 import { ArrowUUpLeftIcon } from "@phosphor-icons/react/dist/ssr/ArrowUUpLeft";
 import { BellIcon } from "@phosphor-icons/react/dist/ssr/Bell";
+import { BinocularsIcon } from "@phosphor-icons/react/dist/ssr/Binoculars";
 import { CalendarBlankIcon } from "@phosphor-icons/react/dist/ssr/CalendarBlank";
 import { CheckCircleIcon } from "@phosphor-icons/react/dist/ssr/CheckCircle";
 import { CloudIcon } from "@phosphor-icons/react/dist/ssr/Cloud";
@@ -31,6 +32,7 @@ const icons = {
   wind: WindIcon,
   variable: ArrowsLeftRightIcon,
   visibility: EyeIcon,
+  "visibility-good": BinocularsIcon,
   cloud: CloudIcon,
   runway: RoadHorizonIcon,
   arrival: AirplaneLandingIcon,

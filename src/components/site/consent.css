@@ -1,0 +1,95 @@
+/* The local notice uses CookieYes' documented consent/action APIs. Keep its
+   original controls in the DOM for accept_partial, without a second banner. */
+.cky-consent-container,
+.cky-modal,
+.cky-overlay,
+.cky-btn-revisit-wrapper {
+  display: none !important;
+}
+
+.krk-cookie-notice {
+  position: fixed;
+  z-index: 120;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 16px max(20px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+  color: #e9eef5;
+  background: #142335;
+  box-shadow: 0 -8px 32px rgb(0 0 0 / 18%);
+}
+.krk-cookie-copy {
+  max-width: 60ch;
+}
+.krk-cookie-copy h2 {
+  margin: 0 0 4px;
+  color: inherit;
+  font-size: 16px;
+  line-height: 1.3;
+}
+.krk-cookie-copy p {
+  margin: 0;
+  color: #c5d0dd;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.krk-cookie-copy a {
+  color: #82e8dd;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.krk-cookie-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+}
+.krk-cookie-actions button {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 6px;
+  color: #e9eef5;
+  background: #2b4258;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.krk-cookie-actions button:hover {
+  background: #38546e;
+}
+.krk-cookie-close {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  color: #e9eef5;
+  background: transparent;
+  font-size: 28px;
+  cursor: pointer;
+}
+.krk-cookie-notice :focus-visible {
+  outline: 2px solid #82e8dd;
+  outline-offset: 3px;
+}
+@media (max-width: 700px) {
+  .krk-cookie-notice {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 14px 16px max(14px, env(safe-area-inset-bottom));
+  }
+  .krk-cookie-actions button {
+    flex: 1;
+    padding-inline: 8px;
+  }
+  .krk-cookie-close {
+    position: absolute;
+    top: 0;
+    right: 0;
+  }
+}

@@ -54,6 +54,22 @@ test("every guide has a complete translation, unique sections and matching langu
   assert.equal(translatedPath("/en/privacy", "en", "pl"), "/pl/prywatnosc");
 });
 
+test("guide tables have nonempty captions distinct from their section headings", () => {
+  for (const locale of ["pl", "en"] as const) {
+    for (const id of guideIds) {
+      for (const section of guides[locale][id].sections) {
+        if (!section.table) continue;
+        assert(section.table.caption.trim(), `${locale}/${id}: unnamed table`);
+        assert.notEqual(
+          section.table.caption,
+          section.title,
+          `${locale}/${id}: table caption repeats its heading`,
+        );
+      }
+    }
+  }
+});
+
 test("contextual guide links resolve to real local pages and section anchors", () => {
   for (const locale of ["pl", "en"] as const) {
     const localPaths = new Set([

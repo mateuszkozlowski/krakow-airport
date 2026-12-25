@@ -21,7 +21,7 @@ export function WeatherMethodology({ locale }: { locale: Locale }) {
           <strong>{pl ? "Pomiar na lotnisku" : "Airport observation"}</strong>
           <p>
             {pl
-              ? "Pokazuje, co dzieje się teraz w Balicach. Kolejne pomiary pozwalają sprawdzić, czy widoczność się poprawia, a powietrze staje się bardziej wilgotne. Ten komunikat nazywa się METAR."
+              ? "Pokazuje, co dzieje się teraz w Balicach. Kolejne pomiary pozwalają sprawdzić, czy widzialność się poprawia, a powietrze staje się bardziej wilgotne. Ten komunikat nazywa się METAR."
               : "Shows what is happening at Kraków Airport now. Recent observations reveal whether visibility is improving and the air is becoming more humid. This report is called a METAR."}
           </p>
         </li>
@@ -41,7 +41,7 @@ export function WeatherMethodology({ locale }: { locale: Locale }) {
           </strong>
           <p>
             {pl
-              ? "Uzupełnia godziny bez dostępnej prognozy lotniskowej. Open-Meteo dostarcza przewidywania z modeli pogody dla współrzędnych Balic. Modele opisują warunki na większym obszarze; nie podają nam widoczności wzdłuż pasa ani podstawy chmur. Takie brakujące dane pokazujemy wprost."
+              ? "Uzupełnia godziny bez dostępnej prognozy lotniskowej. Open-Meteo dostarcza przewidywania z modeli pogody dla współrzędnych Balic. Modele opisują warunki na większym obszarze; nie podają nam widzialności wzdłuż pasa ani podstawy chmur. Takie brakujące dane pokazujemy wprost."
               : "Fills hours without an available airport forecast. Open-Meteo supplies weather-model predictions for Kraków Airport’s coordinates. These models represent a wider area and do not provide runway visibility or cloud base in our data. We show these gaps explicitly."}
           </p>
         </li>
@@ -52,7 +52,7 @@ export function WeatherMethodology({ locale }: { locale: Locale }) {
           <dt>{pl ? "Widzialność" : "Visibility"}</dt>
           <dd>
             {pl
-              ? "Mgła i słaba widoczność mogą utrudnić podejście. Jeśli mamy pomiar wzdłuż pasa, pokazujemy go osobno. Ogólna widzialność i widoczność na pasie to różne pomiary."
+              ? "Mgła i słaba widzialność mogą utrudnić podejście. Jeśli mamy pomiar wzdłuż pasa, pokazujemy go osobno. Widzialność ogólna i widzialność wzdłuż pasa to różne pomiary."
               : "Fog and poor visibility can make approaches harder. When available, runway visibility is shown separately: it differs from general visibility."}
           </dd>
         </div>
@@ -95,8 +95,8 @@ export function WeatherMethodology({ locale }: { locale: Locale }) {
       </p>
       <p>
         {pl
-          ? "40% szans na mgłę oznacza szansę na takie warunki pogodowe. Nie oznacza 40% szans na odwołanie lotu. Gdy prognoza mówi tylko o zmianach okresowych lub stopniowych, nie dopisujemy jej wymyślonego procentu."
-          : "A 40% chance of fog describes the weather, not a 40% chance of cancellation. When a forecast only describes temporary or gradual changes, we do not invent a percentage."}
+          ? "40% szans na mgłę oznacza szansę na takie warunki pogodowe. Nie oznacza 40% szans na odwołanie lotu. Jeśli prognoza opisuje zmiany okresowe lub stopniowe bez podania prawdopodobieństwa, nie dodajemy wartości procentowej."
+          : "A 40% chance of fog describes the weather, not a 40% chance of cancellation. When a forecast describes temporary or gradual changes without a probability, we do not add a percentage."}
       </p>
       <h2>{pl ? "A nasz model mgły?" : "What about our fog model?"}</h2>
       <p>
@@ -117,8 +117,8 @@ export function WeatherMethodology({ locale }: { locale: Locale }) {
         </h2>
         <p>
           {pl
-            ? "Cztery poziomy na osi wynikają z reguł oceny pogody. Nie są procentowym prawdopodobieństwem opóźnienia. Domyślne pasma ostrzegawcze widoczności na pasie (RVR) to 550 m dla przylotu i 300 m dla odlotu; podstawa chmur dla przylotu to 200 ft, czyli około 61 m. Progi są konfigurowalne i nie są minimami konkretnego samolotu lub załogi."
-            : "The timeline’s four levels come from weather-assessment rules, not percentage probabilities of delay. Default runway visibility (RVR) advisory bands are 550 m for arrivals and 300 m for departures; the arrival cloud-base band is 200 ft, about 61 m. Thresholds are configurable and are not aircraft or crew-specific minima."}
+            ? "Cztery poziomy na osi wynikają z reguł oceny pogody. Nie są procentowym prawdopodobieństwem opóźnienia. Domyślne progi ostrzegawcze widzialności wzdłuż pasa (RVR) to 550 m dla przylotu i 300 m dla odlotu; podstawa chmur dla przylotu to 200 ft, czyli około 61 m. Progi można zmienić. Nie są minimami konkretnego samolotu lub załogi."
+            : "The timeline’s four levels come from weather-assessment rules, not percentage probabilities of delay. Default runway visibility (RVR) advisory thresholds are 550 m for arrivals and 300 m for departures; the arrival cloud-base threshold is 200 ft, about 61 m. These thresholds can be adjusted and are not aircraft or crew-specific minima."}
         </p>
         <p>
           {pl

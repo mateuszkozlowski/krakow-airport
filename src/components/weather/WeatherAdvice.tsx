@@ -1,8 +1,13 @@
 import { TripLink } from "@/components/site/TripLink";
 import { guidePath } from "@/lib/guide-paths";
 import { weatherAdvice } from "@/lib/weather/advice";
-import type { Locale, Operation, Snapshot } from "@/lib/weather/model";
-import { formatTime } from "@/lib/weather/time";
+import type {
+  Level,
+  Locale,
+  Operation,
+  Period,
+  Snapshot,
+} from "@/lib/weather/model";
 import { Icon } from "./Icon";
 
 export function WeatherAdvice({
@@ -11,35 +16,30 @@ export function WeatherAdvice({
   selected,
   now,
   locale,
+  period,
+  level,
 }: {
   snapshot: Snapshot;
   operation: Operation;
   selected: string | null;
   now: number;
   locale: Locale;
+  period: Period | null;
+  level: Level | null;
 }) {
+  if (!period || level === null || level < 2) return null;
   const advice = weatherAdvice(snapshot, operation, selected, now);
-  if (!advice) return null;
-
-  const context =
-    advice.timing === "current"
-      ? locale === "pl"
-        ? "Trudne warunki teraz."
-        : "Difficult weather now."
-      : advice.timing === "upcoming"
-        ? Date.parse(advice.at) <= now
-          ? locale === "pl"
-            ? "Prognoza wskazuje trudne warunki."
-            : "Difficult weather in the forecast."
-          : locale === "pl"
-            ? `Możliwe utrudnienia od ${formatTime(advice.at, locale, true)}.`
-            : `Disruption possible from ${formatTime(advice.at, locale, true)}.`
-        : locale === "pl"
-          ? `Możliwe utrudnienia: ${formatTime(advice.at, locale, true)}.`
-          : `Possible disruption: ${formatTime(advice.at, locale, true)}.`;
+  const guide =
+    advice?.timing === "selected"
+      ? advice.guide
+      : [period.conditions, ...period.scenarios.map((s) => s.conditions)].some(
+            (c) => c.weather.some((code) => /FG|BR/.test(code)),
+          )
+        ? "fog"
+        : "delay";
 
   const linkLabel =
-    advice.guide === "fog"
+    guide === "fog"
       ? locale === "pl"
         ? "Co sprawdzić przed lotem we mgle?"
         : "Flying in fog: what should I check?"
@@ -48,20 +48,13 @@ export function WeatherAdvice({
         : "What if my flight is delayed?";
 
   return (
-    <aside
-      className="weather-advice"
-      data-timing={advice.timing}
-      role="status"
-      aria-label={locale === "pl" ? "Przed podróżą" : "Before you travel"}
+    <TripLink
+      className="weather-advice-link"
+      href={guidePath(locale, guide)}
+      aria-label={linkLabel}
     >
-      <Icon name="warning" />
-      <div>
-        <p>{context}</p>
-        <TripLink href={guidePath(locale, advice.guide)} aria-label={linkLabel}>
-          {locale === "pl" ? "Co zrobić?" : "What can I do?"}
-          <Icon name="right" />
-        </TripLink>
-      </div>
-    </aside>
+      {locale === "pl" ? "Co zrobić?" : "What can I do?"}
+      <Icon name="right" />
+    </TripLink>
   );
 }

@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import type {
   Assessment,
+  Conditions,
   Locale,
   Operation,
   Period,
@@ -20,19 +21,40 @@ import { TripLink } from "@/components/site/TripLink";
 import { currentAtmosphere } from "@/lib/weather/atmosphere";
 import { improvement } from "@/lib/weather/improvement";
 import { WeatherAdvice } from "./WeatherAdvice";
+import { hardestWindow, outlookReason } from "@/lib/weather/outlook";
+import { shareForecastPeriod } from "@/lib/weather/share";
 
 function ReasonList({
   assessment,
   locale,
   codes = assessment.reasons,
+  conditions,
 }: {
   assessment: Assessment;
   locale: Locale;
   codes?: string[];
+  conditions?: Conditions;
 }) {
-  return codes.length ? (
+  const visibleCodes = codes.filter((code) => {
+    if (!conditions) return true;
+    if (
+      [
+        "veryLowVisibility",
+        "lowVisibility",
+        "reducedVisibility",
+        "lowRvr",
+      ].includes(code)
+    )
+      return assessment.basis === "rvr"
+        ? !conditions.rvr.length
+        : conditions.visibility === null;
+    if (["veryLowCeiling", "lowCeiling", "reducedCeiling"].includes(code))
+      return conditions.ceiling === null || conditions.ceiling > 1000;
+    return true;
+  });
+  return visibleCodes.length ? (
     <ul className="reasons">
-      {codes.map((r) => (
+      {visibleCodes.map((r) => (
         <li key={r}>
           {reasons[locale][r] ??
             (locale === "pl"
@@ -66,14 +88,22 @@ function Scenarios({
         <div key={i}>
           <p>
             <Icon name={s.kind === "BECMG" ? "change" : "temporary"} />
-            <strong>{scenarioDescription(s, locale)}</strong>
+            <strong>{scenarioDescription(s, locale, true)}</strong>
           </p>
           <Details
             conditions={s.conditions}
             comparedTo={period.conditions}
             locale={locale}
+            inline
           />
-          <ReasonList assessment={s[operation]} locale={locale} />
+          <ReasonList
+            assessment={s[operation]}
+            locale={locale}
+            conditions={s.conditions}
+            codes={s[operation].reasons.filter(
+              (reason) => !period[operation].reasons.includes(reason),
+            )}
+          />
         </div>
       ))}
     </div>
@@ -98,7 +128,7 @@ export function Dashboard({
   const [now, setNow] = useState(() => Date.parse(initial.generatedAt));
   const [operation, setOperation] = useState<Operation>(initialTrip.operation);
   const [input, setInput] = useState(localInput(firstTime));
-  const [selected, setSelected] = useState<string | null>(firstTime);
+  const [selected, setSelected] = useState<string | null>(initialTrip.at);
   const [error, setError] = useState("");
   const [refreshError, setRefreshError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -174,11 +204,9 @@ export function Dashboard({
   function chooseOperation(op: Operation) {
     setOperation(op);
     setShareMessage("");
-    if (selected) {
-      const url = new URL(window.location.href);
-      url.searchParams.set("operation", op);
-      window.history.replaceState(null, "", url);
-    }
+    const url = new URL(window.location.href);
+    url.searchParams.set("operation", op);
+    window.history.replaceState(null, "", url);
   }
   function chooseTimelineTime(at: string) {
     setSelected(at);
@@ -190,15 +218,53 @@ export function Dashboard({
     url.searchParams.set("operation", operation);
     window.history.replaceState(null, "", url);
   }
-  const slot = selected
+  const rawSlot = selected
     ? snapshot.forecast.find(
         (p) =>
           Date.parse(p.start) <= Date.parse(selected) &&
           Date.parse(p.end) > Date.parse(selected),
       )
     : null;
+  const slot =
+    rawSlot &&
+    selected &&
+    shareForecastPeriod(
+      snapshot,
+      new Date(Math.max(Date.parse(selected), now)).toISOString(),
+      now,
+    ) === rawSlot
+      ? rawSlot
+      : null;
+  const freshPeriods = snapshot.forecast.filter(
+    (period) =>
+      shareForecastPeriod(
+        snapshot,
+        new Date(Math.max(Date.parse(period.start), now)).toISOString(),
+        now,
+      ) === period,
+  );
+  const daily = hardestWindow(freshPeriods, operation, now);
+  const hardest = hardestWindow(freshPeriods, operation, now, 48);
+  const outlookPeriod = selected
+    ? slot
+    : daily?.level === 1 && !daily.complete
+      ? null
+      : daily?.period;
   const better = improvement(snapshot, operation, selected);
-  const outlook = flightOutlook(slot, operation, locale);
+  const outlook = flightOutlook(outlookPeriod, operation, locale);
+  const cause = outlookReason(outlookPeriod, operation, locale);
+  function handleHardestClick(event: React.MouseEvent<HTMLButtonElement>) {
+    if (!hardest) return;
+    const clickedAt =
+      event.timeStamp > 1e12
+        ? event.timeStamp
+        : performance.timeOrigin + event.timeStamp;
+    chooseTimelineTime(
+      new Date(
+        Math.max(Math.max(now, clickedAt) + 1000, Date.parse(hardest.start)),
+      ).toISOString(),
+    );
+  }
   return (
     <>
       <Timeline
@@ -206,6 +272,9 @@ export function Dashboard({
         locale={locale}
         operation={operation}
         selected={selected}
+        initialView={
+          !selected && daily && daily.level >= 3 ? daily.start : null
+        }
         onOperation={chooseOperation}
         onSelect={chooseTimelineTime}
         atmosphere={currentAtmosphere(snapshot, now)}
@@ -217,7 +286,12 @@ export function Dashboard({
             tabIndex={-1}
           >
             <div className="outlook-context">
-              <h1>{t.title}</h1>
+              <h1>
+                <span className="sr-only">
+                  {locale === "pl" ? "Pogoda na lotnisku " : "Weather at "}
+                </span>
+                {t.title}
+              </h1>
               <CurrentWeather
                 snapshot={snapshot}
                 locale={locale}
@@ -226,6 +300,13 @@ export function Dashboard({
                 loading={loading}
               />
             </div>
+            <p className="outlook-scope">
+              {selected
+                ? `${t[operation]} · ${formatTime(selected, locale, true)}`
+                : locale === "pl"
+                  ? "Najbliższe 24 godziny"
+                  : "The next 24 hours"}
+            </p>
             <p className={`flight-answer signal-${outlook.level ?? "unknown"}`}>
               <Icon
                 name={
@@ -238,17 +319,41 @@ export function Dashboard({
               />
               <span className="flight-answer-copy">{outlook.message}</span>
             </p>
+            <div className="outlook-support">
+              <p className="outlook-cause" title={cause?.text}>
+                {cause?.text}
+              </p>
+              <WeatherAdvice
+                snapshot={snapshot}
+                operation={operation}
+                selected={selected ?? daily?.start ?? null}
+                now={now}
+                locale={locale}
+                period={outlookPeriod ?? null}
+                level={outlook.level}
+              />
+            </div>
           </div>
         }
         notice={
           <>
-            <WeatherAdvice
-              snapshot={snapshot}
-              operation={operation}
-              selected={selected}
-              now={now}
-              locale={locale}
-            />
+            {hardest && hardest.level >= 3 && (
+              <button className="hardest-window" onClick={handleHardestClick}>
+                <span>
+                  {locale === "pl" ? "Najtrudniej:" : "Most difficult:"}{" "}
+                  <strong>
+                    {formatTime(hardest.start, locale, true)} –{" "}
+                    {formatTime(
+                      hardest.end,
+                      locale,
+                      localInput(hardest.start).slice(0, 10) !==
+                        localInput(hardest.end).slice(0, 10),
+                    )}
+                  </strong>
+                </span>
+                <Icon name="right" />
+              </button>
+            )}
             {selected && !slot && snapshot.forecast.length > 0 ? (
               <div className="forecast-range-notice" role="status">
                 <p>
@@ -285,31 +390,54 @@ export function Dashboard({
             contentClassName="time-editor"
             locale={locale}
             title={t.planner}
-            label={`${t.localTime}: ${formatTime(selected ?? firstTime, locale, true)}`}
+            label={
+              selected
+                ? `${t.localTime}: ${formatTime(selected, locale, true)}`
+                : t.planner
+            }
             trigger={
               <>
                 <Icon name="calendar" />
-                <span className="outlook-selection">
-                  <time dateTime={selected ?? firstTime}>
-                    <span>
-                      {new Intl.DateTimeFormat(
-                        locale === "pl" ? "pl-PL" : "en-GB",
-                        {
-                          timeZone: "Europe/Warsaw",
-                          day: "numeric",
-                          month: "short",
-                        },
-                      ).format(new Date(selected ?? firstTime))}
-                    </span>
-                    <strong>{formatTime(selected ?? firstTime, locale)}</strong>
-                  </time>
-                </span>
+                {selected ? (
+                  <span className="outlook-selection">
+                    <time dateTime={selected ?? firstTime}>
+                      <span>
+                        {new Intl.DateTimeFormat(
+                          locale === "pl" ? "pl-PL" : "en-GB",
+                          {
+                            timeZone: "Europe/Warsaw",
+                            day: "numeric",
+                            month: "short",
+                          },
+                        ).format(new Date(selected ?? firstTime))}
+                      </span>
+                      <strong>
+                        {formatTime(selected ?? firstTime, locale)}
+                      </strong>
+                    </time>
+                  </span>
+                ) : (
+                  <span className="time-choice-label">
+                    {locale === "pl" ? "Godzina lotu" : "Flight time"}
+                  </span>
+                )}
               </>
             }
           >
             <span id="planner-hint" className="sr-only">
               {locale === "pl" ? "Czas w Krakowie" : "Kraków local time"}
             </span>
+            {snapshot.forecast.length > 0 && (
+              <p className="planner-range">
+                {locale === "pl" ? "Dostępna prognoza:" : "Available forecast:"}{" "}
+                {formatTime(snapshot.forecast[0].start, locale, true)} –{" "}
+                {formatTime(
+                  snapshot.forecast[snapshot.forecast.length - 1].end,
+                  locale,
+                  true,
+                )}
+              </p>
+            )}
             <form action={`/${locale}`} method="get" onSubmit={check}>
               <input type="hidden" name="operation" value={operation} />
               <label>
@@ -343,7 +471,7 @@ export function Dashboard({
           </Popover>
         }
       >
-        {selected && (
+        {selected ? (
           <section
             id="trip-result"
             className="trip-result"
@@ -432,7 +560,7 @@ export function Dashboard({
                     {locale === "pl"
                       ? "Jak powstaje ocena"
                       : "How the assessment works"}{" "}
-                    ↗
+                    →
                   </TripLink>
                   <button
                     className="text-button source-refresh"
@@ -447,15 +575,17 @@ export function Dashboard({
               )}
             </div>
 
-            {slot && (
-              <p className="sr-only">
-                {slot.source === "TAF" ? t.taf : t.model}
-              </p>
-            )}
             {slot ? (
               <>
                 <Details conditions={slot.conditions} locale={locale} compact />
-                <ReasonList assessment={slot[operation]} locale={locale} />
+                <ReasonList
+                  assessment={slot[operation]}
+                  conditions={slot.conditions}
+                  locale={locale}
+                  codes={slot[operation].reasons.filter(
+                    (reason) => reason !== cause?.code,
+                  )}
+                />
                 <Scenarios
                   period={slot}
                   operation={operation}
@@ -482,7 +612,7 @@ export function Dashboard({
                   className="improvement-link"
                   onClick={() => chooseTimelineTime(better)}
                 >
-                  <Icon name="up-right" />
+                  <Icon name="right" />
                   <span>
                     {locale === "pl"
                       ? "Możliwa poprawa od"
@@ -544,7 +674,18 @@ export function Dashboard({
                 )}
             </div>
           </section>
-        )}
+        ) : !snapshot.forecast.length ? (
+          <div className="empty-forecast">
+            <p>{t.unavailable}</p>
+            <button
+              className="text-button"
+              onClick={refresh}
+              disabled={loading}
+            >
+              {loading ? t.refreshing : t.refresh}
+            </button>
+          </div>
+        ) : null}
       </Timeline>
       {refreshError && (
         <div className="refresh-notice" role="status">

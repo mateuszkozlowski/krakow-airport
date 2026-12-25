@@ -21,15 +21,18 @@ function Value({ value, compact }: { value: string; compact: boolean }) {
   );
 }
 
-function sameWind(a: Conditions["wind"], b: Conditions["wind"]) {
+function sameWind(
+  a: Conditions["wind"],
+  b: Conditions["wind"],
+  locale: Locale,
+) {
   if (!a || !b) return a === b;
   return (
-    a.direction === b.direction &&
-    a.speed === b.speed &&
-    a.gust === b.gust &&
-    a.variable === b.variable &&
-    a.from === b.from &&
-    a.to === b.to
+    windDescription(a, locale) === windDescription(b, locale) &&
+    windSpeed(a.speed) === windSpeed(b.speed) &&
+    (a.gust === null ? null : windSpeed(a.gust)) ===
+      (b.gust === null ? null : windSpeed(b.gust)) &&
+    a.variable === b.variable
   );
 }
 
@@ -49,11 +52,13 @@ export function WeatherDetails({
   locale,
   compact = false,
   comparedTo,
+  inline = false,
 }: {
   conditions: Conditions;
   locale: Locale;
   compact?: boolean;
   comparedTo?: Conditions;
+  inline?: boolean;
 }) {
   const t = text[locale];
   const showVisibility = !comparedTo || c.visibility !== comparedTo.visibility;
@@ -64,7 +69,7 @@ export function WeatherDetails({
       c.cavok !== comparedTo.cavok);
   const showWind =
     (!compact || (c.wind !== null && (c.wind.speed > 0 || !!c.wind.gust))) &&
-    (!comparedTo || !sameWind(c.wind, comparedTo.wind));
+    (!comparedTo || !sameWind(c.wind, comparedTo.wind, locale));
   const rvr = c.rvr.filter(
     (reading) => !comparedTo?.rvr.some((base) => sameRvr(reading, base)),
   );
@@ -82,7 +87,7 @@ export function WeatherDetails({
     return null;
   return (
     <dl
-      className={`weather-values${compact ? " weather-values-compact" : ""}`}
+      className={`weather-values${compact ? " weather-values-compact" : ""}${inline ? " weather-values-inline" : ""}`}
       data-metrics={
         Number(showVisibility) + Number(showCeiling) + Number(showWind)
       }
@@ -91,7 +96,7 @@ export function WeatherDetails({
         <div>
           <dt title={t.visibility}>
             <Icon name="visibility" />
-            <span className={compact ? "sr-only" : undefined}>
+            <span className={inline ? "sr-only" : undefined}>
               {t.visibility}
             </span>
           </dt>
@@ -107,7 +112,10 @@ export function WeatherDetails({
         <div>
           <dt title={t.ceiling}>
             <Icon name="cloud" />
-            <span className={compact ? "sr-only" : undefined}>{t.ceiling}</span>
+            <span className={inline ? "sr-only" : undefined}>
+              {compact ? t.weatherNames.cloudy : t.ceiling}
+              {inline ? ` (${t.aboveGround})` : ""}
+            </span>
           </dt>
           <dd
             className={
@@ -128,13 +136,15 @@ export function WeatherDetails({
               }
             />
           </dd>
-          <span className="metric-note">
-            {c.ceiling === null
-              ? c.cavok
-                ? ""
-                : t.notReported
-              : t.aboveGround}
-          </span>
+          {!inline && (
+            <span className="metric-note">
+              {c.ceiling === null
+                ? c.cavok
+                  ? ""
+                  : t.notReported
+                : t.aboveGround}
+            </span>
+          )}
         </div>
       )}
       {showWind && (
@@ -149,7 +159,7 @@ export function WeatherDetails({
                   : "wind"
               }
             />
-            <span className={compact ? "sr-only" : undefined}>{t.wind}</span>
+            <span className={inline ? "sr-only" : undefined}>{t.wind}</span>
           </dt>
           <dd>
             <Value

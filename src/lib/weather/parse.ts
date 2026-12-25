@@ -1,9 +1,11 @@
 import {
   parseMetar,
+  parseTAF,
   parseTAFAsForecast,
   getCompositeForecastForDate,
   WeatherChangeType,
   SpeedUnit,
+  DistanceUnit,
 } from "metar-taf-parser";
 import type {
   IAbstractWeatherContainer,
@@ -114,6 +116,43 @@ export function parseTaf(raw: string, issued: string): IForecastContainer {
   const p = parseTAFAsForecast(raw, { issued: new Date(issued) });
   if (p.station !== "EPKK" || p.nil || p.canceled || !p.forecast.length)
     throw new Error("Invalid EPKK TAF");
+  // The forecast helper retains pre-CAVOK fields behind its CAVOK flag.
+  // Once a later change removes that flag, old fog/cloud/visibility can return.
+  // Preserve explicit change groups so inheritance starts from cleared fields.
+  const source = parseTAF(raw, { issued: new Date(issued) });
+  const groups = [source, ...source.trends];
+  let previous: Forecast | undefined;
+  for (const [i, forecast] of p.forecast.entries()) {
+    const group = groups[i];
+    if (forecast.type === WeatherChangeType.BECMG && previous) {
+      const changed =
+        group.visibility !== undefined ||
+        group.clouds.length > 0 ||
+        group.verticalVisibility !== undefined ||
+        group.weatherConditions.length > 0;
+      forecast.visibility = group.visibility ?? previous.visibility;
+      forecast.clouds = group.clouds.length ? group.clouds : previous.clouds;
+      forecast.verticalVisibility =
+        group.verticalVisibility ??
+        (group.clouds.length ? undefined : previous.verticalVisibility);
+      forecast.weatherConditions = group.weatherConditions.length
+        ? group.weatherConditions
+        : previous.weatherConditions;
+      forecast.cavok = group.cavok ?? (changed ? undefined : previous.cavok);
+    }
+    if (forecast.cavok) {
+      forecast.visibility = { value: 10000, unit: DistanceUnit.Meters };
+      forecast.clouds = [];
+      forecast.verticalVisibility = undefined;
+      forecast.weatherConditions = [];
+    }
+    if (
+      !forecast.type ||
+      forecast.type === WeatherChangeType.FM ||
+      forecast.type === WeatherChangeType.BECMG
+    )
+      previous = forecast;
+  }
   return p;
 }
 function supplemental(

@@ -1,3 +1,5 @@
+> Zapis wcześniejszej iteracji. Najnowsze zmiany: [spójność prognozy, oś i zgody](trust-and-timeline-review.md).
+
 # Otwarty widok pogody i interakcje mobilne
 
 25 grudnia 2026. Aktualny kierunek zastępuje dużą wspólną kartę opisaną w starszym `visual-refresh.md`.

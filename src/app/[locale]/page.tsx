@@ -1,27 +1,24 @@
 import { notFound } from "next/navigation";
-import { getWeather } from "@/lib/weather/service";
+import { getPublicWeather } from "@/lib/weather/public-snapshot";
 import { Dashboard } from "@/components/weather/Dashboard";
-import { seo } from "@/lib/seo";
-import { text } from "@/lib/weather/copy";
 import { GuideList } from "@/components/guides/GuideList";
 import { guidePath } from "@/lib/guides";
 import { TripLink as Link } from "@/components/site/TripLink";
 import { warsawToUtc } from "@/lib/weather/time";
+import {
+  weatherShareMetadata,
+  weatherWebsiteSchema,
+} from "@/lib/weather/share";
 export async function generateMetadata({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { locale } = await params;
   if (locale !== "pl" && locale !== "en") notFound();
-  return seo(
-    locale,
-    locale === "pl"
-      ? "Mgła Balice i pogoda na lotnisku Kraków"
-      : "Kraków Airport fog and travel weather",
-    text[locale].description,
-    { pl: "/pl", en: "/en" },
-  );
+  return weatherShareMetadata(locale, await searchParams);
 }
 export default async function WeatherPage({
   params,
@@ -32,7 +29,7 @@ export default async function WeatherPage({
 }) {
   const { locale } = await params;
   if (locale !== "pl" && locale !== "en") notFound();
-  const snapshot = await getWeather();
+  const snapshot = await getPublicWeather();
   const query = await searchParams;
   let at =
     typeof query.at === "string" &&
@@ -56,6 +53,15 @@ export default async function WeatherPage({
   const operation = query.operation === "arrival" ? "arrival" : "departure";
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(weatherWebsiteSchema()).replace(
+            /</g,
+            "\\u003c",
+          ),
+        }}
+      />
       <Dashboard
         key={`${locale}:${at ?? ""}`}
         initial={snapshot}
@@ -68,7 +74,7 @@ export default async function WeatherPage({
             {locale === "pl" ? "Gdy lot się zmienia" : "When plans change"}
           </h2>
           <Link href={guidePath(locale)}>
-            {locale === "pl" ? "Wszystkie poradniki" : "All guides"} ↗
+            {locale === "pl" ? "Wszystkie poradniki" : "All guides"} →
           </Link>
         </div>
         <GuideList locale={locale} ids={["delay", "cancelled", "diverted"]} />

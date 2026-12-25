@@ -5,7 +5,6 @@ import {
   useEffect,
   useRef,
   useState,
-  type CSSProperties,
   type ReactNode,
 } from "react";
 import { levelLabel, text } from "@/lib/weather/copy";
@@ -14,6 +13,8 @@ import {
   scenarioDescription,
   visibilityText,
   weatherSymbol,
+  timelineVisibilityLabels,
+  flightOutlook,
 } from "@/lib/weather/presentation";
 import { formatTime, zone } from "@/lib/weather/time";
 import {
@@ -23,6 +24,7 @@ import {
 } from "@/lib/weather/timeline";
 import { Icon } from "./Icon";
 import { TimelineHelp } from "./TimelineHelp";
+import { TimelineRiskLines } from "./TimelineRiskLines";
 import { atmosphereImage, type Atmosphere } from "@/lib/weather/atmosphere";
 
 export function Timeline({
@@ -30,6 +32,7 @@ export function Timeline({
   locale,
   operation,
   selected,
+  initialView,
   onOperation,
   onSelect,
   controls,
@@ -42,6 +45,7 @@ export function Timeline({
   locale: Locale;
   operation: Operation;
   selected: string | null;
+  initialView?: string | null;
   onOperation: (operation: Operation) => void;
   onSelect: (at: string) => void;
   controls?: ReactNode;
@@ -62,6 +66,7 @@ export function Timeline({
   const [keyboardAt, setKeyboardAt] = useState<string | null>(null);
   const duration = Math.max(end - start, 1);
   const scroll = useRef<HTMLDivElement>(null);
+  const overviewPositioned = useRef<Operation | null>(null);
   const [edges, setEdges] = useState<{
     left: boolean;
     right: boolean;
@@ -120,6 +125,23 @@ export function Timeline({
         behavior: "auto",
       });
   }, [selected, start]);
+  useEffect(() => {
+    const node = scroll.current;
+    if (!node || !initialView || overviewPositioned.current === operation)
+      return;
+    overviewPositioned.current = operation;
+    if (selected) return;
+    const width =
+      (node.firstElementChild as HTMLElement | null)?.offsetWidth ?? 0;
+    node.scrollTo({
+      left: Math.max(
+        0,
+        ((Date.parse(initialView) - start) / duration) * width -
+          node.clientWidth / 3,
+      ),
+      behavior: "auto",
+    });
+  }, [initialView, operation, selected, start, duration]);
   const move = (direction: number) => {
     const node = scroll.current;
     if (node)
@@ -151,6 +173,12 @@ export function Timeline({
     day: "numeric",
     month: "short",
   });
+  const firstVisibleDate = date.format(new Date(edges.at ?? start));
+  const lastVisibleDate = date.format(new Date((edges.until ?? end) - 1));
+  const visibleDates =
+    firstVisibleDate === lastVisibleDate
+      ? firstVisibleDate
+      : `${firstVisibleDate} – ${lastVisibleDate}`;
   const timeWithZone = new Intl.DateTimeFormat(
     locale === "pl" ? "pl-PL" : "en-GB",
     {
@@ -298,7 +326,7 @@ export function Timeline({
                   <span>
                     {showPreview && readoutAt && readoutSegment
                       ? `${formatTime(readoutAt, locale, true)} – ${formatTime(readoutSegment.end, locale)}`
-                      : date.format(new Date(edges.at ?? start))}
+                      : visibleDates}
                   </span>
                   <span className="sr-only">
                     {showPreview
@@ -370,6 +398,67 @@ export function Timeline({
               </div>
             </div>
 
+            <div className="timeline-overview">
+              <span className="overview-duration">
+                {Math.round(duration / 3600000)} h · {visibleDates}
+              </span>
+              <div className="overview-colours" aria-hidden="true">
+                {segments.map((segment) => (
+                  <span
+                    key={segment.start}
+                    className={`signal-${segment.period ? (flightOutlook(segment.period, operation, locale).level ?? "unknown") : "unknown"}`}
+                    style={{
+                      left: `${percent(segment.start)}%`,
+                      width: `${((Date.parse(segment.end) - Date.parse(segment.start)) / duration) * 100}%`,
+                    }}
+                  />
+                ))}
+                <span
+                  className="overview-window"
+                  style={{
+                    left: `${percent(edges.at ?? start)}%`,
+                    width: `${(((edges.until ?? Math.min(end, start + 3 * 3600000)) - (edges.at ?? start)) / duration) * 100}%`,
+                  }}
+                />
+              </div>
+              <input
+                type="range"
+                aria-label={
+                  locale === "pl"
+                    ? "Przewiń całą prognozę"
+                    : "Scroll the full forecast"
+                }
+                min={start}
+                max={Math.max(
+                  start,
+                  end - ((edges.until ?? end) - (edges.at ?? start)),
+                )}
+                step="any"
+                value={Math.min(
+                  Math.max(start, edges.at ?? start),
+                  Math.max(
+                    start,
+                    end - ((edges.until ?? end) - (edges.at ?? start)),
+                  ),
+                )}
+                aria-valuetext={formatTime(
+                  new Date(edges.at ?? start).toISOString(),
+                  locale,
+                  true,
+                )}
+                onChange={(event) => {
+                  const node = scroll.current;
+                  if (node)
+                    node.scrollTo({
+                      left:
+                        ((Number(event.target.value) - start) / duration) *
+                        (node.firstElementChild as HTMLElement).offsetWidth,
+                      behavior: "auto",
+                    });
+                  updateEdges();
+                }}
+              />
+            </div>
             <div
               className="timeline-scroll"
               ref={scroll}
@@ -450,7 +539,7 @@ export function Timeline({
                               {date.format(new Date(at))}
                             </span>
                           )}
-                          {symbol && (
+                          {symbol && symbol.key !== "unspecified" && (
                             <span
                               className="axis-weather"
                               style={{
@@ -465,7 +554,7 @@ export function Timeline({
                       );
                     })}
                   </div>
-                  {segments.map((segment, index) => {
+                  {segments.map((segment) => {
                     const p = segment.period;
                     const position = {
                       left: `${percent(segment.start)}%`,
@@ -499,8 +588,6 @@ export function Timeline({
                       );
                     const symbol = weatherSymbol(p.conditions);
                     const level = p[operation].level;
-                    const previousLevel =
-                      segments[index - 1]?.period?.[operation].level ?? null;
                     const worse = possibleWorsening(p, operation);
                     const active =
                       selected !== null &&
@@ -514,7 +601,7 @@ export function Timeline({
                           `${scenarioDescription(s, locale)}: ${levelLabel(s[operation].level, locale)}`,
                       )
                       .join(". ");
-                    const label = `${t[operation]}, ${date.format(new Date(p.start))}, ${timeWithZone.format(new Date(p.start))} – ${timeWithZone.format(new Date(p.end))}. ${t.weatherNames[symbol.key]}. ${t.visibility}: ${visibilityText(p.conditions.visibility, locale)}. ${levelLabel(level, locale)}. ${scenarios}. ${p.source === "TAF" ? t.taf : t.model}`;
+                    const label = `${t[operation]}, ${date.format(new Date(p.start))}, ${timeWithZone.format(new Date(p.start))} – ${timeWithZone.format(new Date(p.end))}. ${symbol.key === "unspecified" ? "" : t.weatherNames[symbol.key] + ". "}${t.visibility}: ${visibilityText(p.conditions.visibility, locale)}. ${levelLabel(flightOutlook(p, operation, locale).level, locale)}. ${scenarios}. ${p.source === "TAF" ? t.taf : t.model}`;
                     return (
                       <button
                         type="button"
@@ -536,26 +623,23 @@ export function Timeline({
                         }}
                       >
                         <span
-                          className={`column-band signal-${level ?? "unknown"}${level && previousLevel && level !== previousLevel ? (level > previousLevel ? " step-up" : " step-down") : ""}`}
-                          style={
-                            {
-                              "--previous-risk-height": previousLevel
-                                ? `var(--height-${previousLevel})`
-                                : undefined,
-                            } as CSSProperties
-                          }
+                          className={`column-band signal-${level ?? "unknown"}`}
                         />
-                        {worse !== undefined && (
-                          <span
-                            className={`column-possible-band signal-${worse ?? "unknown"}`}
-                          />
+                        {worse === null && (
+                          <span className="column-possible-band signal-unknown" />
                         )}
                       </button>
                     );
                   })}
+                  <TimelineRiskLines
+                    periods={periods}
+                    operation={operation}
+                    start={start}
+                    end={end}
+                  />
                   {selected && selectedSegment && (
                     <span
-                      className={`timeline-selection-line signal-${selectedSegment.period?.[operation].level ?? "unknown"}`}
+                      className={`timeline-selection-line signal-${flightOutlook(selectedSegment.period, operation, locale).level ?? "unknown"}`}
                       style={{ left: `${percent(selected)}%` }}
                       aria-hidden="true"
                     />
@@ -570,27 +654,33 @@ export function Timeline({
                     <Icon name="visibility" />
                     <span className="sr-only">{t.visibility}</span>
                   </span>
-                  {readings.map(({ at, until, period }) => (
-                    <span
-                      key={at}
-                      className="timeline-visibility-value"
-                      style={{
-                        left: `${percent(at)}%`,
-                        width: `${((until - at) / duration) * 100}%`,
-                        visibility: labelVisible(at, until)
-                          ? "visible"
-                          : "hidden",
-                      }}
-                      aria-label={`${formatTime(new Date(at).toISOString(), locale, true)}: ${visibilityText(period?.conditions.visibility ?? null, locale)}`}
-                    >
-                      <span>
-                        {visibilityText(
-                          period?.conditions.visibility ?? null,
-                          locale,
-                        )}
-                      </span>
-                    </span>
-                  ))}
+                  {timelineVisibilityLabels(periods, locale).map(
+                    ({ at, until, value }) => {
+                      const visibleAt = Math.max(at, edges.at ?? at);
+                      const visibleUntil = Math.min(
+                        until,
+                        edges.until ?? until,
+                      );
+                      return (
+                        <span
+                          key={at}
+                          className="timeline-visibility-value"
+                          style={{
+                            left: `${percent(visibleAt)}%`,
+                            width: `${(Math.max(0, visibleUntil - visibleAt) / duration) * 100}%`,
+                            visibility:
+                              visibleUntil > visibleAt &&
+                              labelVisible(visibleAt, visibleUntil)
+                                ? "visible"
+                                : "hidden",
+                          }}
+                          aria-label={`${formatTime(new Date(at).toISOString(), locale, true)} – ${formatTime(new Date(until).toISOString(), locale, true)}: ${value}`}
+                        >
+                          <span>{value}</span>
+                        </span>
+                      );
+                    },
+                  )}
                 </div>
               </div>
             </div>

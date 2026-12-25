@@ -18,12 +18,19 @@ export function FogModelGuide({
   const samples = fogModel.training.samples.toLocaleString(
     pl ? "pl-PL" : "en-GB",
   );
+  const sampleWord = pl
+    ? fogModel.training.samples === 1
+      ? "przykładzie"
+      : "przykładach"
+    : fogModel.training.samples === 1
+      ? "example"
+      : "examples";
   return (
     <>
       <p className="intro">
         {pl
-          ? "Uczymy model rozpoznawać sytuacje, w których widzialność w Balicach spadnie poniżej 550 metrów dwie godziny po ostatnim pomiarze. Uczył się na historii lotniska. Teraz sprawdzamy jego prognozy względem nowych pomiarów."
-          : "We train a model to recognise when visibility at Kraków Airport will fall below 550 metres two hours after the latest observation. It learned from the airport’s history. We now check its forecasts against new observations."}
+          ? "Uczymy model rozpoznawać sytuacje, w których widzialność w Balicach będzie niższa niż 550 metrów dwie godziny po ostatnim pomiarze. Uczył się na archiwalnych pomiarach z Balic. Teraz porównujemy jego prognozy z nowymi pomiarami."
+          : "We train a model to recognise when visibility at Kraków Airport will be below 550 metres two hours after the latest observation. It learned from historical airport observations. We now compare its forecasts with new observations."}
       </p>
       <p className="model-stage">
         <strong>{pl ? "Na etapie testów. " : "Still being tested. "}</strong>
@@ -67,8 +74,8 @@ export function FogModelGuide({
       <h2>{pl ? "Na czym się uczył?" : "What did it learn from?"}</h2>
       <p>
         {pl
-          ? `Na ${samples} przykładach z lat 2018–2023, przygotowanych z pomiarów METAR dla EPKK. Każdy przykład łączy wcześniejszą pogodę z widzialnością zmierzoną później. Przy tworzeniu prognozy model dostaje wyłącznie dane, które były już dostępne w danym momencie.`
-          : `On ${samples} examples from 2018–2023, prepared from EPKK METAR observations. Each example connects earlier weather with visibility measured later. A prediction uses only information already available at that time.`}
+          ? `Na ${samples} ${sampleWord} z lat 2018–2023. Dane pochodzą z pomiarów METAR dla EPKK. Każdy przykład łączy wcześniejszą pogodę z widzialnością zmierzoną później. Przy tworzeniu prognozy model dostaje wyłącznie dane, które były już dostępne w danym momencie.`
+          : `On ${samples} ${sampleWord} from 2018–2023. The data come from EPKK METAR observations. Each example connects earlier weather with visibility measured later. A prediction uses only information already available at that time.`}
       </p>
       <p>
         {pl
@@ -103,7 +110,7 @@ export function FogModelGuide({
       </p>
       <p>
         {pl
-          ? "Model przewiduje widzialność ogólną, a nie widoczność wzdłuż pasa. Próg 550 m nie mówi, czy konkretny samolot wyląduje, ani nie wyznacza szansy odwołania lotu."
+          ? "Model przewiduje widzialność ogólną, a nie widzialność wzdłuż pasa. Próg 550 m nie mówi, czy konkretny samolot wyląduje, ani nie wyznacza szansy odwołania lotu."
           : "The model predicts general visibility, not runway visibility. The 550 m threshold does not determine whether a particular aircraft can land or the chance of a cancellation."}{" "}
         <Link href={`/${locale}/${slugs[locale].methodology}`}>
           {pl
@@ -114,22 +121,22 @@ export function FogModelGuide({
       <section className="explanation">
         <h2>
           {pl
-            ? "Osobny pomiar jakości prognozy lotniskowej"
+            ? "Osobna ocena trafności prognozy lotniskowej"
             : "Separate evaluation of the airport forecast"}
         </h2>
         <p>
           {pl
-            ? "Mierzymy też naszą interpretację prognozy lotniskowej dla widzialności poniżej 1000 m. To osobny pomiar: inny próg i inne pytanie niż test modelu mgły dla 550 m. Nie jest miarą trafności statusów lotów."
+            ? "Sprawdzamy też trafność naszej interpretacji prognozy lotniskowej dla widzialności poniżej 1000 m. To osobna ocena: inny próg i inne pytanie niż test modelu mgły dla 550 m. Nie dotyczy trafności statusów lotów."
             : "We also evaluate our interpretation of the airport forecast for visibility below 1000 m. This is a separate evaluation with a different threshold and question from the 550 m fog-model test. It does not measure flight-status accuracy."}
         </p>
         <p>
           {!quality.available
             ? pl
-              ? "Historia pomiaru jest chwilowo niedostępna."
+              ? "Historia tej oceny jest chwilowo niedostępna."
               : "Evaluation history is temporarily unavailable."
             : pl
-              ? `Dopasowane prognozy: ${quality.matched}. Z liczbową prognozą widzialności: ${quality.scored}.`
-              : `Matched forecasts: ${quality.matched}. With a numeric visibility forecast: ${quality.scored}.`}
+              ? `Prognozy porównane z pomiarami: ${quality.matched}. Z podanym prawdopodobieństwem widzialności poniżej 1000 m: ${quality.scored}.`
+              : `Forecasts compared with observations: ${quality.matched}. With a numeric probability of visibility below 1000 m: ${quality.scored}.`}
         </p>
         {quality.scored >= 30 && (
           <p>
@@ -138,7 +145,9 @@ export function FogModelGuide({
             {pl ? "Trafione pogorszenia" : "Hits"}: {quality.hits};{" "}
             {pl ? "pominięcia" : "misses"}: {quality.misses};{" "}
             {pl ? "fałszywe wskazania" : "false alarms"}: {quality.falseAlarms};{" "}
-            {pl ? "poprawne braki pogorszenia" : "correct negatives"}:{" "}
+            {pl
+              ? "poprawne prognozy widzialności co najmniej 1000 m"
+              : "correct forecasts of visibility at least 1000 m"}:{" "}
             {quality.correctNegatives}.
           </p>
         )}

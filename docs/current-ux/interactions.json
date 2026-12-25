@@ -1,20 +1,24 @@
 {
-  "nativeDrawers": {
-    "cases": 7,
-    "errors": [],
-    "failures": [],
-    "notificationWrites": []
-  },
-  "weatherAdviceBrowserChecks": 132,
-  "weatherAdviceUnitCases": 17,
-  "scrollLockUnitCases": 6,
-  "copyLayoutShiftPx": 0,
-  "dateAndDirectionHeightPx": 52,
-  "airportTextVerticalCenterDifferencePx": 0,
-  "guideContentsMobileHeightPx": 111,
+  "simulatedPassengerTasks": 30,
+  "humanPassengerStudy": false,
+  "selectedDetailsCases": 96,
+  "selectedDetailsClosures": 18,
+  "timelineGeometryViews": 17,
+  "partialVisibilityBoundaryViews": 4,
+  "axisShiftAcrossRiskLevelsPx": 0,
+  "supportSlotHeightPx": 48,
+  "consentFlows": 13,
+  "consentLayouts": 8,
+  "analyticsRequestsBeforeConsent": 0,
+  "analyticsRequestsAfterReject": 0,
+  "analyticsRequestsAfterWithdrawal": 0,
+  "notificationWrites": [],
+  "browserErrors": [],
   "fullReports": [
-    "/workspace/output/krk-open/native-final/",
-    "/workspace/output/krk-open/weather-advice/",
-    "/workspace/output/krk-open/guides-final/"
-  ]
+    "/workspace/output/krk-lines/",
+    "/workspace/output/krk-privacy/",
+    "/workspace/output/krk-open/final-audit/"
+  ],
+  "overviewSliderEdgeCases": 14,
+  "overviewSliderEdgeDeltaPx": 0
 }

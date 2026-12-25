@@ -2,6 +2,7 @@
 import { sendGAEvent } from "@next/third-parties/google";
 import type { Locale } from "@/lib/weather/model";
 import { airHelpUrl } from "@/lib/partners";
+import { consentSnapshot } from "@/components/site/consent-store";
 
 export function AirHelpOffer({
   locale,
@@ -21,8 +22,8 @@ export function AirHelpOffer({
       </h2>
       <p>
         {pl
-          ? "AirHelp sprawdzi możliwość roszczenia i może poprowadzić sprawę. Standardowa opłata wynosi 35% odzyskanej kwoty, a przy działaniach prawnych łącznie 50%. Reklamację możesz też złożyć samodzielnie u linii, bez prowizji."
-          : "AirHelp can check eligibility and handle a claim. Its standard fee is 35% of the recovered amount, rising to 50% if legal action is needed. You can also complain directly to the airline without an intermediary's commission."}
+          ? "AirHelp sprawdzi możliwość roszczenia i może poprowadzić sprawę. Standardowa opłata wynosi 35% odzyskanej kwoty. Jeśli konieczne są działania prawne, łączna opłata wynosi 50%. Reklamację możesz też złożyć samodzielnie u linii, bez prowizji."
+          : "AirHelp can check eligibility and handle a claim. Its standard fee is 35% of the recovered amount. If legal action is needed, the total fee is 50%. You can also complain directly to the airline without an intermediary's commission."}
       </p>
       <a
         className="partner-link"
@@ -30,7 +31,10 @@ export function AirHelpOffer({
         rel="sponsored noopener noreferrer"
         target="_blank"
         onClick={() => {
-          if (process.env.NEXT_PUBLIC_GA4_KEY)
+          if (
+            process.env.NEXT_PUBLIC_GA4_KEY &&
+            consentSnapshot().choice === true
+          )
             sendGAEvent("event", "affiliate_click", {
               partner: "airhelp",
               placement,
@@ -41,7 +45,7 @@ export function AirHelpOffer({
         {pl
           ? "Sprawdź możliwość roszczenia w AirHelp"
           : "Check claim eligibility with AirHelp"}
-        <span aria-hidden="true"> ↗</span>
+        <span aria-hidden="true">{"\u00a0"}↗</span>
         <span className="sr-only">{pl ? ", nowa karta" : ", new tab"}</span>
       </a>
       <p className="partner-disclosure">

@@ -175,6 +175,54 @@ test("BECMG CAVOK clears the parser library’s inherited fog and cloud fields",
   assert.equal(p.conditions.ceiling, null);
   assert.deepEqual(p.conditions.weather, []);
 });
+test("later BECMG changes cannot revive weather cleared by CAVOK", () => {
+  const t = taf(
+    "07805KT 3000 BR BKN004 BECMG 0605/0607 CAVOK BECMG 0608/0610 BKN020 BECMG 0611/0612 9999",
+  );
+  const during = forecastAt(t, new Date("2026-10-06T09:00:00Z"));
+  assert.deepEqual(during.conditions.weather, []);
+  assert.equal(during.conditions.visibility, 10000);
+  assert.equal(during.conditions.ceiling, null);
+  assert.deepEqual(during.scenarios[0].conditions.weather, []);
+  assert.equal(during.scenarios[0].conditions.visibility, 10000);
+  assert.equal(during.scenarios[0].conditions.ceiling, 2000);
+  for (const period of forecastPeriods(t, new Date("2026-10-06T10:00:00Z"))) {
+    assert.deepEqual(period.conditions.weather, []);
+    assert.equal(period.conditions.ceiling, 2000);
+    assert.ok(period.conditions.visibility! >= 9999);
+  }
+});
+test("a visibility-only change after CAVOK does not restore an old ceiling", () => {
+  const p = forecastAt(
+    taf(
+      "07805KT 3000 BR BKN004 BECMG 0605/0607 CAVOK BECMG 0608/0610 7000",
+    ),
+    new Date("2026-10-06T10:00:00Z"),
+  );
+  assert.equal(p.conditions.visibility, 7000);
+  assert.equal(p.conditions.ceiling, null);
+  assert.deepEqual(p.conditions.weather, []);
+});
+test("NSW clears a temporary or prevailing phenomenon without changing the other forecast", () => {
+  const t = taf(
+    "07805KT 3000 BR BKN004 TEMPO 0601/0603 9999 NSW BECMG 0605/0607 9999 NSW NSC BECMG 0608/0610 26010KT",
+  );
+  const temporary = forecastAt(t, new Date("2026-10-06T02:00:00Z"));
+  assert.deepEqual(temporary.conditions.weather, ["BR"]);
+  assert.deepEqual(temporary.scenarios[0].conditions.weather, []);
+  const after = forecastAt(t, new Date("2026-10-06T10:00:00Z"));
+  assert.deepEqual(after.conditions.weather, []);
+  assert.equal(after.conditions.wind?.direction, 260);
+});
+test("high visibility alone neither erases inherited TAF weather nor contradicts an explicit report", () => {
+  const p = forecastAt(
+    taf("07805KT 3000 BR BKN004 BECMG 0608/0610 9999 BKN017"),
+    new Date("2026-10-06T10:00:00Z"),
+  );
+  assert.equal(p.conditions.visibility, 9999);
+  assert.deepEqual(p.conditions.weather, ["BR"]);
+  assert.deepEqual(metar("07805KT 9999 BR NSC").weather, ["BR"]);
+});
 test("nested temporary forecasts retain the outer tail and all scenarios", () => {
   const t = taf(
     "07810KT CAVOK TEMPO 0601/0608 1000 BR PROB30 TEMPO 0603/0605 0300 FG BKN001",

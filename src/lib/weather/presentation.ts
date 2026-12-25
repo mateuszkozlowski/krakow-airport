@@ -6,13 +6,33 @@ import type {
   Rvr,
   Scenario,
 } from "./model";
-import { possibleWorsening } from "./timeline";
+import { possibleWorsening, timelineSegments } from "./timeline";
 
 export function visibilityText(value: number | null, locale: Locale) {
   if (value === null) return "—";
   if (value >= 9999) return "≥10 km";
   if (value < 1000) return `${Math.round(value)} m`;
   return `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(value / 1000)} km`;
+}
+
+export function timelineVisibilityLabels(periods: Period[], locale: Locale) {
+  const labels: { at: number; until: number; value: string }[] = [];
+  for (const segment of timelineSegments(periods)) {
+    const reading = {
+      at: Date.parse(segment.start),
+      until: Date.parse(segment.end),
+      period: segment.period,
+    };
+    const value = visibilityText(
+      reading.period?.conditions.visibility ?? null,
+      locale,
+    );
+    const previous = labels[labels.length - 1];
+    if (previous?.value === value && previous.until === reading.at)
+      previous.until = reading.until;
+    else labels.push({ at: reading.at, until: reading.until, value });
+  }
+  return labels;
 }
 
 // A weather outlook is not the operational status of an individual flight.
@@ -36,7 +56,7 @@ export function flightOutlook(
   const messages =
     locale === "pl"
       ? [
-          "Dobre warunki do lotu.",
+          "Pogoda nie powinna utrudnić lotu.",
           "Możliwe opóźnienia.",
           "Możliwe poważne utrudnienia.",
           "Pogoda może uniemożliwić lot.",
@@ -86,13 +106,22 @@ export function windSpeed(knots: number) {
 export function scenarioDescription(
   s: Pick<Scenario, "kind" | "probability">,
   locale: Locale,
+  compact = false,
 ) {
   if (s.probability !== null)
     return locale === "pl"
       ? `${s.probability}% szans na ${s.kind.includes("TEMPO") ? "okresowe zmiany pogody" : "te warunki"}`
       : `${s.probability}% chance of these conditions${s.kind.includes("TEMPO") ? " at times" : ""}`;
   if (s.kind === "BECMG")
-    return locale === "pl" ? "Stopniowa zmiana" : "Gradual change";
+    return compact
+      ? locale === "pl"
+        ? "Możliwa zmiana"
+        : "Conditions may change"
+      : locale === "pl"
+        ? "Stopniowa zmiana"
+        : "Gradual change";
+  if (compact)
+    return locale === "pl" ? "Okresowo możliwe" : "Possible at times";
   return locale === "pl"
     ? "Okresowe zmiany pogody"
     : "Temporary changes in weather";
@@ -140,6 +169,6 @@ export function weatherSymbol(c: Conditions) {
   if (c.ceiling !== null) return { icon: "cloud", key: "cloudy" } as const;
   if (c.cavok) return { icon: "cloud", key: "clear" } as const;
   if (c.visibility !== null && c.visibility >= 9999)
-    return { icon: "visibility", key: "goodVisibility" } as const;
-  return { icon: "cloud", key: "unspecified" } as const;
+    return { icon: "visibility-good", key: "goodVisibility" } as const;
+  return { icon: "info", key: "unspecified" } as const;
 }

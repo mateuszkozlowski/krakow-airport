@@ -419,7 +419,7 @@
   height: 44px;
   margin: 0;
   color: #a9c1d5;
-  font-size: 11px;
+  font-size: 12px;
 }
 .timeline-preview > span {
   overflow: hidden;
@@ -511,12 +511,12 @@
 .axis-date {
   top: 32px;
   color: #aec4d7;
-  font-size: 10px;
+  font-size: 12px;
 }
 .axis-zone {
   top: 32px;
   color: #bbcfdf;
-  font-size: 10px;
+  font-size: 12px;
 }
 .axis-zone.with-date {
   top: 45px;
@@ -567,29 +567,32 @@
   height: var(--risk-height, 14px);
 }
 .column-band {
-  border-top: 3px solid var(--signal-color);
   background: color-mix(in srgb, var(--signal-color) 28%, transparent);
 }
-.column-band.step-up::before,
-.column-band.step-down::before {
-  content: "";
+.timeline-risk-lines {
   position: absolute;
   left: 0;
-  border-left: 3px solid var(--signal-color);
+  bottom: calc(var(--plot-floor) + var(--height-1));
+  width: 100%;
+  height: calc(var(--height-4) - var(--height-1));
+  overflow: visible;
+  pointer-events: none;
+  z-index: 3;
 }
-.column-band.step-up::before {
-  top: -3px;
-  height: calc(var(--risk-height) - var(--previous-risk-height));
+.timeline-risk-lines polyline {
+  fill: none;
+  stroke-linejoin: miter;
 }
-.column-band.step-down::before {
-  bottom: calc(100% - 3px);
-  height: calc(var(--previous-risk-height) - var(--risk-height));
+.risk-line-base {
+  stroke-width: 3px;
 }
-.column-possible-band {
-  border-top: 1px dashed var(--signal-color);
-  border-left: 1px dashed var(--signal-color);
-  background: transparent;
-  opacity: 1;
+.risk-line-possible {
+  stroke-width: 1.5px;
+  stroke-dasharray: 5 4;
+}
+.risk-area-possible {
+  opacity: 0.24;
+  stroke: none;
 }
 .column-band.signal-unknown,
 .column-possible-band.signal-unknown {
@@ -616,7 +619,7 @@
   );
   color: #b9cdde;
   font: inherit;
-  font-size: 11px;
+  font-size: 12px;
   text-align: center;
   cursor: pointer;
   container-type: inline-size;
@@ -647,7 +650,7 @@
   content: "";
   position: absolute;
   left: -5px;
-  bottom: calc(var(--risk-height, 14px) - 6px);
+  bottom: calc(var(--risk-height, 14px) - 5px);
   width: 10px;
   height: 10px;
   border: 2px solid var(--signal-color);
@@ -1030,50 +1033,6 @@
   background: #0c1727cf;
   pointer-events: none;
 }
-.weather-advice {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 0 0 24px;
-  padding: 4px 16px;
-  border-radius: 12px;
-  background: #edc87d12;
-  color: #e7d4ad;
-  font-size: 14px;
-  line-height: 1.6;
-}
-.weather-advice > .icon {
-  flex-shrink: 0;
-  width: 18px;
-  height: 18px;
-  color: #e9c889;
-}
-.weather-advice > div {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex: 1;
-  min-width: 0;
-}
-.weather-advice p {
-  margin: 0;
-}
-.weather-advice a {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  color: #deeee9;
-  text-decoration-color: #b4e4d84d;
-  text-underline-offset: 5px;
-  flex-shrink: 0;
-}
-.weather-advice a .icon {
-  flex-shrink: 0;
-  width: 16px;
-  height: 16px;
-}
 .home-guides {
   margin-block: 64px 72px;
 }
@@ -1192,7 +1151,7 @@ body:has(footer [data-cookie-control="ready"]) .cky-btn-revisit-wrapper {
     --height-1: 12px;
     --height-2: 30px;
     --height-3: 48px;
-    --height-4: 64px;
+    --height-4: 66px;
   }
   .trip-result {
     margin-top: 12px;
@@ -1232,8 +1191,8 @@ body:has(footer [data-cookie-control="ready"]) .cky-btn-revisit-wrapper {
     height: 158px;
   }
   .timeline-surface {
-    --height-4: 54px;
-    --height-3: 40px;
+    --height-4: 58px;
+    --height-3: 42px;
     --height-2: 26px;
     --height-1: 10px;
   }
@@ -1317,7 +1276,7 @@ body:has(footer [data-cookie-control="ready"]) .cky-btn-revisit-wrapper {
   }
   .outlook-selection {
     gap: 5px;
-    font-size: 11px;
+    font-size: 12px;
   }
   .outlook-selection .outlook-operation {
     display: none;
@@ -1599,7 +1558,7 @@ body:has(footer [data-cookie-control="ready"]) .cky-btn-revisit-wrapper {
     font-size: 14px;
   }
   .outlook-selection {
-    font-size: 10px;
+    font-size: 12px;
   }
   .flight-controls {
     gap: 8px;
@@ -1636,7 +1595,7 @@ body:has(footer [data-cookie-control="ready"]) .cky-btn-revisit-wrapper {
     font-size: 32px;
   }
   .selected-date {
-    font-size: 11px;
+    font-size: 12px;
   }
   .trip-result > .weather-values {
     gap: 8px;
@@ -1668,8 +1627,8 @@ body:has(footer [data-cookie-control="ready"]) .cky-btn-revisit-wrapper {
     height: 172px;
   }
   .timeline-surface {
-    --height-4: 54px;
-    --height-3: 40px;
+    --height-4: 58px;
+    --height-3: 42px;
     --height-2: 26px;
     --height-1: 10px;
   }
@@ -2334,6 +2293,89 @@ body:has(footer [data-cookie-control="ready"]) .cky-btn-revisit-wrapper {
   align-items: center;
 }
 
+/* Only changed readings accompany a temporary or gradual alternative. */
+.trip-result > .scenarios-compact {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.trip-result .scenarios-compact > div {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.trip-result .scenarios-compact > div > p:first-child {
+  margin: 0;
+  color: #c3d5e5;
+  font-size: 13px;
+  font-weight: 400;
+}
+.scenarios-compact > div > p strong {
+  font-weight: 500;
+}
+.trip-result .weather-values-inline {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.trip-result .weather-values-inline > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 7px;
+}
+.trip-result .weather-values-inline dt {
+  display: inline-flex;
+  align-items: center;
+  min-height: 0;
+  margin: 0;
+}
+.trip-result .weather-values-inline dt .icon {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+.trip-result .weather-values-inline dd {
+  margin: 0;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+.trip-result .weather-values-inline .metric-note {
+  margin: 0;
+  font-size: 12px;
+}
+.trip-result .weather-values-inline > .runway-reading {
+  margin: 0;
+  padding: 0;
+  gap: 4px 7px;
+}
+.trip-result .weather-values-inline > .runway-reading dt .icon {
+  width: 18px;
+  height: 18px;
+}
+.trip-result .weather-values-inline > .runway-reading dd {
+  font-size: 15px;
+}
+.trip-result .scenarios-compact .reasons {
+  flex-basis: 100%;
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+}
+
 @media (max-width: 599px) {
   .flight-time-form > [data-popover-trigger] > .icon {
     display: none;
@@ -2344,14 +2386,6 @@ body:has(footer [data-cookie-control="ready"]) .cky-btn-revisit-wrapper {
   .outlook-selection time {
     gap: 8px;
   }
-  .weather-advice {
-    gap: 8px;
-    padding-inline: 12px;
-    font-size: 13px;
-  }
-  .weather-advice > div {
-    gap: 10px;
-  }
 }
 @media (max-width: 360px) {
   .outlook-selection {
@@ -2360,7 +2394,184 @@ body:has(footer [data-cookie-control="ready"]) .cky-btn-revisit-wrapper {
   .outlook-selection time {
     gap: 6px;
   }
-  .weather-advice a {
+}
+
+/* Context and help occupy the same space for every selected risk level. */
+.outlook-scope {
+  margin: 0 0 10px;
+  color: #c2d6e6;
+  font-size: 13px;
+  line-height: 20px;
+}
+.outlook-support {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 48px;
+  max-width: 740px;
+  margin-top: 8px;
+}
+.outlook-cause {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin: 0;
+  color: #d0dfe9;
+  font-size: 14px;
+  line-height: 20px;
+}
+.weather-advice-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  min-height: 44px;
+  color: #e1f0eb;
+  font-size: 13px;
+  text-underline-offset: 5px;
+}
+.weather-advice-link .icon {
+  width: 16px;
+  height: 16px;
+}
+.hardest-window {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  width: 100%;
+  padding: 8px 0 16px;
+  border: 0;
+  background: none;
+  color: #d2dfeb;
+  font-size: 13px;
+  line-height: 20px;
+  text-align: left;
+  cursor: pointer;
+}
+.hardest-window strong {
+  font-weight: 500;
+  color: #edf4f9;
+}
+.hardest-window .icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.planner-range {
+  margin: 0 0 16px;
+  color: #bfd2e1;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.timeline-overview {
+  display: none;
+}
+.weather-values-compact dt > span:not(.sr-only) {
+  font-size: 12px;
+  font-weight: 400;
+}
+.site-wrap footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+@media (max-width: 899px) {
+  .timeline-overview {
+    display: block;
+    position: relative;
+    height: 48px;
+    margin-bottom: 12px;
+  }
+  .overview-duration {
+    position: absolute;
+    top: 0;
+    left: 0;
+    color: #b7ccdd;
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .overview-colours {
+    position: absolute;
+    inset: 23px 0 7px;
+    border-radius: 4px;
+    overflow: hidden;
+    background: #7c90a525;
+  }
+  .overview-colours > span {
+    position: absolute;
+    inset-block: 0;
+    background: var(--signal-color, #7388a1);
+    opacity: 0.45;
+  }
+  .overview-colours > .overview-window {
+    background: #e3f3ff16;
+    border: 1px solid #ecf9ff;
+    border-radius: 3px;
+    opacity: 1;
+  }
+  .timeline-overview input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 48px;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+  }
+  .timeline-overview:focus-within {
+    outline: 2px solid #9be7d9;
+    outline-offset: 3px;
+  }
+}
+@media (max-width: 599px) {
+  .trip-result > .weather-values dt {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
     gap: 4px;
+    min-height: 40px;
+  }
+  .trip-result > .weather-values dt .icon {
+    width: 20px;
+    height: 20px;
+  }
+  .outlook-cause {
+    font-size: 13px;
+  }
+}
+
+/* Lighter text tints keep the original risk hues readable on the open sky. */
+.flight-answer.signal-1 {
+  color: #a8f2e2;
+}
+.flight-answer.signal-2 {
+  color: #ffe3a3;
+}
+.flight-answer.signal-3 {
+  color: #ffd0a3;
+}
+.flight-answer.signal-4 {
+  color: #ffc1ce;
+}
+.flight-answer.signal-unknown {
+  color: #eaf2ff;
+}
+.outlook-scope {
+  color: #ffffff;
+}
+.outlook-scope {
+  width: fit-content;
+  max-width: 100%;
+  padding-inline: 8px;
+  border-radius: 6px;
+  background: #0c1727cc;
+}
+@media (max-width: 899px) and (max-height: 780px) {
+  .timeline-toolbar {
+    min-height: 312px;
   }
 }

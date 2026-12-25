@@ -1,105 +1,28 @@
 {
-  "date": "2026-12-25",
-  "candidate": "Open weather, native drawers, guides, conditional advice and one-line date/time",
-  "browser": "159.0.8154.112",
-  "unitTests": 107,
+  "date": "2026-12-26",
+  "candidate": "Consistent forecast guidance, continuous timeline, explicit analytics consent and editorial corrections",
+  "browser": "Chrome159",
+  "unitTests": 153,
   "lint": "pass",
   "productionBuildAndTypes": "pass",
-  "sitemapRoutes": 24,
-  "viewportStates": 72,
   "sizes": [
     320,
+    375,
     390,
     1440
   ],
-  "metadataAndLayout": true,
-  "browserErrors": [],
-  "weatherScenes": {
-    "count": 8,
-    "rows": [
-      {
-        "scene": "day",
-        "device": "desktop",
-        "width": 1440,
-        "height": 1000,
-        "level": 1,
-        "weather": "cloudy",
-        "overflow": 0
-      },
-      {
-        "scene": "day",
-        "device": "mobile",
-        "width": 390,
-        "height": 844,
-        "level": 1,
-        "weather": "cloudy",
-        "overflow": 0
-      },
-      {
-        "scene": "night",
-        "device": "desktop",
-        "width": 1440,
-        "height": 1000,
-        "level": 1,
-        "weather": "cloudy",
-        "overflow": 0
-      },
-      {
-        "scene": "night",
-        "device": "mobile",
-        "width": 390,
-        "height": 844,
-        "level": 1,
-        "weather": "cloudy",
-        "overflow": 0
-      },
-      {
-        "scene": "fog",
-        "device": "desktop",
-        "width": 1440,
-        "height": 1000,
-        "level": 4,
-        "weather": "fog",
-        "overflow": 0
-      },
-      {
-        "scene": "fog",
-        "device": "mobile",
-        "width": 390,
-        "height": 844,
-        "level": 4,
-        "weather": "fog",
-        "overflow": 0
-      },
-      {
-        "scene": "snow",
-        "device": "desktop",
-        "width": 1440,
-        "height": 1000,
-        "level": 3,
-        "weather": "snow",
-        "overflow": 0
-      },
-      {
-        "scene": "snow",
-        "device": "mobile",
-        "width": 390,
-        "height": 844,
-        "level": 3,
-        "weather": "snow",
-        "overflow": 0
-      }
-    ]
-  },
-  "sourceChecks": {
-    "rows": 12,
-    "neutralCases": 6,
-    "expiresWhenReturningToTab": true,
-    "errors": []
-  },
-  "fullReports": "/workspace/output/krk-open/",
-  "publicReleaseProof": "/workspace/output/krk-open/release.json",
-  "fixturesOnlyInIsolatedBrowser": true,
+  "weatherScenes": 8,
+  "syntheticWeatherOnlyInIsolatedBrowser": true,
+  "screenshots": "Fresh local production build; deployment evidence is recorded separately.",
+  "publicReleaseProof": "/workspace/output/krk-final-audit/release.json",
+  "fullReports": [
+    "/workspace/output/krk-final-audit/",
+    "/workspace/output/krk-lines/",
+    "/workspace/output/krk-privacy/",
+    "/workspace/output/krk-open/final-audit/"
+  ],
   "physicalIPhoneTested": false,
+  "humanPassengerStudy": false,
+  "providerPlansChanged": false,
   "adsenseSubmissionMade": false
 }

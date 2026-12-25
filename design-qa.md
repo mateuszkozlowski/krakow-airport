@@ -2,26 +2,24 @@
 
 final result: passed
 
-25 grudnia 2026. [Aktualne decyzje projektu i interakcji](docs/open-weather-and-native-ux.md) zastępują starszy opis dużej wspólnej karty. [Przegląd treści pod AdSense](docs/adsense-readiness.md) rozdziela sprawdzalne elementy witryny od decyzji Google.
+25/26 grudnia 2026. [Aktualne decyzje i zakres](docs/trust-and-timeline-review.md), [udostępnianie i infrastruktura](docs/share-and-infrastructure.md).
 
-## Zmiany po przeglądach
+## Spójność i odczyt
 
-Zdjęcie bieżącej pogody stanowi otwarte tło, z długim przejściem do granatu. Oś kończy się przed odczytami, bez wspólnej ramy i bocznych cieni. Lokalizacja, pomiar, kontrolki i wykres mają wspólną prowadnicę. Data i godzina są w jednym wierszu; kontrolki mają po 52 px. Zniknęły powtórzone dane, dekoracyjne linie i akordeony.
+Nagłówek, dostępne opisy, wybrany znacznik i podgląd linku używają `flightOutlook`. Podstawa i możliwe pogorszenie pozostają różnymi danymi: pełny pas oraz kolorowy, półprzezroczysty obszar z przerywanym obrysem. Podsumowanie przed wyborem obejmuje najbliższe 24 godziny i nie przypisuje lotu. Wybrana godzina i powód są widoczne przy komunikacie; „Co zrobić?” ma stałe miejsce. Miniatura przewija 48 godzin bez wybierania podróży.
 
-Bieżący raport otwiera dolną szufladę na telefonie i prawy panel na desktopie. Godzina, pomoc, źródła i przypomnienie używają natywnych popoverów. Przegląd zamknął problem szerokości dialogu, przepełnienia panelu przy niskim oknie i kolejności zwalniania przewijania. Gest, Escape, zamknięcie i powrót fokusu zachowują działanie. Kopiowanie linku i reklamacji nie przesuwa treści.
+Wspólna ścieżka SVG ma połączone narożniki. Kontrola 17 widoków obejmowała częściowe okresy, luki, nieznane dane, zmiany wariantów, DPR 1,25/2 i powiększenie ścieżki 125%. Różnica linii i wypełnienia wyniosła 0 px. Cztery osobne widoki potwierdziły rzeczywiste 15-minutowe granice opisów widzialności. Warianty nie tworzą pionowych kresek na każdej godzinie. Czternaście końcowych prób suwaka przy 375/390 px potwierdziło dokładne oba końce przewijania przez Home/End, mysz i dotyk, zachowanie wyboru oraz właściwą datę w tym samym wierszu.
 
-Belka „Co zrobić?” pojawia się przy trudnych warunkach dla wybranego lotu, bieżącego pomiaru lub najbliższych sześciu godzin. Wymaga aktualnego źródła i oceny co najmniej 3; nie traktuje samej widzialności jako dowodu mgły ani pogody jako statusu lotu. Test obejmuje też trwającą już trudną prognozę bez pomiaru METAR.
+30 symulowanych zadań, pięć scenariuszy w PL/EN przy 375/390/1440 px, przeszło bez błędów przeglądarki i zapisów powiadomień. Obejmowały wejście bez wybranego lotu, godzinę 19, PROB30, odladzanie, najtrudniejszy okres, miniaturę, powrót, schowek, ICS, klawiaturę i zachowanie adresu. Pozycja osi pozostała identyczna między ocenami 1/2/3/4, wiersz wsparcia miał 48 px, a znacznik pokrywał się z oceną nagłówka. To zadania automatyczne, nie badanie z pięcioma pasażerami.
 
-Poradniki zachowują pełną treść, źródła, autora i datę. Indeks grupuje sześć tematów według sytuacji pasażera. Desktop ma boczny spis treści, telefon krótki poziomy pasek sekcji. Linki zachowują wybrany czas i kierunek; canonical i schema pozostają czyste. Kontakt i prywatność zawierają rzeczywisty adres autora.
+Osiem końcowych scen dzień/noc/mgła/śnieg i dodatkowe trzy stany przy 320 px potwierdziły czytelność po zmianie miejsca tekstu. Minimum dużego komunikatu wyniosło 3,25:1, małego tekstu 5,08:1; krótkiego telefonu odpowiednio 4,34:1 i 6,17:1. Nie jest to pełna ocena WCAG. Tło nadal pochodzi z bieżącego METAR-u i nie zmienia się po wyborze przyszłej godziny.
 
-## Weryfikacja
+## Zgody, treść i dane
 
-107 testów przechodzi, w tym 17 nowych przypadków kontekstowego poradnika i sześć współdzielonej blokady przewijania. ESLint i produkcyjny build sprawdzają kod oraz typy.
+Osiem układów natywnego panelu zgód i 13 rzeczywistych przepływów potwierdziło brak GA/Vercel przed zgodą oraz po odmowie i wycofaniu, zgodę z działającym tagiem i cookies, przeładowanie i cofnięcie w dwóch kartach. Stare ustawienia reklamowe CookieYes nie nadały zgody reklamowej kolejce Google. Żądania zbierające analitykę były przechwytywane. Panel ma PL/EN, równorzędne przyciski i pola co najmniej 44 px. Zdarzenie kliknięcia partnera wymaga tej samej zgody.
 
-Chrome 159 sprawdził wszystkie 24 adresy sitemap przy 320, 390 i 1440 px, łącznie 72 widoki. Statusy, pojedyncze H1, canonical, wzajemne hreflang, cele popoverów, treść i geometria przechodzą bez błędów przeglądarki, poziomego przepełnienia i akordeonów. Dwanaście wersji poradników zachowuje treść w HTML i dane strukturalne.
+Wszystkie 12 poradników oraz 36 układów, osiem nazw tabel, 24 odstępy strzałek i osiem rzeczywistych kopii tekstu przeszły kontrolę. Usunięto wskazane niezręczności, zdublowane tytuły i sklejone strzałki. Pozostały autor, źródła, poprawne metadane, jawne opłaty i bezpłatna reklamacja. Zachowano rozróżnienie świadomego zwrotu oraz jednostronnej decyzji linii.
 
-Macierz 40 widoków łączy dzień, noc, mgłę i śnieg ze wszystkimi pięcioma ocenami. Rzeczywisty kontrast pod dużym kolorowym komunikatem wyniósł co najmniej 3,78:1, a małą nawigacją 5,08:1. Osiem końcowych widoków po korekcie tła belki potwierdziło minimum 7,03:1 dla jej treści i 9,35:1 dla odnośnika. Lokalizacja i pomiar mają różnicę środka 0 px oraz zgodne lewe prowadnice. Oś zachowuje szerokości okresów, szare braki i przerywane możliwe pogorszenie. Hover nie zmienia jej wysokości.
+153 testy obejmują model, parser, źródła, czas, udostępnianie, bufor, zgody i geometrię. ESLint, TypeScript i produkcyjny build przechodzą. Cache zachowuje oryginalne znaczniki czasu, a collector omija publiczny bufor. Poprawiono rzeczywiste przywracanie starych zjawisk po CAVOK; samo 9999 nie oznacza końca każdego zjawiska. Model jakości nie deklaruje przewagi na podstawie jednego przypadku słabej widzialności.
 
-132 dodatkowe sprawdzenia belki w PL/EN przy 320, 390 i 1440 px potwierdzają dobór poradnika, brak komunikatu przy łagodnych i starych danych, wygaśnięcie źródła, zachowanie kontekstu po powrocie oraz stałą wysokość wykresu. Osobne zadania obejmują gest dotykowy, jego anulowanie, fokus, Escape, blokadę i przywracanie przewijania, formularz czasu bez JavaScriptu, rzeczywisty plik ICS, schowek oraz przejście pogoda → poradnik → pogoda. Dodatkowe przypadki źródeł sprawdzają neutralne tło po wygaśnięciu i jego niezależność od przyszłego wyboru. Nie wykonywano zapisów powiadomień.
-
-Niewielki zestaw bieżących dowodów jest w `docs/current-ux/`; pełne obrazy, raporty Chrome i dowód publikacji w `/workspace/output/krk-open/`. Scenariusze pogodowe są demonstracyjne i trafiają wyłącznie do odizolowanej przeglądarki. Testy telefonu w Chrome nie zastępują fizycznego iPhone'a ani pełnego audytu WCAG. Akceptację AdSense potwierdza Google. Nie zmieniono taryf dostawców, modelu pogodowego ani konfiguracji kont.
+Dowody lokalne: `/workspace/output/krk-lines/`, `/workspace/output/krk-privacy/`, `/workspace/output/krk-open/final-audit/`. Końcowy wynik publikacji: `/workspace/output/krk-final-audit/release.json`. Syntetyczne sceny nie są prognozą na widoczne daty. Nie wykonywano zapisów powiadomień, zmian taryf, zgłoszenia AdSense ani testu fizycznego iPhone'a. Google podejmuje decyzję o akceptacji reklam.

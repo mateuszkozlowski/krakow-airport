@@ -31,7 +31,7 @@ export function GuideList({
               </span>
               <span className="guide-list-end">
                 {!compact && <span>{guide.minutes} min</span>}
-                <span aria-hidden="true">↗</span>
+                <span aria-hidden="true">→</span>
               </span>
             </Link>
           </li>

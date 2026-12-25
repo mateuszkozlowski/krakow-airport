@@ -74,26 +74,26 @@ export function InformationPage({
           <h2>{pl ? "Korzystanie ze strony" : "Using the site"}</h2>
           <p>
             {pl
-              ? "Nie potrzebujesz konta. Wybrana godzina i kierunek lotu mogą znaleźć się w adresie strony, który udostępniasz. Nie wpisuj do niego numeru rezerwacji ani danych pasażera."
+              ? "Nie potrzebujesz konta. Wybrana godzina oraz informacja o przylocie lub odlocie mogą znaleźć się w adresie strony, który udostępniasz. Nie wpisuj do niego numeru rezerwacji ani danych pasażera."
               : "No account is needed. Your chosen time and arrival or departure choice can appear in the page URL you share. Do not put booking references or passenger details in that URL."}
           </p>
           <p>
             {pl
-              ? "Hosting Vercel przetwarza dane techniczne potrzebne do dostarczenia strony, takie jak adres IP, czas żądania i informacje o przeglądarce. Strona korzysta też z Vercel Analytics i Speed Insights do pomiaru odwiedzin oraz wydajności."
-              : "Vercel hosting processes technical data needed to deliver the site, such as IP addresses, request times and browser information. Vercel Analytics and Speed Insights also measure visits and performance."}
+              ? "Hosting Vercel przetwarza dane techniczne potrzebne do dostarczenia strony, takie jak adres IP, czas żądania i informacje o przeglądarce."
+              : "Vercel hosting processes technical data needed to deliver the site, such as IP addresses, request times and browser information."}
           </p>
           <h2>{pl ? "Analityka i pliki cookie" : "Analytics and cookies"}</h2>
           <p>
             {pl
-              ? "Korzystam z Google Analytics do analizy odwiedzin i użycia strony. CookieYes obsługuje panel zgód na pliki cookie. Dostępne wybory możesz ponownie otworzyć poniżej. Jeśli narzędzie jest zablokowane przez przeglądarkę, możesz również usunąć dane witryny w jej ustawieniach."
-              : "I use Google Analytics to understand visits and site usage. CookieYes provides the cookie consent panel. You can reopen the available choices below. If the panel is blocked by your browser, you can also remove the site's data in browser settings."}
+              ? "Google Analytics, Vercel Analytics i Speed Insights uruchamiam dopiero po zgodzie na analitykę. Lokalny zapis wyboru wygasa po 180 dniach. CookieYes pomaga obsługiwać zgodę i zachowuje jej własny zapis. Zgodę możesz zmienić poniżej. Po jej cofnięciu usuwam pliki cookie analityki i odświeżam bieżącą stronę, aby zatrzymać działające skrypty."
+              : "Google Analytics, Vercel Analytics and Speed Insights start only after you allow analytics. The local preference expires after 180 days. CookieYes helps manage consent and keeps its own record. You can change your choice below. Withdrawing consent removes analytics cookies and reloads the current page to stop running scripts."}
           </p>
           <CookiePreferences locale={locale} />
           <h2>{pl ? "Przypomnienia" : "Reminders"}</h2>
           <p>
             {pl
-              ? "Po włączeniu powiadomienia przeglądarkowego zapisuję adres usługi push, klucze subskrypcji, wybraną godzinę i rodzaj podróży w prywatnym magazynie Redis. Są potrzebne do wysłania przypomnienia. Możesz usunąć subskrypcję na stronie lub cofnąć zgodę przeglądarki. Dane subskrypcji wygasają po podróży. Kalendarz pobierasz jako plik na swoje urządzenie."
-              : "When you enable a browser notification, I store its push endpoint, subscription keys, chosen time and arrival or departure choice in private Redis storage. These are needed to send the reminder. You can remove the subscription on the site or revoke browser permission. Subscription data expires after the journey. Calendar reminders are downloaded as a file to your device."}
+              ? "Po włączeniu powiadomienia przeglądarkowego zapisuję adres usługi powiadomień, klucze subskrypcji, wybraną godzinę oraz informację o przylocie lub odlocie w prywatnej bazie danych Redis. Są potrzebne do wysłania przypomnienia. Możesz usunąć subskrypcję na stronie lub cofnąć zgodę przeglądarki. Dane subskrypcji wygasają po podróży. Przypomnienie do kalendarza pobierasz jako plik na swoje urządzenie."
+              : "When you enable a browser notification, I store its notification endpoint, subscription keys, chosen time and arrival or departure choice in a private Redis database. These are needed to send the reminder. You can remove the subscription on the site or revoke browser permission. Subscription data expires after the journey. Calendar reminders are downloaded as a file to your device."}
           </p>
           <h2>{pl ? "Linki do partnerów" : "Partner links"}</h2>
           <p>

@@ -133,7 +133,9 @@ export function GuidePage({ guide, locale }: { guide: Guide; locale: Locale }) {
               {section.table && (
                 <div className="guide-table">
                   <table>
-                    <caption className="sr-only">{section.title}</caption>
+                    <caption className="sr-only">
+                      {section.table.caption}
+                    </caption>
                     <thead>
                       <tr>
                         {section.table.headers.map((header) => (
@@ -172,7 +174,9 @@ export function GuidePage({ guide, locale }: { guide: Guide; locale: Locale }) {
                         <Link href={link.href}>{link.label}</Link>
                       ) : (
                         <a href={link.href}>
-                          {link.label} <span aria-hidden="true">↗</span>
+                          {link.label}
+                          {"\u00a0"}
+                          <span aria-hidden="true">↗</span>
                         </a>
                       )}
                     </li>
@@ -189,7 +193,11 @@ export function GuidePage({ guide, locale }: { guide: Guide; locale: Locale }) {
             <ul>
               {guide.sources.map((source) => (
                 <li key={source.href}>
-                  <a href={source.href}>{source.label} ↗</a>
+                  <a href={source.href}>
+                    {source.label}
+                    {"\u00a0"}
+                    <span aria-hidden="true">↗</span>
+                  </a>
                 </li>
               ))}
             </ul>
@@ -202,7 +210,7 @@ export function GuidePage({ guide, locale }: { guide: Guide; locale: Locale }) {
             <GuideList locale={locale} ids={guide.related} compact />
           </section>
           <Link className="back-to-weather" href={`/${locale}`}>
-            <span aria-hidden="true">← </span>
+            <span aria-hidden="true">←{"\u00a0"}</span>
             {pl ? "Sprawdź pogodę w Balicach" : "Check Kraków Airport weather"}
           </Link>
         </article>

@@ -10,7 +10,7 @@ export type GuideSection = {
   paragraphs?: string[];
   steps?: string[];
   bullets?: string[];
-  table?: { headers: string[]; rows: string[][] };
+  table?: { caption: string; headers: string[]; rows: string[][] };
   template?: string;
   links?: GuideLink[];
 };
@@ -82,7 +82,7 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
           id: "pogoda-a-status",
           title: "Którą godzinę i który lot sprawdzić?",
           paragraphs: [
-            "Oś pokazuje czas lokalny w Balicach. Dla przylotu wybierz planowane lądowanie w Krakowie, a dla odlotu godzinę wylotu. Przy podróży przez północ sprawdź także datę.",
+            "Oś pokazuje czas lokalny w Balicach. Dla przylotu wybierz planowane lądowanie w Krakowie, a dla odlotu godzinę wylotu. Jeśli lecisz w okolicach północy, sprawdź także datę.",
             "Na tablicy lotniska szukaj numeru rejsu z rezerwacji, nie tylko miasta. Kolor na osi opisuje pogodę. Nie oznacza odwołania lotu ani decyzji o przekierowaniu. Jeśli komunikaty są różne, poproś przewoźnika o instrukcję dotyczącą Twojej rezerwacji.",
           ],
         },
@@ -164,7 +164,7 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
       sections: [
         {
           id: "pierwsze-kroki",
-          title: "Najpierw zabezpiecz swoją rezerwację",
+          title: "Sprawdź rezerwację i wiadomości od linii",
           steps: [
             "Zachowaj wiadomość o odwołaniu, numer lotu i rezerwacji. Zrób zrzut proponowanych połączeń zastępczych.",
             "Sprawdź aplikację przewoźnika. Równolegle możesz skontaktować się z obsługą na lotnisku, czatem lub infolinią.",
@@ -176,9 +176,11 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
           title: "Zmiana trasy czy zwrot?",
           paragraphs: [
             "Przy odwołaniu wybierasz jedną z opcji. Zapytaj o konkretny lot, termin i warunki, zanim potwierdzisz decyzję.",
-            "Zwrot ceny biletu powinien nastąpić w ciągu 7 dni. Voucher zamiast pieniędzy wymaga Twojej zgody. Nie traktuj przycisku zwrotu w aplikacji jako zwykłego potwierdzenia odbioru wiadomości: wybierasz w ten sposób rozwiązanie podróży.",
+            "Zwrot ceny biletu powinien nastąpić w ciągu 7 dni. Voucher zamiast pieniędzy wymaga Twojej zgody.",
+            "Przed zatwierdzeniem zwrotu w aplikacji sprawdź dostępne opcje. Wybierając zwrot zamiast zmiany trasy, rezygnujesz z podróży zastępczej, a nie tylko potwierdzasz wiadomość o odwołaniu.",
           ],
           table: {
+            caption: "Dostępne opcje po odwołaniu lotu",
             headers: ["Opcja", "Kiedy jest przydatna"],
             rows: [
               [
@@ -191,7 +193,7 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
               ],
               [
                 "Zwrot ceny biletu",
-                "Rezygnujesz z odpowiedniej części podróży. Jeśli dalszy lot stracił sens, wyjaśnij też kwestię powrotu do pierwszego miejsca wylotu.",
+                "Nie chcesz kontynuować podróży i wybierasz zwrot ceny niewykorzystanej części biletu. Jeśli podróż straciła sens, zapytaj również o zwrot za odbyte odcinki i potrzebny lot powrotny do pierwszego miejsca wylotu.",
               ],
             ],
           },
@@ -215,7 +217,8 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
           title: "Zanim kupisz drugi bilet",
           paragraphs: [
             "Poproś linię o najbliższą możliwą zmianę trasy w porównywalnych warunkach. Zapytaj także o inne dostępne połączenia, jeśli proponuje dopiero własny lot za kilka dni.",
-            "Jeśli przewoźnik odmawia pomocy, zachowaj jego odpowiedź, godziny prób kontaktu oraz dostępne wtedy propozycje i ceny. Te dokumenty pozwolą wyjaśnić, dlaczego kupiłeś zastępczą podróż. Przed zakupem oddziel sytuację, w której linia nie wykonała obowiązku zmiany trasy, od dobrowolnego wyboru innego biletu po przyjęciu zwrotu.",
+            "Jeśli przewoźnik odmawia pomocy, zachowaj jego odpowiedź, godziny prób kontaktu oraz dostępne wtedy połączenia i ceny. Te dokumenty pomogą uzasadnić zakup zastępczej podróży.",
+            "Jeśli linia nie zapewniła należnej zmiany trasy, możesz ubiegać się o zwrot kosztu nowego biletu. Znaczenie ma też to, czy wybrałeś zwrot ceny biletu po poznaniu dostępnych opcji, czy linia sama zwróciła pieniądze bez takiego wyboru.",
           ],
           links: [{ label: "UE: wybór po odwołaniu lotu", href: eu.pl }],
         },
@@ -223,7 +226,7 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
           id: "kolejny-lot",
           title: "Co z kolejnym lotem?",
           paragraphs: [
-            "Przy lotach na jednej rezerwacji pokaż obsłudze całe połączenie i poproś o dotarcie do miejsca docelowego. Przy osobnych biletach kolejny przewoźnik może stosować zwykłe zasady zmiany lub utraty lotu.",
+            "Przy lotach na jednej rezerwacji pokaż obsłudze całe połączenie i poproś o dotarcie do miejsca docelowego. Przy osobnych biletach kolejny przewoźnik może stosować zwykłe zasady zmiany rezerwacji lub niestawienia się na lot.",
             "Jeśli podróż jest częścią imprezy turystycznej, skontaktuj się również z organizatorem. Zanim kupisz coś samodzielnie, sprawdź warunki ubezpieczenia i zakres pomocy.",
           ],
         },
@@ -231,7 +234,7 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
           id: "reklamacja",
           title: "Kiedy sprawdzić odszkodowanie?",
           paragraphs: [
-            "Znaczenie mają przyczyna odwołania, termin powiadomienia i zaproponowana trasa. Powiadomienie co najmniej 14 dni wcześniej zwykle wyłącza ryczałt. Przy krótszym terminie ważne są także godziny zaproponowanego lotu.",
+            "Znaczenie mają przyczyna odwołania, termin powiadomienia i zaproponowana trasa. Powiadomienie co najmniej 14 dni wcześniej zwykle wyłącza ryczałt. Przy krótszym wyprzedzeniu liczą się też godziny zaproponowanego lotu.",
             "Pogoda uniemożliwiająca lot może być nadzwyczajną okolicznością. Linia powinna wykazać jej wpływ i podjęte środki. Wniosek możesz złożyć bezpośrednio u przewoźnika, bez prowizji pośrednika.",
           ],
           links: [
@@ -255,7 +258,7 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
       shortTitle: "Opóźniony lot",
       title: "Opóźniony lot z Balic. Posiłki, zwrot i odszkodowanie",
       description:
-        "Co zrobić po opóźnieniu wylotu z Balic i dlaczego czas startu oraz opóźnienie przylotu mają różne znaczenie.",
+        "Co zrobić przy opóźnieniu lotu z Balic, kiedy przysługuje opieka i dlaczego dla odszkodowania ważny jest czas dotarcia do celu.",
       answer:
         "Na odprawę przyjedź według instrukcji linii i godziny na bilecie. Przy dłuższym oczekiwaniu zapytaj o opiekę. Dla odszkodowania liczy się przede wszystkim opóźnienie dotarcia do celu.",
       minutes: 4,
@@ -277,20 +280,21 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
         },
         {
           id: "opieka",
-          title: "Od kiedy zapytać o posiłki?",
+          title: "Kiedy przysługują posiłki?",
           table: {
+            caption: "Progi opóźnienia",
             headers: ["Rodzaj lotu", "Opóźnienie wylotu"],
             rows: [
               ["Do 1500 km", "Co najmniej 2 godziny"],
               [
-                "W UE powyżej 1500 km oraz inne od 1500 do 3500 km",
+                "W UE powyżej 1500 km oraz pozostałe: 1500–3500 km",
                 "Co najmniej 3 godziny",
               ],
               ["Pozostałe loty", "Co najmniej 4 godziny"],
             ],
           },
           paragraphs: [
-            "Posiłki i napoje powinny odpowiadać czasowi oczekiwania. Przy wylocie przełożonym co najmniej na następny dzień i koniecznym noclegu zapytaj również o hotel oraz transport. Opieka przysługuje także podczas zakłóceń pogodowych.",
+            "Posiłki i napoje powinny odpowiadać czasowi oczekiwania. Gdy wylot przesunięto na następny dzień (lub później) i potrzebujesz noclegu, zapytaj również o hotel i transport. Opieka przysługuje także podczas zakłóceń pogodowych.",
           ],
           links: [
             {
@@ -303,7 +307,7 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
           id: "piec-godzin",
           title: "Gdy czekasz co najmniej 5 godzin",
           paragraphs: [
-            "Możesz zrezygnować z podróży i żądać zwrotu odpowiednich części biletu. Jeżeli wykonana część podróży straciła sens, w określonych przypadkach dochodzi powrót do pierwszego miejsca wylotu.",
+            "Możesz zrezygnować z podróży i zażądać zwrotu ceny niewykorzystanej części biletu. Jeśli podróż straciła sens, zwrot może objąć także odbyte odcinki. W razie potrzeby może też przysługiwać lot powrotny do pierwszego miejsca wylotu.",
             "Samo opóźnienie nie daje automatycznie takiego samego wyboru zmiany trasy jak odwołanie lotu. Jeśli nadal chcesz lecieć, ustal z linią dostępne opcje przed zakupem kolejnego biletu.",
           ],
         },
@@ -372,7 +376,7 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
           title: "Kto odpowiada za przejazd?",
           paragraphs: [
             "Jeśli linia kieruje Cię na inne lotnisko obsługujące to samo miasto lub region, przepisy przewidują koszt przewozu do pierwotnie zarezerwowanego lotniska albo innego bliskiego miejsca uzgodnionego z pasażerem.",
-            "Przy przekierowaniu z Balic do Pyrzowic zapytaj wprost o dojazd do zarezerwowanego celu w Krakowie. Jeśli linia twierdzi, że podróż skończyła się w Katowicach, poproś o uzasadnienie na piśmie i wyjaśnienie, jak wykona dalszą podróż z rezerwacji. Zasada dotycząca lotnisk tego samego miasta lub regionu nie rozstrzyga automatycznie każdego przekierowania KRK–KTW.",
+            "Przy przekierowaniu z Balic do Pyrzowic zapytaj wprost o dojazd do celu w Krakowie wskazanego w rezerwacji. Jeśli linia twierdzi, że podróż skończyła się w Katowicach, poproś o pisemne uzasadnienie i plan dalszej podróży zgodny z rezerwacją. Zasada dotycząca lotnisk tego samego miasta lub regionu nie rozstrzyga automatycznie każdego przekierowania KRK–KTW.",
           ],
           links: [{ label: "UE: przekierowanie i zmiana trasy", href: eu.pl }],
         },
@@ -381,7 +385,7 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
           title: "Gdy chcesz zorganizować przejazd samodzielnie",
           paragraphs: [
             "Zanim zamówisz taksówkę, zapytaj linię, czy zapewni przejazd i w jakim czasie. Zachowaj odpowiedź lub ślad próby kontaktu. Ustal, czy akceptuje transport na własną rękę i jaki koszt uzna.",
-            "Jeśli musisz podjąć decyzję bez odpowiedzi, wybierz rozsądne rozwiązanie i zachowaj rachunek z trasą, datą oraz kwotą. Sam rachunek nie przesądza jeszcze o zwrocie dowolnego wydatku.",
+            "Jeśli musisz zdecydować bez odpowiedzi linii, wybierz przejazd w rozsądnej cenie i zachowaj rachunek z trasą, datą oraz kwotą. Rachunek potwierdza koszt, ale nie gwarantuje jego zwrotu.",
           ],
           links: [
             {
@@ -395,7 +399,7 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
           title: "Co z bagażem i dalszą rezerwacją?",
           paragraphs: [
             "Zapytaj, gdzie odbierzesz bagaż i czy jedzie z Tobą. Nie opuszczaj strefy odbioru bez wyjaśnienia, co zrobić z bagażem, który nie dotarł. Jego brak zgłoś obsłudze bagażowej.",
-            "Powiadom hotel, osobę odbierającą lub kolejnego przewoźnika o zmianie. Jeśli samochód czeka na parkingu w Balicach, uwzględnij to przy ustalaniu końca przejazdu z linią.",
+            "Powiadom hotel, osobę odbierającą lub kolejnego przewoźnika o zmianie. Jeśli samochód czeka na parkingu w Balicach, uwzględnij to przy ustalaniu z linią miejsca docelowego przejazdu.",
           ],
         },
         {
@@ -418,7 +422,7 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
           bullets: [
             "Podaj planowane i rzeczywiste lotnisko przylotu.",
             "Opisz zaoferowany transport oraz próby kontaktu z linią.",
-            "Dołącz rachunki i godzinę dotarcia do uzgodnionego celu.",
+            "Dołącz rachunki i podaj godzinę dotarcia do uzgodnionego celu.",
             "Oddziel żądanie zwrotu wydatków od pytania o odszkodowanie ryczałtowe.",
           ],
           links: [
@@ -452,7 +456,7 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
           title: "Kiedy przysługuje opieka?",
           paragraphs: [
             "Przy opóźnieniu wylotu progi wynoszą 2 godziny do 1500 km, 3 godziny dla lotów w UE ponad 1500 km oraz pozostałych 1500–3500 km, a 4 godziny dla pozostałych tras. Przy odwołaniu i oczekiwaniu na najbliższą podróż zastępczą poproś o opiekę od razu.",
-            "Hotel przysługuje, gdy nocleg staje się konieczny w sytuacji objętej prawem do opieki. Przy opóźnieniu oznacza to spodziewany wylot co najmniej następnego dnia. Z hotelem wiąże się transport między lotniskiem a zakwaterowaniem.",
+            "Hotel przysługuje, gdy nocleg jest konieczny w sytuacji objętej prawem do opieki. Przy opóźnieniu dotyczy to wylotu przesuniętego na następny dzień lub później. Linia powinna zapewnić również transport między lotniskiem a hotelem.",
           ],
           links: [
             {
@@ -479,7 +483,7 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
           id: "bez-pomocy",
           title: "Gdy linia nie zapewnia pomocy",
           paragraphs: [
-            "Zachowaj wiadomości i ślad próby kontaktu. Jeśli musisz samodzielnie kupić posiłek lub nocleg, wybieraj rzeczy potrzebne i proporcjonalne do oczekiwania. Zachowaj szczegółowe rachunki, nie tylko potwierdzenie płatności kartą.",
+            "Zachowaj wiadomości i ślad próby kontaktu. Jeśli musisz samodzielnie zapłacić za posiłek lub nocleg, ogranicz się do niezbędnych i rozsądnych wydatków. Zachowaj szczegółowe rachunki, nie tylko potwierdzenie płatności kartą.",
             "Rozdziel na rachunkach wydatki prywatne od koniecznych kosztów. Drogi posiłek, alkohol lub hotel znacznie powyżej dostępnego standardu mogą utrudnić odzyskanie pełnej kwoty.",
           ],
         },
@@ -487,9 +491,10 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
           id: "rachunki",
           title: "Co powinno wynikać z rachunków?",
           paragraphs: [
-            "Do każdego wydatku dopisz, dlaczego był potrzebny i ilu pasażerów dotyczył. Przy wspólnym rachunku rodzinnym wskaż osoby z rezerwacji. Zachowaj oryginalną walutę i kwotę, a nie sam przelicznik widoczny w aplikacji banku.",
+            "Do każdego wydatku dopisz, dlaczego był potrzebny i ilu pasażerów dotyczył. Przy wspólnym rachunku rodzinnym wskaż osoby z rezerwacji. Zapisz kwotę i walutę z rachunku, a nie tylko kwotę po przeliczeniu w aplikacji banku.",
           ],
           table: {
+            caption: "Dokumenty do zwrotu wydatków",
             headers: ["Wydatek", "Przydatne potwierdzenie"],
             rows: [
               [
@@ -515,13 +520,13 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
           id: "decyzja",
           title: "Twoja dalsza decyzja ma znaczenie",
           paragraphs: [
-            "Po przyjęciu zwrotu albo wyborze lotu w późniejszym dogodnym terminie prawo do opieki podczas dalszego pobytu może się skończyć. Zapytaj o to przed potwierdzeniem rozwiązania.",
-            "Przy podróży z osobą wymagającą asysty, dzieckiem lub lekami wymagającymi przechowywania zgłoś potrzebę od razu. Nie czekaj z ważną informacją do przydzielania noclegów.",
+            "Jeśli wybierzesz zwrot ceny biletu lub lot w późniejszym dogodnym dla Ciebie terminie, dalsza opieka może już nie przysługiwać. Przed potwierdzeniem sprawdź, co obejmuje wybrana opcja.",
+            "Jeśli podróżujesz z osobą wymagającą asysty, dzieckiem lub lekami wymagającymi specjalnych warunków przechowywania, zgłoś to obsłudze od razu. Nie czekaj z ważną informacją do przydzielania noclegów.",
           ],
         },
         {
           id: "zwrot",
-          title: "Jak złożyć wniosek o zwrot?",
+          title: "Jak złożyć wniosek o zwrot wydatków?",
           steps: [
             "Skorzystaj z formularza reklamacji przewoźnika i wybierz kategorię dodatkowych wydatków.",
             "Podaj lot, rezerwację, czas oczekiwania i informację, jakiej pomocy nie otrzymałeś.",
@@ -575,10 +580,11 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
           id: "kwoty",
           title: "Ile wynosi ryczałt?",
           table: {
+            caption: "Kwoty odszkodowania według trasy",
             headers: ["Trasa", "Podstawowa kwota"],
             rows: [
               ["Do 1500 km", "250 EUR"],
-              ["W UE ponad 1500 km; inne loty 1500–3500 km", "400 EUR"],
+              ["W UE powyżej 1500 km oraz pozostałe: 1500–3500 km", "400 EUR"],
               ["Pozostałe loty ponad 3500 km", "600 EUR"],
             ],
           },
@@ -774,7 +780,7 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
       sections: [
         {
           id: "first-steps",
-          title: "Start with your booking",
+          title: "Check your booking and airline messages",
           steps: [
             "Save the cancellation message, flight number and booking reference. Capture the replacement options offered.",
             "Check the airline app. You can also contact its airport staff, chat or phone service.",
@@ -786,9 +792,11 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
           title: "Rerouting or a refund?",
           paragraphs: [
             "For a cancellation, choose one of the available remedies. Ask for the actual route, date and conditions before confirming.",
-            "Ticket reimbursement is due within 7 days. Replacing money with a voucher requires your agreement. A refund button in the app is a choice about your journey, rather than just an acknowledgement of the cancellation message.",
+            "Ticket reimbursement is due within 7 days. A voucher instead of money requires your agreement.",
+            "Before confirming a refund in the app, check the available options. Choosing reimbursement instead of rerouting means giving up replacement travel, rather than simply acknowledging the cancellation message.",
           ],
           table: {
+            caption: "Options after a flight cancellation",
             headers: ["Option", "When it helps"],
             rows: [
               [
@@ -801,7 +809,7 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
               ],
               [
                 "Ticket reimbursement",
-                "You give up the relevant part of your journey. If the trip no longer serves its purpose, also ask about returning to your first departure point.",
+                "You no longer want to continue and choose reimbursement of the unused part of your ticket. If the trip no longer serves its purpose, also ask about reimbursement of flight segments already used and a return to your first departure point if needed.",
               ],
             ],
           },
@@ -825,7 +833,8 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
           title: "Before buying another ticket",
           paragraphs: [
             "Ask for rerouting at the earliest opportunity under comparable transport conditions. Ask about other available services too if the airline only offers its own flight several days later.",
-            "If the airline refuses assistance, keep its reply, the times you tried to contact it and the alternatives and prices available then. These records help explain why you bought replacement travel. Distinguish an airline failing to provide rerouting from choosing another ticket yourself after accepting reimbursement.",
+            "If the airline refuses assistance, keep its reply, the times you tried to contact it and the alternatives and prices available then. These records can help explain why you bought replacement travel.",
+            "If the airline did not provide the rerouting it owed you, you can request reimbursement of a replacement ticket. It also matters whether you chose ticket reimbursement after being told your options or the airline refunded you without that choice.",
           ],
           links: [
             { label: "EU: your choices after a cancellation", href: eu.en },
@@ -870,7 +879,7 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
       shortTitle: "Delayed flight",
       title: "Delayed flight from Kraków. Meals, refunds and compensation",
       description:
-        "What to do when a flight from Kraków is late and why departure delay and arrival delay mean different things for your rights.",
+        "What to do when a Kraków departure is delayed, when care applies and why compensation depends on the delay at your final destination.",
       answer:
         "Arrive for check-in according to your airline's instructions and the time on your ticket. Ask about care during a longer wait. For compensation, the delay at your final destination is what matters.",
       minutes: 4,
@@ -892,20 +901,21 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
         },
         {
           id: "care",
-          title: "When should you ask about meals?",
+          title: "When are you entitled to meals?",
           table: {
+            caption: "Departure delay thresholds",
             headers: ["Flight", "Departure delay"],
             rows: [
               ["Up to 1500 km", "At least 2 hours"],
               [
-                "Within the EU over 1500 km, and other flights of 1500–3500 km",
+                "Within the EU over 1500 km; other flights: 1500–3500 km",
                 "At least 3 hours",
               ],
               ["Other flights", "At least 4 hours"],
             ],
           },
           paragraphs: [
-            "Meals and refreshments should be reasonable for the wait. If departure is expected at least the following day and an overnight stay is necessary, also ask about a hotel and transfers. Care rights apply during weather disruption too.",
+            "Meals and refreshments should be reasonable for the wait. If departure is moved to the next day or later and you need an overnight stay, also ask about a hotel and transfers. Care rights apply during weather disruption too.",
           ],
           links: [
             {
@@ -918,7 +928,7 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
           id: "five-hours",
           title: "After at least 5 hours",
           paragraphs: [
-            "You may abandon the journey and request reimbursement of the relevant ticket parts. If the completed part no longer serves the trip's purpose, a return to the first departure point can also apply.",
+            "You may abandon the journey and request reimbursement of the unused part of your ticket. If the trip no longer serves its purpose, reimbursement can also cover flight segments already used. A return to the first departure point may also apply if needed.",
             "A delay alone does not automatically give the same rerouting choice as a cancellation. If you still want to travel, agree the available options with the airline before purchasing another ticket.",
           ],
         },
@@ -1036,7 +1046,7 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
           bullets: [
             "The booked and actual arrival airports.",
             "The transport offered and your attempts to contact the airline.",
-            "Receipts and the time you reached the agreed destination.",
+            "Attach receipts and state the time you reached the agreed destination.",
             "Separate expense reimbursement from any fixed-compensation request.",
           ],
           links: [
@@ -1072,7 +1082,7 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
           title: "When does care apply?",
           paragraphs: [
             "For departure delays, the thresholds are 2 hours up to 1500 km, 3 hours for intra-EU flights over 1500 km and other flights of 1500–3500 km, and 4 hours for other routes. After a cancellation, ask about care while waiting for rerouting at the earliest opportunity.",
-            "A hotel applies when an overnight stay becomes necessary in a situation covered by care rights. For a delay, the expected departure must be at least the following day. The hotel arrangement includes transport between the airport and accommodation.",
+            "A hotel is provided when an overnight stay is necessary in a situation covered by care rights. For a delay, this means departure is moved to the next day or later. The airline should also provide transport between the airport and the hotel.",
           ],
           links: [
             {
@@ -1107,9 +1117,10 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
           id: "receipts",
           title: "What should the receipts show?",
           paragraphs: [
-            "For each expense, note why it was necessary and how many passengers it covered. Identify the passengers on your booking when using a shared family receipt. Keep the original currency and amount, as well as any conversion shown by your banking app.",
+            "For each expense, note why it was necessary and how many passengers it covered. Identify the passengers on your booking when using a shared family receipt. Record the amount and currency on the receipt, not only the converted amount in your banking app.",
           ],
           table: {
+            caption: "Evidence for expense reimbursement",
             headers: ["Expense", "Useful evidence"],
             rows: [
               [
@@ -1135,8 +1146,8 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
           id: "your-choice",
           title: "Your onward choice matters",
           paragraphs: [
-            "After accepting reimbursement or choosing to travel later at your convenience, care during the rest of your stay may end. Ask before confirming that choice.",
-            "Tell staff promptly about assistance needs, children or medication requiring storage. Raise important needs before hotel rooms are assigned.",
+            "If you choose ticket reimbursement or a later flight at your convenience, care during the rest of your stay may end. Check what the option includes before confirming.",
+            "Tell staff promptly about assistance needs, children or medication requiring special storage conditions. Raise important needs before hotel rooms are assigned.",
           ],
         },
         {
@@ -1195,11 +1206,12 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
           id: "amounts",
           title: "How much is fixed compensation?",
           table: {
+            caption: "Compensation amounts by route",
             headers: ["Route", "Basic amount"],
             rows: [
               ["Up to 1500 km", "EUR 250"],
               [
-                "Within the EU over 1500 km; other flights of 1500–3500 km",
+                "Within the EU over 1500 km; other flights: 1500–3500 km",
                 "EUR 400",
               ],
               ["Other flights over 3500 km", "EUR 600"],

@@ -262,7 +262,6 @@ const missing = (detail: string): SourceStatus => ({
   detail,
 });
 export async function getWeather(): Promise<Snapshot> {
-  const now = new Date();
   const config = configuredRisk();
   const [m, t, n, e] = await Promise.allSettled([
     cached("metar", metars),
@@ -274,6 +273,9 @@ export async function getWeather(): Promise<Snapshot> {
       ? cached("ensemble", ensemble, 12 * 3600, 3600)
       : Promise.resolve(null),
   ]);
+  // The snapshot is assembled after fetching, so its timestamp must not
+  // precede the fresh reports included in it.
+  const now = new Date();
   let history: Observation[] = [];
   let metarStatus = missing("NOAA / CheckWX");
   if (m.status === "fulfilled") {

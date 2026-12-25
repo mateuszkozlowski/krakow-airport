@@ -11,6 +11,23 @@ export function ModelComparison({
 }) {
   const pl = locale === "pl";
   const paired = quality.paired.model;
+  const forecastForm = new Intl.PluralRules("pl").select(paired.samples);
+  const forecastWord = pl
+    ? forecastForm === "one"
+      ? "prognozę"
+      : forecastForm === "few"
+        ? "prognozy"
+        : "prognoz"
+    : paired.samples === 1
+      ? "forecast"
+      : "forecasts";
+  const caseWord = pl
+    ? paired.positiveReadings === 1
+      ? "przypadku"
+      : "przypadkach"
+    : paired.positiveReadings === 1
+      ? "case"
+      : "cases";
   return (
     <section className="model-comparison" aria-labelledby="model-test-title">
       <h2 id="model-test-title">
@@ -18,7 +35,7 @@ export function ModelComparison({
       </h2>
       <p>
         {pl
-          ? "Porównujemy nasz model, prognozę synoptyka i prostą prognozę zakładającą, że obecne warunki się utrzymają. Wszystkie trzy sprawdzamy względem tych samych późniejszych pomiarów. Same godziny z dobrą widzialnością nie wystarczą — potrzebujemy również przypadków jej pogorszenia."
+          ? "Porównujemy nasz model, prognozę synoptyka i prostą prognozę zakładającą, że obecne warunki się utrzymają. Wszystkie trzy sprawdzamy względem tych samych późniejszych pomiarów. Same godziny z dobrą widzialnością nie wystarczą. Potrzebujemy również przypadków jej pogorszenia."
           : "We compare our model, the airport forecaster’s prediction and a simple forecast that keeps the current conditions unchanged. All three are checked against the same later observations. Good-visibility hours alone are not enough: we also need cases of worsening visibility."}
       </p>
       <p>
@@ -28,19 +45,31 @@ export function ModelComparison({
             : "The live-test history is temporarily unavailable. We cannot show a verified result."
           : paired.samples === 0
             ? pl
-              ? "Test dopiero się zaczyna. Czekamy na prognozy zapisane przed docelową godziną oraz późniejsze pomiary, które pozwolą porównać wszystkie trzy źródła."
+              ? "Test dopiero się zaczyna. Czekamy na prognozy zapisane przed godziną, której dotyczą, oraz późniejsze pomiary, które pozwolą porównać wszystkie trzy źródła."
               : "The test is just starting. We are waiting for forecasts saved before their target time and later observations that allow all three sources to be compared."
             : pl
-              ? `Porównaliśmy ${paired.samples} prognoz z późniejszym pomiarem. W ${paired.positiveReadings} przypadkach widzialność spadła poniżej 550 m.`
-              : `We compared ${paired.samples} forecasts with later observations. Visibility was below 550 m in ${paired.positiveReadings} cases.`}
+              ? `Porównaliśmy ${paired.samples} ${forecastWord} z późniejszymi pomiarami. W ${paired.positiveReadings} ${caseWord} widzialność była niższa niż 550 m.`
+              : `We compared ${paired.samples} ${forecastWord} with later observations. Visibility was below 550 m in ${paired.positiveReadings} ${caseWord}.`}
+      </p>
+      <p className="muted small">
+        {paired.positiveReadings <= 1 && (
+          <strong>
+            {pl
+              ? "Za mało danych, by wskazać lepszy model. "
+              : "There is not enough evidence to identify a better model. "}
+          </strong>
+        )}
+        {pl
+          ? "Sama liczba porównań nie potwierdza skuteczności. Potrzebne są niezależne przypadki bardzo słabej widzialności z różnych pór roku."
+          : "The number of comparisons alone does not establish accuracy. Independent cases of very poor visibility across different seasons are needed."}
       </p>
       {paired.samples >= 30 ? (
         <div className="comparison-table-scroll">
           <table>
             <caption>
               {pl
-                ? "Porównanie prognoz — mniejszy błąd jest lepszy"
-                : "Forecast comparison — lower error is better"}
+                ? "Porównanie prognoz: mniejszy błąd jest lepszy"
+                : "Forecast comparison: lower error is better"}
             </caption>
             <thead>
               <tr>
@@ -92,12 +121,12 @@ export function ModelComparison({
         </h3>
         <p>
           {pl
-            ? "Błąd prognozy to Brier score: porównuje przewidywane szanse z tym, co później zmierzono. Zero oznacza idealne prognozy; wynik 0,01 nie oznacza 99% trafności. Fałszywe wskazania i pominięcia liczymy przy progu 30% szans na widzialność poniżej 550 m. Liczymy pomiary pogody, nie odwołane loty ani wysłane ostrzeżenia."
+            ? "Błąd prognozy mierzymy wskaźnikiem Briera: porównuje przewidywane szanse z tym, co później zmierzono. Zero oznacza idealne prognozy; wynik 0,01 nie oznacza 99% trafności. Fałszywe wskazania i pominięcia liczymy przy progu 30% szans na widzialność poniżej 550 m. Liczymy pomiary pogody, nie odwołane loty ani wysłane ostrzeżenia."
             : "Forecast error is the Brier score: it compares predicted probabilities with later observations. Zero means perfect forecasts; a score of 0.01 does not mean 99% accuracy. False alarms and misses use a 30% probability threshold for visibility below 550 m. We count weather observations, not cancelled flights or sent alerts."}
         </p>
         <p>
           {pl
-            ? "Cel to dwie godziny po ostatnim pomiarze. Jeśli pomiar ma już 30 minut, do celu pozostaje 90 minut. Późniejszy pomiar musi przypadać najwyżej 15 minut przed lub po docelowej godzinie. Kolejne pomiary z tej samej mgły nie są niezależnymi przypadkami."
+            ? "Sprawdzamy warunki dwie godziny po ostatnim pomiarze. Jeśli pomiar ma już 30 minut, do sprawdzanej godziny pozostaje 90 minut. Późniejszy pomiar musi pochodzić z okresu do 15 minut przed lub po tej godzinie. Kolejne pomiary z tej samej mgły nie są niezależnymi przypadkami."
             : "The target is two hours after the latest observation. If that observation is already 30 minutes old, 90 minutes remain. Verification must be within 15 minutes of the target time. Successive observations from the same fog episode are not independent cases."}
         </p>
         <p>
@@ -108,8 +137,8 @@ export function ModelComparison({
         {quality.missingNumericTaf > 0 && (
           <p className="muted small">
             {pl
-              ? `${quality.missingNumericTaf} dodatkowych dopasowanych pomiarów nie ma liczbowej szansy w prognozie lotniskowej. Nie wliczamy ich do tabeli.`
-              : `${quality.missingNumericTaf} additional matched observations lack a numeric airport-forecast probability. They are excluded from the table.`}
+              ? `Dodatkowe przypadki z późniejszym pomiarem, lecz bez liczbowego prawdopodobieństwa w prognozie lotniskowej: ${quality.missingNumericTaf}. Nie wliczamy ich do tabeli.`
+              : `Additional cases with a later observation but no numeric airport-forecast probability: ${quality.missingNumericTaf}. They are excluded from the table.`}
           </p>
         )}
       </section>

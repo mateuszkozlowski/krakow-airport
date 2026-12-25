@@ -1,4 +1,14 @@
 import type { NextConfig } from "next";
+
+// Console observations only. No enforcement or remote report collector.
+const reportOnlyPolicy = [
+  "base-uri 'self'",
+  "object-src 'none'",
+  "frame-ancestors 'self'",
+  "script-src 'self' 'unsafe-inline' https://cdn-cookieyes.com https://www.googletagmanager.com https://va.vercel-scripts.com",
+  "style-src 'self' 'unsafe-inline'",
+].join("; ");
+
 const config: NextConfig = {
   poweredByHeader: false,
   async redirects() {
@@ -41,6 +51,10 @@ const config: NextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          {
+            key: "Content-Security-Policy-Report-Only",
+            value: reportOnlyPolicy,
+          },
         ],
       },
     ];

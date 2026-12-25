@@ -9,13 +9,13 @@ export function TimelineHelp({ locale }: { locale: Locale }) {
   const explanation =
     locale === "pl"
       ? [
-          "Pełny pas pokazuje ocenę utrudnień. Przerywany obrys oznacza możliwe pogorszenie.",
+          "Pełny pas to prognoza podstawowa. Jaśniejszy obszar z przerywanym obrysem pokazuje możliwe pogorszenie, uwzględnione w komunikacie nad osią.",
           "Oko i wartości w metrach lub kilometrach oznaczają widzialność.",
           "Szary wzór oznacza brak danych lub oceny.",
           "Strzałki klawiatury zmieniają przedział, Enter wybiera godzinę.",
         ]
       : [
-          "The solid band shows the disruption assessment. A dashed outline shows possible worsening.",
+          "The solid band is the prevailing forecast. The lighter area with a dashed edge shows possible worsening, included in the headline assessment.",
           "The eye and values in metres or kilometres show visibility.",
           "A grey pattern means missing data or assessment.",
           "Arrow keys move between intervals; Enter selects a time.",

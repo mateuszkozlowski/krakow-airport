@@ -1,11 +1,18 @@
 {
   "method": "Computed CSS foreground against the actual glyph-hidden rendered background under solid glyph pixels; geometry and local scrim held constant. Text shadows and AA fringes are not used as background samples.",
   "fullWCAGAssessment": false,
-  "logicalCombinations": 20,
-  "renderedViews": 40,
-  "minimumHeadlineRatio": 3.7798,
+  "logicalCombinations": 4,
+  "renderedViews": 8,
+  "minimumHeadlineRatio": 3.2457,
   "minimumNavRatio": 5.0807,
   "allHeadlinesAtLeast3": true,
   "allNavAtLeast4_5": true,
-  "browserErrors": []
+  "browserErrors": [],
+  "shortPhone": {
+    "width": 320,
+    "height": 640,
+    "minimumHeadlineRatio": 4.3442,
+    "minimumSmallTextRatio": 6.1696
+  },
+  "fullReports": "/workspace/output/krk-open/final-audit/"
 }

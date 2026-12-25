@@ -1,7 +1,7 @@
-import { getWeather } from "@/lib/weather/service";
+import { getPublicWeather } from "@/lib/weather/public-snapshot";
 export const runtime = "nodejs";
 export async function GET() {
-  return Response.json(await getWeather(), {
+  return Response.json(await getPublicWeather(), {
     headers: { "Cache-Control": "no-store" },
   });
 }

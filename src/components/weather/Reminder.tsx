@@ -24,6 +24,16 @@ function readSaved() {
     return null;
   }
 }
+function watchPushSupport() {
+  return () => {};
+}
+function readPushSupport() {
+  return (
+    "serviceWorker" in navigator &&
+    "PushManager" in window &&
+    "Notification" in window
+  );
+}
 function decodeSaved(raw: string | null): { id: string; token: string } | null {
   try {
     const value = raw ? JSON.parse(raw) : null;
@@ -46,15 +56,25 @@ export function Reminder({
   compact?: boolean;
 }) {
   const t = text[locale];
-  const label = compact
-    ? locale === "pl"
-      ? "Przypomnij mi"
-      : "Remind me"
-    : t.remind;
   const [config, setConfig] = useState<{
     enabled: boolean;
     publicKey?: string;
-  }>({ enabled: false });
+  } | null>(null);
+  const pushSupported = useSyncExternalStore(
+    watchPushSupport,
+    readPushSupport,
+    () => null,
+  );
+  const calendarOnly = pushSupported === false || config?.enabled === false;
+  const label = calendarOnly
+    ? locale === "pl"
+      ? "Dodaj do kalendarza"
+      : "Add to calendar"
+    : compact
+      ? locale === "pl"
+        ? "Przypomnij mi"
+        : "Remind me"
+      : t.remind;
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [localSaved, setSaved] = useState<{ id: string; token: string } | null>(
@@ -63,20 +83,17 @@ export function Reminder({
   const savedRaw = useSyncExternalStore(watchSaved, readSaved, () => null);
   const saved = localSaved ?? decodeSaved(savedRaw);
   useEffect(() => {
-    if (
-      "serviceWorker" in navigator &&
-      "PushManager" in window &&
-      "Notification" in window
-    )
+    if (pushSupported)
       void fetch("/api/notifications", { signal: AbortSignal.timeout(10000) })
         .then((r) => r.json())
         .then(setConfig)
         .catch(() => {});
-  }, []);
+  }, [pushSupported]);
   async function subscribe() {
     setBusy(true);
     setMessage("");
     try {
+      if (!config?.enabled || !config.publicKey) throw new Error();
       if (
         Date.parse(at) <= Date.now() ||
         Date.parse(at) > Date.now() + 48 * 3600000
@@ -93,7 +110,7 @@ export function Reminder({
         (await registered.pushManager.getSubscription()) ??
         (await registered.pushManager.subscribe({
           userVisibleOnly: true,
-          applicationServerKey: publicKey(config.publicKey!),
+          applicationServerKey: publicKey(config.publicKey),
         }));
       const response = await fetch("/api/notifications", {
         method: "POST",
@@ -156,10 +173,10 @@ export function Reminder({
       contentClassName="reminder-content"
       locale={locale}
       label={label}
-      title={t.remind}
+      title={calendarOnly ? label : t.remind}
       trigger={
         <>
-          <Icon name="bell" />
+          <Icon name={calendarOnly ? "calendar" : "bell"} />
           {label}
         </>
       }
@@ -183,7 +200,7 @@ export function Reminder({
         {t.calendar}
       </button>
       <p className="muted small">{t.calendarNote}</p>
-      {config.enabled && (
+      {config?.enabled && pushSupported && (
         <>
           <button
             type="button"

@@ -1,12 +1,14 @@
 import { ImageResponse } from "next/og";
-import { getWeather } from "@/lib/weather/service";
-import { levelLabel, text } from "@/lib/weather/copy";
-import { formatTime } from "@/lib/weather/time";
+import { getPublicWeather } from "@/lib/weather/public-snapshot";
+import {
+  weatherSharePreview,
+  weatherShareSelection,
+} from "@/lib/weather/share";
 export const runtime = "nodejs";
 export async function GET(request: Request) {
-  const locale =
-    new URL(request.url).searchParams.get("lang") === "en" ? "en" : "pl";
-  if (new URL(request.url).searchParams.get("topic") === "guides") {
+  const query = new URL(request.url).searchParams;
+  const locale = query.get("lang") === "en" ? "en" : "pl";
+  if (query.get("topic") === "guides") {
     const pl = locale === "pl";
     return new ImageResponse(
       <div
@@ -47,8 +49,26 @@ export async function GET(request: Request) {
       },
     );
   }
-  const snapshot = await getWeather();
   const pl = locale === "pl";
+  const values = (key: string) => {
+    const all = query.getAll(key);
+    return all.length > 1 ? all : all[0];
+  };
+  const selection = weatherShareSelection({
+    at: values("at"),
+    operation: values("operation"),
+  });
+  const at = Date.parse(selection.at ?? "");
+  const now = Date.now();
+  const snapshot =
+    at >= now && at <= now + 48 * 3600000 ? await getPublicWeather() : null;
+  const preview = weatherSharePreview(snapshot, selection, locale, Date.now());
+  const colors = {
+    1: "#7de7d4",
+    2: "#f0d477",
+    3: "#ffa95c",
+    4: "#ff7f98",
+  };
   return new ImageResponse(
     <div
       style={{
@@ -65,42 +85,56 @@ export async function GET(request: Request) {
       <div style={{ display: "flex", fontSize: 28, color: "#7de7d4" }}>
         KRK.flights · KRAKÓW BALICE
       </div>
-      <div style={{ display: "flex", fontSize: 55, fontWeight: 700 }}>
-        {text[locale].title}
+      <div style={{ display: "flex", fontSize: 44, fontWeight: 700 }}>
+        {preview.heading}
       </div>
       <div
         style={{
           display: "flex",
           flexDirection: "column",
-          fontSize: 27,
+          fontSize: 60,
+          fontWeight: 700,
+          lineHeight: 1.1,
           gap: 20,
+          color: preview.level ? colors[preview.level] : "#eaf0f8",
+        }}
+      >
+        {preview.message}
+      </div>
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          fontSize: 23,
+          gap: 12,
+          color: "#b8c9df",
         }}
       >
         <div style={{ display: "flex" }}>
-          {pl ? "Przyloty" : "Arrivals"}:{" "}
-          {levelLabel(snapshot.current.arrival.level, locale)}
+          {preview.kind === "generic"
+            ? pl
+              ? "Wybierz przylot lub odlot i godzinę podróży."
+              : "Choose arrival or departure and your travel time."
+            : pl
+              ? "Prognoza pogody · czas w Krakowie"
+              : "Weather forecast · Kraków local time"}
         </div>
         <div style={{ display: "flex" }}>
-          {pl ? "Odloty" : "Departures"}:{" "}
-          {levelLabel(snapshot.current.departure.level, locale)}
+          {pl
+            ? "Prognoza może się zmienić. Status lotu potwierdza linia."
+            : "Forecasts may change. Your airline confirms flight status."}
         </div>
-      </div>
-      <div style={{ display: "flex", fontSize: 21, color: "#b8c9df" }}>
-        {snapshot.observed
-          ? `${pl ? "METAR z" : "METAR at"} ${formatTime(snapshot.observed.at, locale, true)} · Europe/Warsaw`
-          : pl
-            ? "Brak aktualnej obserwacji"
-            : "No current observation"}{" "}
-        ·{" "}
-        {pl
-          ? "Ocena pogody, nie status lotu"
-          : "Weather guidance, not flight status"}
       </div>
     </div>,
     {
       width: 1200,
       height: 630,
-      headers: { "Cache-Control": "public, max-age=180, s-maxage=180" },
+      headers: {
+        "Cache-Control":
+          preview.kind === "generic"
+            ? "public, max-age=86400, s-maxage=86400"
+            : "public, max-age=60, s-maxage=60",
+      },
     },
   );
 }
