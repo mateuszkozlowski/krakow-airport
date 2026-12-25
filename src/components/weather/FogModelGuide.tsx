@@ -111,12 +111,12 @@ export function FogModelGuide({
             : "See how weather is assessed →"}
         </Link>
       </p>
-      <details className="explanation">
-        <summary>
+      <section className="explanation">
+        <h2>
           {pl
             ? "Osobny pomiar jakości prognozy lotniskowej"
             : "Separate evaluation of the airport forecast"}
-        </summary>
+        </h2>
         <p>
           {pl
             ? "Mierzymy też naszą interpretację prognozy lotniskowej dla widzialności poniżej 1000 m. To osobny pomiar: inny próg i inne pytanie niż test modelu mgły dla 550 m. Nie jest miarą trafności statusów lotów."
@@ -142,13 +142,13 @@ export function FogModelGuide({
             {quality.correctNegatives}.
           </p>
         )}
-      </details>
-      <details className="explanation">
-        <summary>
+      </section>
+      <section className="explanation">
+        <h2>
           {pl
             ? "Dane i badania o lokalnej pogodzie"
             : "Data and research on local weather"}
-        </summary>
+        </h2>
         <ul>
           <li>
             <a href="https://mesonet.agron.iastate.edu/request/download.phtml">
@@ -175,7 +175,7 @@ export function FogModelGuide({
             </a>
           </li>
         </ul>
-      </details>
+      </section>
     </>
   );
 }

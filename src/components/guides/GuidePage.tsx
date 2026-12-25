@@ -5,6 +5,7 @@ import { site } from "@/lib/seo";
 import { GuideList } from "./GuideList";
 import { AirHelpOffer } from "./AirHelpOffer";
 import { ClaimTemplate } from "./ClaimTemplate";
+import "./guides.css";
 
 export function GuidePage({ guide, locale }: { guide: Guide; locale: Locale }) {
   const pl = locale === "pl";
@@ -54,7 +55,7 @@ export function GuidePage({ guide, locale }: { guide: Guide; locale: Locale }) {
     ],
   };
   return (
-    <div className="guide-page">
+    <div className="guide-page passenger-guide">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

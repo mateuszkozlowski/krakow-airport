@@ -65,17 +65,13 @@ export default async function WeatherPage({
       <section className="home-guides" aria-labelledby="home-guides-title">
         <div className="home-guides-heading">
           <h2 id="home-guides-title">
-            {locale === "pl" ? "Poradniki" : "Guides"}
+            {locale === "pl" ? "Gdy lot się zmienia" : "When plans change"}
           </h2>
           <Link href={guidePath(locale)}>
             {locale === "pl" ? "Wszystkie poradniki" : "All guides"} ↗
           </Link>
         </div>
-        <GuideList
-          locale={locale}
-          ids={["fog", "cancelled", "care", "rights"]}
-          compact
-        />
+        <GuideList locale={locale} ids={["delay", "cancelled", "diverted"]} />
       </section>
     </>
   );

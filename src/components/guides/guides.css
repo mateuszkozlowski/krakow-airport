@@ -1,0 +1,391 @@
+/* Guide-only editorial styles remain scoped when Next keeps this stylesheet loaded. */
+.passenger-guides,
+.passenger-guide {
+  --guide-rule: #d8e8f326;
+  --guide-muted: #aebfd2;
+  max-width: 1120px;
+  margin-inline: auto;
+}
+
+.passenger-guides .guides-heading {
+  max-width: 760px;
+  margin-bottom: 48px;
+}
+.passenger-guides .guides-heading h1 {
+  max-width: 22ch;
+  font-size: clamp(32px, 4.3vw, 52px);
+  line-height: 1.12;
+  letter-spacing: -1.5px;
+}
+.passenger-guides .guides-heading p {
+  max-width: 54ch;
+  margin-bottom: 0;
+  font-size: 17px;
+  line-height: 1.65;
+}
+.passenger-guides .guide-index-topics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 64px;
+}
+.passenger-guides .guide-index-topics h2 {
+  min-height: 54px;
+  margin: 0 0 12px;
+  color: var(--guide-muted);
+  font-size: 14px;
+  line-height: 1.5;
+  letter-spacing: 0;
+  font-weight: 500;
+}
+.passenger-guides .guide-list li > a {
+  grid-template-columns: minmax(0, 1fr) 24px;
+  gap: 20px;
+  min-height: 148px;
+  padding: 24px 0;
+  border-radius: 0;
+}
+.passenger-guides .guide-number,
+.passenger-guides .guide-list-end > span:first-child:not(:last-child) {
+  display: none;
+}
+.passenger-guides .guide-list-copy {
+  gap: 10px;
+}
+.passenger-guides .guide-list-copy strong {
+  font-size: 25px;
+  line-height: 1.25;
+  letter-spacing: -0.6px;
+  font-weight: 550;
+}
+.passenger-guides .guide-list-copy > span {
+  max-width: 47ch;
+  font-size: 14px;
+  line-height: 1.65;
+}
+.passenger-guides .guide-list-end {
+  padding-top: 4px;
+}
+.passenger-guides > .guide-body {
+  max-width: none;
+  margin-top: 64px;
+  padding-top: 36px;
+  border-top: 1px solid var(--guide-rule);
+}
+.passenger-guides > .guide-body h2 {
+  margin-bottom: 16px;
+  font-size: 26px;
+}
+.passenger-guides > .guide-body p {
+  max-width: 68ch;
+  font-size: 16px;
+  line-height: 1.75;
+}
+.passenger-guides > .guide-body ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+  padding: 8px 0 0;
+  margin-block: 24px;
+  list-style: none;
+}
+.passenger-guides > .guide-body li,
+.passenger-guides > .guide-body li + li {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.75;
+}
+.passenger-guides > .guide-body li > a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: 4px;
+  font-weight: 550;
+}
+.passenger-guides > .guide-body section > p:last-child a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.passenger-guide .breadcrumbs {
+  gap: 8px;
+}
+.passenger-guide .guide-header {
+  max-width: 780px;
+  margin-block: 20px 48px;
+}
+.passenger-guide .guide-header h1 {
+  max-width: 29ch;
+  margin-block: 8px 16px;
+  font-size: clamp(36px, 3.5vw, 48px);
+  line-height: 1.14;
+  letter-spacing: -1.4px;
+}
+.passenger-guide .guide-meta {
+  gap: 0 10px;
+  margin-block: 4px 12px;
+  font-size: 12px;
+}
+.passenger-guide .guide-meta a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.passenger-guide .guide-answer {
+  max-width: 64ch;
+  margin-top: 16px;
+  font-size: 18px;
+  line-height: 1.7;
+}
+.passenger-guide .guide-layout {
+  grid-template-columns: 196px minmax(0, 1fr);
+  gap: 64px;
+}
+.passenger-guide .guide-toc {
+  position: sticky;
+  top: 28px;
+  padding-top: 14px;
+}
+.passenger-guide .guide-toc > span {
+  color: var(--guide-muted);
+  font-size: 12px;
+}
+.passenger-guide .guide-toc a {
+  min-height: 44px;
+  padding-block: 10px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.passenger-guide .guide-body {
+  max-width: 66ch;
+  font-size: 17px;
+}
+.passenger-guide .guide-body > section {
+  margin-bottom: 44px;
+  scroll-margin-top: 28px;
+}
+.passenger-guide .guide-body h2 {
+  margin-bottom: 18px;
+  font-size: 26px;
+  line-height: 1.3;
+  letter-spacing: -0.55px;
+}
+.passenger-guide .guide-body p,
+.passenger-guide .guide-body li {
+  font-size: 17px;
+  line-height: 1.8;
+}
+.passenger-guide .guide-body p {
+  margin-block: 14px;
+}
+.passenger-guide .guide-body li + li {
+  margin-top: 12px;
+}
+.passenger-guide .guide-links,
+.passenger-guide .guide-sources ul {
+  padding: 0;
+  margin-block: 14px 0;
+  list-style: none;
+}
+.passenger-guide .guide-links li + li,
+.passenger-guide .guide-sources li + li {
+  margin-top: 0;
+}
+.passenger-guide .guide-links a,
+.passenger-guide .guide-sources a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding-block: 9px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.passenger-guide .guide-sources h2 {
+  font-size: 19px;
+}
+.passenger-guide .claim-template-wrap {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  gap: 12px 16px;
+  margin-block: 22px;
+}
+.passenger-guide .claim-template-wrap .text-button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid #a4d4cd55;
+  border-radius: 6px;
+  text-decoration: none;
+  font-size: 14px;
+}
+.passenger-guide .template-status {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.passenger-guide .template-status:empty {
+  display: none;
+}
+.passenger-guide .claim-template {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 22px;
+  font-size: 14px;
+  line-height: 1.75;
+}
+.passenger-guide .partner-offer {
+  margin-block: 20px 48px;
+  padding: 10px 0 10px 24px;
+}
+.passenger-guide .partner-offer .partner-label {
+  font-size: 12px;
+}
+.passenger-guide .partner-offer > p:not(.partner-label) {
+  font-size: 14px;
+  line-height: 1.75;
+}
+.passenger-guide .partner-offer h2 {
+  font-size: 23px;
+}
+.passenger-guide .partner-link {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  flex-wrap: nowrap;
+  gap: 8px;
+  min-height: 44px;
+  line-height: 1.6;
+}
+.passenger-guide .guide-related .guide-list li > a {
+  padding-block: 20px;
+  min-height: 64px;
+}
+
+@media (max-width: 899px) {
+  .passenger-guides .guide-index-topics {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+  .passenger-guides .guides-heading {
+    margin-bottom: 32px;
+  }
+  .passenger-guides .guide-index-topics h2 {
+    min-height: 0;
+    margin-bottom: 12px;
+  }
+  .passenger-guides .guide-list li > a {
+    min-height: 112px;
+    padding-block: 20px;
+  }
+  .passenger-guides .guide-list-copy strong {
+    font-size: 23px;
+  }
+  .passenger-guides > .guide-body {
+    margin-top: 40px;
+    padding-top: 28px;
+  }
+  .passenger-guides > .guide-body ul {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .passenger-guide .guide-header {
+    margin-block: 12px 28px;
+  }
+  .passenger-guide .guide-header h1 {
+    font-size: clamp(30px, 6.5vw, 40px);
+    letter-spacing: -1px;
+  }
+  .passenger-guide .breadcrumbs > span[aria-current],
+  .passenger-guide .breadcrumbs > span:nth-last-child(2) {
+    display: none;
+  }
+  .passenger-guide .guide-answer {
+    margin-top: 12px;
+    font-size: 17px;
+    line-height: 1.7;
+  }
+  .passenger-guide .guide-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .passenger-guide .guide-toc {
+    position: static;
+    min-width: 0;
+    padding-top: 10px;
+  }
+  .passenger-guide .guide-toc ol {
+    display: flex;
+    gap: 0 24px;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    padding: 8px 8px 10px;
+    margin: 0;
+    scrollbar-width: thin;
+    scroll-padding-inline: 8px;
+  }
+  .passenger-guide .guide-toc li {
+    flex: 0 0 auto;
+    max-width: min(260px, 76vw);
+  }
+  .passenger-guide .guide-toc a {
+    min-height: 48px;
+    padding-block: 8px;
+    font-size: 13px;
+  }
+  .passenger-guide .guide-body {
+    max-width: 66ch;
+    font-size: 16px;
+  }
+  .passenger-guide .guide-body h2 {
+    font-size: 24px;
+    line-height: 1.3;
+  }
+  .passenger-guide .guide-body p,
+  .passenger-guide .guide-body li {
+    font-size: 16px;
+    line-height: 1.8;
+  }
+  .passenger-guide .guide-body > section {
+    margin-bottom: 36px;
+  }
+  .passenger-guide .guide-table {
+    margin-block: 18px;
+  }
+  .passenger-guide .guide-table th,
+  .passenger-guide .guide-table td {
+    font-size: 13px;
+    line-height: 1.6;
+    padding: 12px 7px;
+  }
+  .passenger-guide .claim-template-wrap {
+    gap: 10px;
+  }
+  .passenger-guide .claim-template-wrap .text-button {
+    justify-self: start;
+  }
+  .passenger-guide .claim-template {
+    padding: 16px;
+    font-size: 13px;
+  }
+  .passenger-guide .partner-offer {
+    padding-left: 16px;
+  }
+}
+
+/* Whitespace carries the hierarchy; rules remain only in data tables and the offer. */
+.passenger-guides .guide-list li,
+.passenger-guide .guide-related .guide-list li {
+  border: 0;
+}
+.passenger-guides > .guide-body {
+  border-top: 0;
+}
+.passenger-guide .guide-sources {
+  border-top: 0;
+}
+.passenger-guide .claim-template-wrap .text-button {
+  border: 0;
+  border-radius: 8px;
+  background: #9be7d914;
+}

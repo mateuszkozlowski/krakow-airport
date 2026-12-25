@@ -58,10 +58,13 @@ export function WeatherDetails({
   const t = text[locale];
   const showVisibility = !comparedTo || c.visibility !== comparedTo.visibility;
   const showCeiling =
-    !comparedTo ||
-    c.ceiling !== comparedTo.ceiling ||
-    c.cavok !== comparedTo.cavok;
-  const showWind = !comparedTo || !sameWind(c.wind, comparedTo.wind);
+    (!compact || (c.ceiling !== null && c.ceiling <= 1000)) &&
+    (!comparedTo ||
+      c.ceiling !== comparedTo.ceiling ||
+      c.cavok !== comparedTo.cavok);
+  const showWind =
+    (!compact || (c.wind !== null && (c.wind.speed > 0 || !!c.wind.gust))) &&
+    (!comparedTo || !sameWind(c.wind, comparedTo.wind));
   const rvr = c.rvr.filter(
     (reading) => !comparedTo?.rvr.some((base) => sameRvr(reading, base)),
   );
@@ -78,7 +81,12 @@ export function WeatherDetails({
   )
     return null;
   return (
-    <dl className={`weather-values${compact ? " weather-values-compact" : ""}`}>
+    <dl
+      className={`weather-values${compact ? " weather-values-compact" : ""}`}
+      data-metrics={
+        Number(showVisibility) + Number(showCeiling) + Number(showWind)
+      }
+    >
       {showVisibility && (
         <div>
           <dt title={t.visibility}>

@@ -1,14 +1,29 @@
 import { TripLink as Link } from "@/components/site/TripLink";
 import type { Locale } from "@/lib/weather/model";
-import { guideIds, guidePath, guides, reviewedAt } from "@/lib/guides";
+import { guidePath, guides, reviewedAt, type GuideId } from "@/lib/guides";
 import { site } from "@/lib/seo";
 import { GuideList } from "./GuideList";
+import "./guides.css";
 
 export function GuideIndex({ locale }: { locale: Locale }) {
   const pl = locale === "pl";
   const title = pl
     ? "Poradniki dla pasażerów z Balic"
     : "Kraków Airport passenger guides";
+  const groups: { id: string; title: string; ids: GuideId[] }[] = [
+    {
+      id: "changed-flight",
+      title: pl ? "Gdy zmieniają się plany" : "When plans change",
+      ids: ["delay", "cancelled", "diverted"],
+    },
+    {
+      id: "prepare-and-claim",
+      title: pl
+        ? "Przygotowanie i prawa pasażera"
+        : "Preparation and passenger rights",
+      ids: ["fog", "care", "rights"],
+    },
+  ];
   const structured = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
@@ -18,16 +33,21 @@ export function GuideIndex({ locale }: { locale: Locale }) {
     dateModified: reviewedAt,
     mainEntity: {
       "@type": "ItemList",
-      itemListElement: guideIds.map((id, index) => ({
-        "@type": "ListItem",
-        position: index + 1,
-        name: guides[locale][id].title,
-        url: `${site}${guidePath(locale, id)}`,
-      })),
+      itemListElement: groups
+        .flatMap((group) => group.ids)
+        .map((id, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          name: guides[locale][id].title,
+          url: `${site}${guidePath(locale, id)}`,
+        })),
     },
   };
   return (
-    <section className="guides-index" aria-labelledby="guides-title">
+    <section
+      className="guides-index passenger-guides"
+      aria-labelledby="guides-title"
+    >
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -38,11 +58,18 @@ export function GuideIndex({ locale }: { locale: Locale }) {
         <h1 id="guides-title">{title}</h1>
         <p>
           {pl
-            ? "Sprawdź, co zrobić przed lotem i po zmianie planów. Wybierz sytuację: mgła, opóźnienie, odwołanie albo lądowanie na innym lotnisku."
-            : "Find the next steps before flying or when plans change. Choose your situation: fog, a delay, a cancellation or a landing at another airport."}
+            ? "Wybierz swoją sytuację. Sprawdź kolejne kroki, potrzebne dokumenty i prawa pasażera."
+            : "Choose your situation. Find the next steps, documents to keep and passenger rights."}
         </p>
       </header>
-      <GuideList locale={locale} />
+      <div className="guide-index-topics">
+        {groups.map((group) => (
+          <section key={group.id} aria-labelledby={`topics-${group.id}`}>
+            <h2 id={`topics-${group.id}`}>{group.title}</h2>
+            <GuideList locale={locale} ids={group.ids} shortTitles />
+          </section>
+        ))}
+      </div>
       <div className="guide-body">
         <section aria-labelledby="guide-choices-title">
           <h2 id="guide-choices-title">
@@ -65,24 +92,24 @@ export function GuideIndex({ locale }: { locale: Locale }) {
                   : "Ticket reimbursement or rerouting"}
               </Link>
               {pl
-                ? ": wybór po odwołaniu lotu. Przy opóźnieniu co najmniej 5 godzin możesz też zrezygnować z podróży na zasadach opisanych w poradniku."
-                : ": your choice after a cancellation. A delay of at least 5 hours can also allow you to abandon the journey under the rules explained in the delay guide."}
+                ? "Wybór po odwołaniu lotu. Przy opóźnieniu co najmniej 5 godzin możesz też zrezygnować z podróży na zasadach opisanych w poradniku."
+                : "Your choice after a cancellation. A delay of at least 5 hours can also allow you to abandon the journey under the rules explained in the delay guide."}
             </li>
             <li>
               <Link href={guidePath(locale, "care")}>
                 {pl ? "Opieka podczas oczekiwania" : "Care while waiting"}
               </Link>
               {pl
-                ? ": posiłki, potrzebny hotel i transport. Pogoda nie znosi automatycznie tych obowiązków linii."
-                : ": meals, a necessary hotel and transfers. Weather does not automatically remove these airline obligations."}
+                ? "Posiłki, potrzebny hotel i transport. Pogoda nie znosi automatycznie tych obowiązków linii."
+                : "Meals, a necessary hotel and transfers. Weather does not automatically remove these airline obligations."}
             </li>
             <li>
               <Link href={guidePath(locale, "rights")}>
                 {pl ? "Odszkodowanie ryczałtowe" : "Fixed compensation"}
               </Link>
               {pl
-                ? ": sprawdź przyczynę, przebieg podróży i kwotę. Reklamację możesz wysłać bezpośrednio do przewoźnika."
-                : ": check the cause, your journey and the amount. You can claim directly from the airline."}
+                ? "Sprawdź przyczynę, przebieg podróży i kwotę. Reklamację możesz wysłać bezpośrednio do przewoźnika."
+                : "Check the cause, your journey and the amount. You can claim directly from the airline."}
             </li>
           </ul>
           <p>

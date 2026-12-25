@@ -2,22 +2,26 @@
 
 final result: passed
 
-25 grudnia 2026. Trzy rundy uproszczeń po wyborze właściciela: tło zawsze pokazuje bieżące warunki, a oś zachowuje dokładny czas i czytelnie pokazuje wzrost ryzyka. [Decyzje i granice kontroli](docs/visual-refresh.md) oraz [porównanie trzech wariantów](docs/timeline-design.md).
+25 grudnia 2026. [Aktualne decyzje projektu i interakcji](docs/open-weather-and-native-ux.md) zastępują starszy opis dużej wspólnej karty. [Przegląd treści pod AdSense](docs/adsense-readiness.md) rozdziela sprawdzalne elementy witryny od decyzji Google.
 
-## Trzy rundy
+## Zmiany po przeglądach
 
-1. **Znaczenie i źródła.** Bieżący METAR i bieżąca pora dnia, niezależnie od wybranej przyszłej godziny. Stare, brakujące i przyszłe pomiary dają neutralne tło. Usunięto KRK, boczne winiety w CSS i grafikach oraz zewnętrzne cienie.
-2. **Odczyt i działanie.** Pełniejsze stopniowane wypełnienie i 3-pikselowy brzeg pokazują narastanie. Poprawa jest liczona po wybranym locie, a wariant okresowy pomija niezmienione pomiary. Wpisanie godziny zachowuje główną odpowiedź w widoku.
-3. **Korekty z Chrome.** Zamknięto skok nagłówka po przewinięciu osi, zbyt wąską rozwiniętą pomoc i niski kontrast linków oraz kolorowego komunikatu na jasnych chmurach. Pomoc pozostaje schowana, a otwarta ma pełną szerokość.
+Zdjęcie bieżącej pogody stanowi otwarte tło, z długim przejściem do granatu. Oś kończy się przed odczytami, bez wspólnej ramy i bocznych cieni. Lokalizacja, pomiar, kontrolki i wykres mają wspólną prowadnicę. Data i godzina są w jednym wierszu; kontrolki mają po 52 px. Zniknęły powtórzone dane, dekoracyjne linie i akordeony.
 
-## Wyniki
+Bieżący raport otwiera dolną szufladę na telefonie i prawy panel na desktopie. Godzina, pomoc, źródła i przypomnienie używają natywnych popoverów. Przegląd zamknął problem szerokości dialogu, przepełnienia panelu przy niskim oknie i kolejności zwalniania przewijania. Gest, Escape, zamknięcie i powrót fokusu zachowują działanie. Kopiowanie linku i reklamacji nie przesuwa treści.
 
-84 testy, ESLint, TypeScript i produkcyjny build przechodzą. Chrome 159 sprawdził PL/EN przy 320, 390, 768, 899, 1280, 1440 i 1920 px w odpowiednich zestawach. Oś zachowuje godziny, braki danych i rozróżnienie podstawowego ryzyka od przerywanego wariantu. Narastanie 1→2→4 zwiększa wysokość i kolor; płaski trudny okres nie dostaje znaku wzrostu. Hover i pojawienie się powrotu nie przesuwają osi.
+Belka „Co zrobić?” pojawia się przy trudnych warunkach dla wybranego lotu, bieżącego pomiaru lub najbliższych sześciu godzin. Wymaga aktualnego źródła i oceny co najmniej 3; nie traktuje samej widzialności jako dowodu mgły ani pogody jako statusu lotu. Test obejmuje też trwającą już trudną prognozę bez pomiaru METAR.
 
-Dwanaście kombinacji okna i języka potwierdziło widoczność odpowiedzi po wpisaniu czasu, wybór późniejszej poprawy, brak przepełnienia, brak dekoracyjnego KRK i bocznych gradientów oraz niezależność tła od wyboru. Sześć przypadków nieaktualnych, brakujących i przyszłych danych przechodzi do neutralnego tła. Zmiana świeżego METAR-u zmienia scenę; powrót do karty po wygaśnięciu źródła ją wygasza.
+Poradniki zachowują pełną treść, źródła, autora i datę. Indeks grupuje sześć tematów według sytuacji pasażera. Desktop ma boczny spis treści, telefon krótki poziomy pasek sekcji. Linki zachowują wybrany czas i kierunek; canonical i schema pozostają czyste. Kontakt i prywatność zawierają rzeczywisty adres autora.
 
-Osiem końcowych scen obejmuje dzień, noc, mgłę i śnieg na telefonie i desktopie. Celowany pomiar dużego kolorowego komunikatu dał minima 3,51:1 na śniegu, 4,62:1 na mgle i 6,36:1 w dzień. Nie jest to pełna ocena WCAG. Osobny przegląd telefonu potwierdził panele, Escape, pełną szerokość pomocy i stabilny przycisk powrotu.
+## Weryfikacja
 
-Przepływy udostępniania, kalendarza i kopiowania reklamacji działają. Poradniki oraz zmiana języka zachowują czas i kierunek, a canonical i schema pozostają bez parametrów podróży. Dwanaście wersji poradników zachowuje treść w HTML, źródła, autora, języki i dane strukturalne. Sitemap ma 24 unikalne adresy. Zestawy kontroli są w `docs/current-ux/`, pełne obrazy i dowód publikacji w `/workspace/output/krk-simplifications/`.
+107 testów przechodzi, w tym 17 nowych przypadków kontekstowego poradnika i sześć współdzielonej blokady przewijania. ESLint i produkcyjny build sprawdzają kod oraz typy.
 
-Dane scen są demonstracyjne i trafiają tylko do odizolowanej przeglądarki. Trzy persony były symulacjami zadań, nie badaniem z pasażerami. Fizycznego iPhone'a, pełnego WCAG i decyzji AdSense nie potwierdzono. Nie zmieniono taryf dostawców ani modelu pogodowego; nie wysyłano powiadomień lub zgłoszenia reklamowego.
+Chrome 159 sprawdził wszystkie 24 adresy sitemap przy 320, 390 i 1440 px, łącznie 72 widoki. Statusy, pojedyncze H1, canonical, wzajemne hreflang, cele popoverów, treść i geometria przechodzą bez błędów przeglądarki, poziomego przepełnienia i akordeonów. Dwanaście wersji poradników zachowuje treść w HTML i dane strukturalne.
+
+Macierz 40 widoków łączy dzień, noc, mgłę i śnieg ze wszystkimi pięcioma ocenami. Rzeczywisty kontrast pod dużym kolorowym komunikatem wyniósł co najmniej 3,78:1, a małą nawigacją 5,08:1. Osiem końcowych widoków po korekcie tła belki potwierdziło minimum 7,03:1 dla jej treści i 9,35:1 dla odnośnika. Lokalizacja i pomiar mają różnicę środka 0 px oraz zgodne lewe prowadnice. Oś zachowuje szerokości okresów, szare braki i przerywane możliwe pogorszenie. Hover nie zmienia jej wysokości.
+
+132 dodatkowe sprawdzenia belki w PL/EN przy 320, 390 i 1440 px potwierdzają dobór poradnika, brak komunikatu przy łagodnych i starych danych, wygaśnięcie źródła, zachowanie kontekstu po powrocie oraz stałą wysokość wykresu. Osobne zadania obejmują gest dotykowy, jego anulowanie, fokus, Escape, blokadę i przywracanie przewijania, formularz czasu bez JavaScriptu, rzeczywisty plik ICS, schowek oraz przejście pogoda → poradnik → pogoda. Dodatkowe przypadki źródeł sprawdzają neutralne tło po wygaśnięciu i jego niezależność od przyszłego wyboru. Nie wykonywano zapisów powiadomień.
+
+Niewielki zestaw bieżących dowodów jest w `docs/current-ux/`; pełne obrazy, raporty Chrome i dowód publikacji w `/workspace/output/krk-open/`. Scenariusze pogodowe są demonstracyjne i trafiają wyłącznie do odizolowanej przeglądarki. Testy telefonu w Chrome nie zastępują fizycznego iPhone'a ani pełnego audytu WCAG. Akceptację AdSense potwierdza Google. Nie zmieniono taryf dostawców, modelu pogodowego ani konfiguracji kont.

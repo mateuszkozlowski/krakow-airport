@@ -25,6 +25,7 @@ import { WarningCircleIcon } from "@phosphor-icons/react/dist/ssr/WarningCircle"
 import { WindIcon } from "@phosphor-icons/react/dist/ssr/Wind";
 import { CaretLeftIcon } from "@phosphor-icons/react/dist/ssr/CaretLeft";
 import { CaretRightIcon } from "@phosphor-icons/react/dist/ssr/CaretRight";
+import { XIcon } from "@phosphor-icons/react/dist/ssr/X";
 
 const icons = {
   wind: WindIcon,
@@ -47,6 +48,7 @@ const icons = {
   storm: CloudLightningIcon,
   left: CaretLeftIcon,
   right: CaretRightIcon,
+  close: XIcon,
   info: InfoIcon,
   bell: BellIcon,
   check: CheckCircleIcon,

@@ -4,6 +4,7 @@ import { calendar } from "@/lib/weather/calendar";
 import { text } from "@/lib/weather/copy";
 import type { Locale, Operation } from "@/lib/weather/model";
 import { Icon } from "./Icon";
+import { Popover } from "./Popover";
 function publicKey(value: string) {
   const raw = atob(value.replace(/-/g, "+").replace(/_/g, "/"));
   return Uint8Array.from(raw, (c) => c.charCodeAt(0));
@@ -45,6 +46,11 @@ export function Reminder({
   compact?: boolean;
 }) {
   const t = text[locale];
+  const label = compact
+    ? locale === "pl"
+      ? "Przypomnij mi"
+      : "Remind me"
+    : t.remind;
   const [config, setConfig] = useState<{
     enabled: boolean;
     publicKey?: string;
@@ -144,12 +150,22 @@ export function Reminder({
     }
   }
   return (
-    <details className="reminder">
-      <summary>
-        <Icon name={compact ? "bell" : "calendar"} />
-        {compact ? (locale === "pl" ? "Przypomnij mi" : "Remind me") : t.remind}
-      </summary>
+    <Popover
+      className="reminder"
+      triggerClassName="reminder-trigger"
+      contentClassName="reminder-content"
+      locale={locale}
+      label={label}
+      title={t.remind}
+      trigger={
+        <>
+          <Icon name="bell" />
+          {label}
+        </>
+      }
+    >
       <button
+        type="button"
         className="button secondary"
         onClick={() => {
           const blob = new Blob([calendar(at, operation, locale)], {
@@ -167,9 +183,10 @@ export function Reminder({
         {t.calendar}
       </button>
       <p className="muted small">{t.calendarNote}</p>
-      {config.enabled ? (
+      {config.enabled && (
         <>
           <button
+            type="button"
             className="button secondary"
             disabled={busy}
             onClick={subscribe}
@@ -178,17 +195,20 @@ export function Reminder({
           </button>
           <p className="muted small">{t.pushNote}</p>
         </>
-      ) : (
-        <p className="muted small">{t.pushUnavailable}</p>
       )}
       {saved && (
-        <button className="button secondary" onClick={remove} disabled={busy}>
+        <button
+          type="button"
+          className="button secondary"
+          onClick={remove}
+          disabled={busy}
+        >
           {t.pushRemove}
         </button>
       )}
       <p role="status" className="status-message">
         {message}
       </p>
-    </details>
+    </Popover>
   );
 }

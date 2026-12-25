@@ -1,66 +1,20 @@
 {
-  "at": "2026-12-25T21:06:38.782Z",
-  "origin": "http://127.0.0.1:3040",
-  "browser": "159.0.8154.112",
-  "fixtureOnlyInBrowser": true,
-  "semanticColors": true,
-  "arrivalDeparture": true,
-  "unknownAndGaps": true,
-  "dst": true,
-  "empty": true,
-  "share": true,
-  "calendarDownload": true,
-  "templateCopy": true,
-  "sourcePopoverEscape": true,
-  "results": [
-    {
-      "locale": "pl",
-      "width": 320,
-      "overflow": false,
-      "hoverDelta": 0
-    },
-    {
-      "locale": "pl",
-      "width": 390,
-      "overflow": false,
-      "hoverDelta": 0
-    },
-    {
-      "locale": "pl",
-      "width": 768,
-      "overflow": false,
-      "hoverDelta": 0
-    },
-    {
-      "locale": "pl",
-      "width": 1440,
-      "overflow": false,
-      "hoverDelta": 0
-    },
-    {
-      "locale": "en",
-      "width": 320,
-      "overflow": false,
-      "hoverDelta": 0
-    },
-    {
-      "locale": "en",
-      "width": 390,
-      "overflow": false,
-      "hoverDelta": 0
-    },
-    {
-      "locale": "en",
-      "width": 768,
-      "overflow": false,
-      "hoverDelta": 0
-    },
-    {
-      "locale": "en",
-      "width": 1440,
-      "overflow": false,
-      "hoverDelta": 0
-    }
-  ],
-  "errors": []
+  "nativeDrawers": {
+    "cases": 7,
+    "errors": [],
+    "failures": [],
+    "notificationWrites": []
+  },
+  "weatherAdviceBrowserChecks": 132,
+  "weatherAdviceUnitCases": 17,
+  "scrollLockUnitCases": 6,
+  "copyLayoutShiftPx": 0,
+  "dateAndDirectionHeightPx": 52,
+  "airportTextVerticalCenterDifferencePx": 0,
+  "guideContentsMobileHeightPx": 111,
+  "fullReports": [
+    "/workspace/output/krk-open/native-final/",
+    "/workspace/output/krk-open/weather-advice/",
+    "/workspace/output/krk-open/guides-final/"
+  ]
 }

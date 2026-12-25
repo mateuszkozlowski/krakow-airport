@@ -1,3 +1,5 @@
+> Historyczny zapis poprzedniej kompozycji. Aktualny kierunek: [otwarty widok i natywne interakcje](open-weather-and-native-ux.md).
+
 # Nowa warstwa wizualna i trzy przebiegi QA
 
 25 grudnia 2026. Właściciel poprosił o wyraźne tła dnia, nocy, mgły i śniegu, więcej przestrzeni, osobną kompozycję desktopu, trzy przebiegi QA i osiem rzeczywistych zrzutów. Referencje z rozmowy obejmowały Flighty, kompozycję lotniczą z dużym kodem lotniska oraz aplikacje pogodowe z pełnym tłem i szkłem.

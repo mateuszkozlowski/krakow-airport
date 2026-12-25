@@ -6,10 +6,12 @@ export function GuideList({
   locale,
   ids = [...guideIds],
   compact = false,
+  shortTitles = false,
 }: {
   locale: Locale;
   ids?: GuideId[];
   compact?: boolean;
+  shortTitles?: boolean;
 }) {
   return (
     <ol className={`guide-list${compact ? " guide-list-compact" : ""}`}>
@@ -22,7 +24,9 @@ export function GuideList({
                 {String(i + 1).padStart(2, "0")}
               </span>
               <span className="guide-list-copy">
-                <strong>{compact ? guide.shortTitle : guide.title}</strong>
+                <strong>
+                  {compact || shortTitles ? guide.shortTitle : guide.title}
+                </strong>
                 {!compact && <span>{guide.description}</span>}
               </span>
               <span className="guide-list-end">

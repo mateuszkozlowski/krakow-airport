@@ -1,137 +1,105 @@
 {
-  "origin": "http://127.0.0.1:3040",
-  "at": "2026-12-25T21:07:15.089Z",
+  "date": "2026-12-25",
+  "candidate": "Open weather, native drawers, guides, conditional advice and one-line date/time",
   "browser": "159.0.8154.112",
-  "checks": [
-    {
-      "page": "weather",
-      "locale": "pl",
-      "width": 320,
-      "overflow": false,
-      "hoverDelta": 0
-    },
-    {
-      "page": "weather",
-      "locale": "pl",
-      "width": 390,
-      "overflow": false,
-      "hoverDelta": 0
-    },
-    {
-      "page": "weather",
-      "locale": "pl",
-      "width": 1440,
-      "overflow": false,
-      "hoverDelta": 0
-    },
-    {
-      "page": "mgla-balice",
-      "locale": "pl",
-      "ssr": true,
-      "languages": true,
-      "overflow": false
-    },
-    {
-      "page": "odwolany-lot",
-      "locale": "pl",
-      "ssr": true,
-      "languages": true,
-      "overflow": false
-    },
-    {
-      "page": "opozniony-lot",
-      "locale": "pl",
-      "ssr": true,
-      "languages": true,
-      "overflow": false
-    },
-    {
-      "page": "przekierowany-lot",
-      "locale": "pl",
-      "ssr": true,
-      "languages": true,
-      "overflow": false
-    },
-    {
-      "page": "hotel-i-posilki",
-      "locale": "pl",
-      "ssr": true,
-      "languages": true,
-      "overflow": false
-    },
-    {
-      "page": "prawa-pasazera",
-      "locale": "pl",
-      "ssr": true,
-      "languages": true,
-      "overflow": false
-    },
-    {
-      "page": "weather",
-      "locale": "en",
-      "width": 320,
-      "overflow": false,
-      "hoverDelta": 0
-    },
-    {
-      "page": "weather",
-      "locale": "en",
-      "width": 390,
-      "overflow": false,
-      "hoverDelta": 0
-    },
-    {
-      "page": "weather",
-      "locale": "en",
-      "width": 1440,
-      "overflow": false,
-      "hoverDelta": 0
-    },
-    {
-      "page": "fog-at-krakow-airport",
-      "locale": "en",
-      "ssr": true,
-      "languages": true,
-      "overflow": false
-    },
-    {
-      "page": "cancelled-flight",
-      "locale": "en",
-      "ssr": true,
-      "languages": true,
-      "overflow": false
-    },
-    {
-      "page": "delayed-flight",
-      "locale": "en",
-      "ssr": true,
-      "languages": true,
-      "overflow": false
-    },
-    {
-      "page": "diverted-flight",
-      "locale": "en",
-      "ssr": true,
-      "languages": true,
-      "overflow": false
-    },
-    {
-      "page": "hotel-and-meals",
-      "locale": "en",
-      "ssr": true,
-      "languages": true,
-      "overflow": false
-    },
-    {
-      "page": "passenger-rights",
-      "locale": "en",
-      "ssr": true,
-      "languages": true,
-      "overflow": false
-    }
+  "unitTests": 107,
+  "lint": "pass",
+  "productionBuildAndTypes": "pass",
+  "sitemapRoutes": 24,
+  "viewportStates": 72,
+  "sizes": [
+    320,
+    390,
+    1440
   ],
-  "noJavaScriptGuide": true,
-  "legacyRedirect": true,
-  "removedTransportApi": true,
-  "errors": []
+  "metadataAndLayout": true,
+  "browserErrors": [],
+  "weatherScenes": {
+    "count": 8,
+    "rows": [
+      {
+        "scene": "day",
+        "device": "desktop",
+        "width": 1440,
+        "height": 1000,
+        "level": 1,
+        "weather": "cloudy",
+        "overflow": 0
+      },
+      {
+        "scene": "day",
+        "device": "mobile",
+        "width": 390,
+        "height": 844,
+        "level": 1,
+        "weather": "cloudy",
+        "overflow": 0
+      },
+      {
+        "scene": "night",
+        "device": "desktop",
+        "width": 1440,
+        "height": 1000,
+        "level": 1,
+        "weather": "cloudy",
+        "overflow": 0
+      },
+      {
+        "scene": "night",
+        "device": "mobile",
+        "width": 390,
+        "height": 844,
+        "level": 1,
+        "weather": "cloudy",
+        "overflow": 0
+      },
+      {
+        "scene": "fog",
+        "device": "desktop",
+        "width": 1440,
+        "height": 1000,
+        "level": 4,
+        "weather": "fog",
+        "overflow": 0
+      },
+      {
+        "scene": "fog",
+        "device": "mobile",
+        "width": 390,
+        "height": 844,
+        "level": 4,
+        "weather": "fog",
+        "overflow": 0
+      },
+      {
+        "scene": "snow",
+        "device": "desktop",
+        "width": 1440,
+        "height": 1000,
+        "level": 3,
+        "weather": "snow",
+        "overflow": 0
+      },
+      {
+        "scene": "snow",
+        "device": "mobile",
+        "width": 390,
+        "height": 844,
+        "level": 3,
+        "weather": "snow",
+        "overflow": 0
+      }
+    ]
+  },
+  "sourceChecks": {
+    "rows": 12,
+    "neutralCases": 6,
+    "expiresWhenReturningToTab": true,
+    "errors": []
+  },
+  "fullReports": "/workspace/output/krk-open/",
+  "publicReleaseProof": "/workspace/output/krk-open/release.json",
+  "fixturesOnlyInIsolatedBrowser": true,
+  "physicalIPhoneTested": false,
+  "adsenseSubmissionMade": false
 }

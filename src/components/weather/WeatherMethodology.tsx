@@ -109,12 +109,12 @@ export function WeatherMethodology({ locale }: { locale: Locale }) {
             : "See how we train and test it →"}
         </Link>
       </p>
-      <details className="explanation">
-        <summary>
+      <section className="explanation">
+        <h2>
           {pl
             ? "Progi i terminy dla zainteresowanych"
             : "Thresholds and terms explained"}
-        </summary>
+        </h2>
         <p>
           {pl
             ? "Cztery poziomy na osi wynikają z reguł oceny pogody. Nie są procentowym prawdopodobieństwem opóźnienia. Domyślne pasma ostrzegawcze widoczności na pasie (RVR) to 550 m dla przylotu i 300 m dla odlotu; podstawa chmur dla przylotu to 200 ft, czyli około 61 m. Progi są konfigurowalne i nie są minimami konkretnego samolotu lub załogi."
@@ -130,7 +130,7 @@ export function WeatherMethodology({ locale }: { locale: Locale }) {
             ? "Pomiar starszy niż 90 minut nie daje bieżącej oceny. Prognoza lotniskowa musi obejmować wybraną godzinę i być wydana nie dawniej niż 12 godzin temu. Nie znamy aktywnego kierunku pasa, stanu nawierzchni ani wyposażenia i uprawnień konkretnego lotu. Braki danych pozostają brakami, a status lotu sprawdzisz u przewoźnika."
             : "An observation older than 90 minutes cannot produce a current assessment. The airport forecast must cover the selected time and be no more than 12 hours old. The active runway direction, surface condition and a flight’s equipment and qualifications are unknown. Missing data remain missing; your airline provides flight status."}
         </p>
-      </details>
+      </section>
     </>
   );
 }

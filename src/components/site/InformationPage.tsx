@@ -37,8 +37,16 @@ export function InformationPage({
           <h2>{pl ? "Autor i kontakt" : "Author and contact"}</h2>
           <p>
             {pl
-              ? "Informacje o mnie i kontakt znajdziesz na "
-              : "You can find me and my contact details at "}
+              ? "Uwagi do strony i poprawki w poradnikach: "
+              : "Site feedback and guide corrections: "}
+            <a href="mailto:hi@mateuszkozlowski.xyz">hi@mateuszkozlowski.xyz</a>
+            .{" "}
+            {pl
+              ? "W wiadomości podaj adres strony."
+              : "Please include the page address."}
+          </p>
+          <p>
+            {pl ? "Więcej o autorze: " : "More about the author: "}
             <a href="https://mateuszkozlowski.xyz" rel="author">
               mateuszkozlowski.xyz ↗
             </a>
@@ -60,8 +68,8 @@ export function InformationPage({
           </p>
           <p>
             {pl
-              ? "Administratorem strony jest Mateusz Kozłowski. Kontakt jest dostępny na mateuszkozlowski.xyz. Poniżej opisuję dane używane przez KRK.flights."
-              : "This site is operated by Mateusz Kozłowski. Contact details are available at mateuszkozlowski.xyz. This page explains the data used by KRK.flights."}
+              ? "Administratorem strony jest Mateusz Kozłowski. Poniżej opisuję dane używane przez KRK.flights."
+              : "This site is operated by Mateusz Kozłowski. This page explains the data used by KRK.flights."}
           </p>
           <h2>{pl ? "Korzystanie ze strony" : "Using the site"}</h2>
           <p>
@@ -96,8 +104,13 @@ export function InformationPage({
           <h2>{pl ? "Twoje dane" : "Your data"}</h2>
           <p>
             {pl
-              ? "W sprawie dostępu do danych, ich poprawienia, usunięcia, ograniczenia przetwarzania lub sprzeciwu skontaktuj się ze mną przez moją stronę. Zakres uprawnień zależy od podstawy przetwarzania. Możesz też złożyć skargę do Prezesa UODO."
-              : "For access, correction, erasure, restriction or an objection concerning your data, contact me through my website. The applicable rights depend on the processing basis. You may also complain to the Polish data protection authority, UODO."}
+              ? "W sprawie dostępu do danych, ich poprawienia, usunięcia, ograniczenia przetwarzania lub sprzeciwu napisz na "
+              : "For access, correction, erasure, restriction or an objection concerning your data, contact "}
+            <a href="mailto:hi@mateuszkozlowski.xyz">hi@mateuszkozlowski.xyz</a>
+            .{" "}
+            {pl
+              ? "Zakres uprawnień zależy od podstawy przetwarzania. Możesz też złożyć skargę do Prezesa UODO."
+              : "The applicable rights depend on the processing basis. You may also complain to the Polish data protection authority, UODO."}
           </p>
           <ul>
             <li>

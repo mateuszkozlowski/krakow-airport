@@ -84,12 +84,12 @@ export function ModelComparison({
             : "The table appears after 30 paired comparisons. This is a display threshold, not evidence of accuracy. Evaluating the model requires a larger sample, foggy days and different seasons."}
         </p>
       )}
-      <details className="explanation">
-        <summary>
+      <section className="explanation">
+        <h3>
           {pl
             ? "Jak liczymy i czytamy wyniki?"
             : "How are the results calculated?"}
-        </summary>
+        </h3>
         <p>
           {pl
             ? "Błąd prognozy to Brier score: porównuje przewidywane szanse z tym, co później zmierzono. Zero oznacza idealne prognozy; wynik 0,01 nie oznacza 99% trafności. Fałszywe wskazania i pominięcia liczymy przy progu 30% szans na widzialność poniżej 550 m. Liczymy pomiary pogody, nie odwołane loty ani wysłane ostrzeżenia."
@@ -112,7 +112,7 @@ export function ModelComparison({
               : `${quality.missingNumericTaf} additional matched observations lack a numeric airport-forecast probability. They are excluded from the table.`}
           </p>
         )}
-      </details>
+      </section>
     </section>
   );
 }

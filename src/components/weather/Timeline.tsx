@@ -280,7 +280,7 @@ export function Timeline({
           {controls}
         </div>
       </div>
-      {notice}
+      <div className="timeline-notices">{notice}</div>
       {!periods.length ? (
         <>
           <h2 id="timeline-title" className="sr-only">
@@ -289,368 +289,370 @@ export function Timeline({
           {children ?? <p>{t.unavailable}</p>}
         </>
       ) : (
-        <div className="timeline-surface">
-          <div className="timeline-chart-heading">
-            <TimelineHelp locale={locale} />
-            <div className="timeline-context">
-              <p className="timeline-preview">
-                <span>
-                  {showPreview && readoutAt && readoutSegment
-                    ? `${formatTime(readoutAt, locale, true)} – ${formatTime(readoutSegment.end, locale)}`
-                    : date.format(new Date(edges.at ?? start))}
-                </span>
-                <span className="sr-only">
-                  {showPreview
-                    ? readoutPeriod
-                      ? t.weatherNames[
-                          weatherSymbol(readoutPeriod.conditions).key
-                        ]
+        <div className="timeline-content">
+          <div className="timeline-surface">
+            <div className="timeline-chart-heading">
+              <TimelineHelp locale={locale} />
+              <div className="timeline-context">
+                <p className="timeline-preview">
+                  <span>
+                    {showPreview && readoutAt && readoutSegment
+                      ? `${formatTime(readoutAt, locale, true)} – ${formatTime(readoutSegment.end, locale)}`
+                      : date.format(new Date(edges.at ?? start))}
+                  </span>
+                  <span className="sr-only">
+                    {showPreview
+                      ? readoutPeriod
+                        ? t.weatherNames[
+                            weatherSymbol(readoutPeriod.conditions).key
+                          ]
+                        : locale === "pl"
+                          ? "Brak prognozy"
+                          : "No forecast"
                       : locale === "pl"
-                        ? "Brak prognozy"
-                        : "No forecast"
-                    : locale === "pl"
-                      ? "Czas w Krakowie"
-                      : "Kraków local time"}
-                </span>
-              </p>
-            </div>
-            {selectedSegment &&
-              selected &&
-              edges.at !== null &&
-              edges.until !== null &&
-              (Date.parse(selected) < edges.at ||
-                Date.parse(selected) >= edges.until) && (
+                        ? "Czas w Krakowie"
+                        : "Kraków local time"}
+                  </span>
+                </p>
+              </div>
+              {selectedSegment &&
+                selected &&
+                edges.at !== null &&
+                edges.until !== null &&
+                (Date.parse(selected) < edges.at ||
+                  Date.parse(selected) >= edges.until) && (
+                  <button
+                    className="timeline-return"
+                    title={
+                      locale === "pl"
+                        ? `Pokaż wybraną godzinę ${formatTime(selected, locale)}`
+                        : `Show selected time ${formatTime(selected, locale)}`
+                    }
+                    aria-label={`${locale === "pl" ? "Pokaż wybraną godzinę" : "Show selected time"} ${formatTime(selected, locale)}`}
+                    onClick={() => {
+                      const node = scroll.current;
+                      if (node)
+                        node.scrollTo({
+                          left: Math.max(
+                            0,
+                            ((Date.parse(selected) - start) / duration) *
+                              (node.firstElementChild as HTMLElement)
+                                .offsetWidth -
+                              node.clientWidth / 3,
+                          ),
+                          behavior: "auto",
+                        });
+                    }}
+                  >
+                    <Icon name="return" />
+                    <span>{formatTime(selected, locale)}</span>
+                  </button>
+                )}
+              <div className="timeline-paging">
                 <button
-                  className="timeline-return"
-                  title={
-                    locale === "pl"
-                      ? `Pokaż wybraną godzinę ${formatTime(selected, locale)}`
-                      : `Show selected time ${formatTime(selected, locale)}`
-                  }
-                  aria-label={`${locale === "pl" ? "Pokaż wybraną godzinę" : "Show selected time"} ${formatTime(selected, locale)}`}
-                  onClick={() => {
-                    const node = scroll.current;
-                    if (node)
-                      node.scrollTo({
-                        left: Math.max(
-                          0,
-                          ((Date.parse(selected) - start) / duration) *
-                            (node.firstElementChild as HTMLElement)
-                              .offsetWidth -
-                            node.clientWidth / 3,
-                        ),
-                        behavior: "auto",
-                      });
-                  }}
+                  type="button"
+                  className="button secondary"
+                  aria-label={t.earlier}
+                  disabled={!edges.left}
+                  onClick={() => move(-1)}
                 >
-                  <Icon name="return" />
-                  <span>{formatTime(selected, locale)}</span>
+                  <Icon name="left" />
                 </button>
-              )}
-            <div className="timeline-paging">
-              <button
-                type="button"
-                className="button secondary"
-                aria-label={t.earlier}
-                disabled={!edges.left}
-                onClick={() => move(-1)}
-              >
-                <Icon name="left" />
-              </button>
-              <button
-                type="button"
-                className="button secondary"
-                aria-label={t.later}
-                disabled={!edges.right}
-                onClick={() => move(1)}
-              >
-                <Icon name="right" />
-              </button>
+                <button
+                  type="button"
+                  className="button secondary"
+                  aria-label={t.later}
+                  disabled={!edges.right}
+                  onClick={() => move(1)}
+                >
+                  <Icon name="right" />
+                </button>
+              </div>
             </div>
-          </div>
 
-          <div
-            className="timeline-scroll"
-            ref={scroll}
-            onScroll={updateEdges}
-            onMouseLeave={() => setPreview(null)}
-            onKeyDown={navigate}
-            role="group"
-            aria-label={
-              locale === "pl"
-                ? "Prognoza: strzałki zmieniają przedział, Enter wybiera czas"
-                : "Forecast: arrow keys move between intervals, Enter selects a time"
-            }
-          >
             <div
-              className="timeline-track"
-              style={{
-                width: `calc(${duration / 3600000} * var(--hour-width))`,
-              }}
+              className="timeline-scroll"
+              ref={scroll}
+              onScroll={updateEdges}
+              onMouseLeave={() => setPreview(null)}
+              onKeyDown={navigate}
+              role="group"
+              aria-label={
+                locale === "pl"
+                  ? "Prognoza: strzałki zmieniają przedział, Enter wybiera czas"
+                  : "Forecast: arrow keys move between intervals, Enter selects a time"
+              }
             >
-              <div className="timeline-plot">
-                <div className="timeline-axis" aria-hidden="true">
-                  {ticks.map((at, i) => {
-                    const iso = new Date(at).toISOString();
-                    const reading = readings[i];
-                    const symbol = reading.period
-                      ? weatherSymbol(reading.period.conditions)
-                      : null;
-                    const repeated =
-                      duplicateTimes.indexOf(duplicateTimes[i]) !==
-                      duplicateTimes.lastIndexOf(duplicateTimes[i]);
-                    const dayStart =
-                      new Intl.DateTimeFormat("en-GB", {
-                        timeZone: zone,
-                        hour: "2-digit",
-                        hourCycle: "h23",
-                      }).format(new Date(at)) === "00";
-                    // Labels stay centred over their time cell, never clipped at
-                    // a scroll edge. The underlying band retains exact durations.
-                    const hourVisible = labelVisible(at, reading.until);
-                    return (
-                      <span
-                        key={at}
-                        className={`timeline-tick ${dayStart ? "day-start" : ""}${selected && Date.parse(selected) >= at && Date.parse(selected) < reading.until ? " is-selected" : ""}`}
-                        style={{
-                          left: `${percent(at)}%`,
-                          width: `${((reading.until - at) / duration) * 100}%`,
-                        }}
-                      >
+              <div
+                className="timeline-track"
+                style={{
+                  width: `calc(${duration / 3600000} * var(--hour-width))`,
+                }}
+              >
+                <div className="timeline-plot">
+                  <div className="timeline-axis" aria-hidden="true">
+                    {ticks.map((at, i) => {
+                      const iso = new Date(at).toISOString();
+                      const reading = readings[i];
+                      const symbol = reading.period
+                        ? weatherSymbol(reading.period.conditions)
+                        : null;
+                      const repeated =
+                        duplicateTimes.indexOf(duplicateTimes[i]) !==
+                        duplicateTimes.lastIndexOf(duplicateTimes[i]);
+                      const dayStart =
+                        new Intl.DateTimeFormat("en-GB", {
+                          timeZone: zone,
+                          hour: "2-digit",
+                          hourCycle: "h23",
+                        }).format(new Date(at)) === "00";
+                      // Labels stay centred over their time cell, never clipped at
+                      // a scroll edge. The underlying band retains exact durations.
+                      const hourVisible = labelVisible(at, reading.until);
+                      return (
                         <span
-                          className="axis-hour"
+                          key={at}
+                          className={`timeline-tick ${dayStart ? "day-start" : ""}${selected && Date.parse(selected) >= at && Date.parse(selected) < reading.until ? " is-selected" : ""}`}
                           style={{
-                            visibility: hourVisible ? "visible" : "hidden",
+                            left: `${percent(at)}%`,
+                            width: `${((reading.until - at) / duration) * 100}%`,
                           }}
                         >
-                          {formatTime(iso, locale)}
+                          <span
+                            className="axis-hour"
+                            style={{
+                              visibility: hourVisible ? "visible" : "hidden",
+                            }}
+                          >
+                            {formatTime(iso, locale)}
+                          </span>
+                          {repeated && (
+                            <span
+                              className={`axis-zone ${dayStart || i === 0 ? "with-date" : ""}`}
+                              style={{
+                                visibility: hourVisible ? "visible" : "hidden",
+                              }}
+                            >
+                              {
+                                timeWithZone
+                                  .formatToParts(new Date(at))
+                                  .find((p) => p.type === "timeZoneName")?.value
+                              }
+                            </span>
+                          )}
+                          {(dayStart || i === 0) && (
+                            <span
+                              className="axis-date"
+                              style={{
+                                visibility: hourVisible ? "visible" : "hidden",
+                              }}
+                            >
+                              {date.format(new Date(at))}
+                            </span>
+                          )}
+                          {symbol && (
+                            <span
+                              className="axis-weather"
+                              style={{
+                                visibility: hourVisible ? "visible" : "hidden",
+                              }}
+                              title={t.weatherNames[symbol.key]}
+                            >
+                              <Icon name={symbol.icon} weather />
+                            </span>
+                          )}
                         </span>
-                        {repeated && (
-                          <span
-                            className={`axis-zone ${dayStart || i === 0 ? "with-date" : ""}`}
-                            style={{
-                              visibility: hourVisible ? "visible" : "hidden",
-                            }}
-                          >
-                            {
-                              timeWithZone
-                                .formatToParts(new Date(at))
-                                .find((p) => p.type === "timeZoneName")?.value
-                            }
+                      );
+                    })}
+                  </div>
+                  {segments.map((segment, index) => {
+                    const p = segment.period;
+                    const position = {
+                      left: `${percent(segment.start)}%`,
+                      width: `${((Date.parse(segment.end) - Date.parse(segment.start)) / duration) * 100}%`,
+                    };
+                    if (!p)
+                      return (
+                        <button
+                          type="button"
+                          key={segment.start}
+                          className={`timeline-gap ${selectedSegment === segment ? "selected" : ""}`}
+                          style={position}
+                          tabIndex={segment.start === tabStop ? 0 : -1}
+                          aria-pressed={selectedSegment === segment}
+                          aria-label={`${locale === "pl" ? "Brak prognozy" : "No forecast"}: ${formatTime(segment.start, locale, true)} – ${formatTime(segment.end, locale, true)}`}
+                          onMouseEnter={() => setPreview(segment.start)}
+                          onFocus={() => {
+                            setKeyboardAt(segment.start);
+                            setPreview(segment.start);
+                          }}
+                          onBlur={() => setPreview(null)}
+                          onClick={() => {
+                            setPreview(null);
+                            choose(segment.start, segment.end, Date.now());
+                          }}
+                        >
+                          <span>
+                            {locale === "pl" ? "Brak prognozy" : "No forecast"}
                           </span>
-                        )}
-                        {(dayStart || i === 0) && (
-                          <span
-                            className="axis-date"
-                            style={{
-                              visibility: hourVisible ? "visible" : "hidden",
-                            }}
-                          >
-                            {date.format(new Date(at))}
-                          </span>
-                        )}
-                        {symbol && (
-                          <span
-                            className="axis-weather"
-                            style={{
-                              visibility: hourVisible ? "visible" : "hidden",
-                            }}
-                            title={t.weatherNames[symbol.key]}
-                          >
-                            <Icon name={symbol.icon} weather />
-                          </span>
-                        )}
-                      </span>
-                    );
-                  })}
-                </div>
-                {segments.map((segment, index) => {
-                  const p = segment.period;
-                  const position = {
-                    left: `${percent(segment.start)}%`,
-                    width: `${((Date.parse(segment.end) - Date.parse(segment.start)) / duration) * 100}%`,
-                  };
-                  if (!p)
+                        </button>
+                      );
+                    const symbol = weatherSymbol(p.conditions);
+                    const level = p[operation].level;
+                    const previousLevel =
+                      segments[index - 1]?.period?.[operation].level ?? null;
+                    const worse = possibleWorsening(p, operation);
+                    const active =
+                      selected !== null &&
+                      Date.parse(selected) >= Date.parse(p.start) &&
+                      Date.parse(selected) < Date.parse(p.end);
+                    const partial =
+                      Date.parse(p.end) - Date.parse(p.start) < 30 * 60000;
+                    const scenarios = p.scenarios
+                      .map(
+                        (s) =>
+                          `${scenarioDescription(s, locale)}: ${levelLabel(s[operation].level, locale)}`,
+                      )
+                      .join(". ");
+                    const label = `${t[operation]}, ${date.format(new Date(p.start))}, ${timeWithZone.format(new Date(p.start))} – ${timeWithZone.format(new Date(p.end))}. ${t.weatherNames[symbol.key]}. ${t.visibility}: ${visibilityText(p.conditions.visibility, locale)}. ${levelLabel(level, locale)}. ${scenarios}. ${p.source === "TAF" ? t.taf : t.model}`;
                     return (
                       <button
                         type="button"
-                        key={segment.start}
-                        className={`timeline-gap ${selectedSegment === segment ? "selected" : ""}`}
+                        className={`timeline-column ${active ? "selected" : ""} ${partial ? "partial" : ""}`}
+                        key={p.start}
                         style={position}
-                        tabIndex={segment.start === tabStop ? 0 : -1}
-                        aria-pressed={selectedSegment === segment}
-                        aria-label={`${locale === "pl" ? "Brak prognozy" : "No forecast"}: ${formatTime(segment.start, locale, true)} – ${formatTime(segment.end, locale, true)}`}
-                        onMouseEnter={() => setPreview(segment.start)}
+                        tabIndex={p.start === tabStop ? 0 : -1}
+                        onMouseEnter={() => setPreview(p.start)}
                         onFocus={() => {
-                          setKeyboardAt(segment.start);
-                          setPreview(segment.start);
+                          setKeyboardAt(p.start);
+                          setPreview(p.start);
                         }}
                         onBlur={() => setPreview(null)}
+                        aria-pressed={active}
+                        aria-label={label}
                         onClick={() => {
                           setPreview(null);
-                          choose(segment.start, segment.end, Date.now());
+                          choose(p.start, p.end, Date.now());
                         }}
                       >
-                        <span>
-                          {locale === "pl" ? "Brak prognozy" : "No forecast"}
-                        </span>
+                        <span
+                          className={`column-band signal-${level ?? "unknown"}${level && previousLevel && level !== previousLevel ? (level > previousLevel ? " step-up" : " step-down") : ""}`}
+                          style={
+                            {
+                              "--previous-risk-height": previousLevel
+                                ? `var(--height-${previousLevel})`
+                                : undefined,
+                            } as CSSProperties
+                          }
+                        />
+                        {worse !== undefined && (
+                          <span
+                            className={`column-possible-band signal-${worse ?? "unknown"}`}
+                          />
+                        )}
                       </button>
                     );
-                  const symbol = weatherSymbol(p.conditions);
-                  const level = p[operation].level;
-                  const previousLevel =
-                    segments[index - 1]?.period?.[operation].level ?? null;
-                  const worse = possibleWorsening(p, operation);
-                  const active =
-                    selected !== null &&
-                    Date.parse(selected) >= Date.parse(p.start) &&
-                    Date.parse(selected) < Date.parse(p.end);
-                  const partial =
-                    Date.parse(p.end) - Date.parse(p.start) < 30 * 60000;
-                  const scenarios = p.scenarios
-                    .map(
-                      (s) =>
-                        `${scenarioDescription(s, locale)}: ${levelLabel(s[operation].level, locale)}`,
-                    )
-                    .join(". ");
-                  const label = `${t[operation]}, ${date.format(new Date(p.start))}, ${timeWithZone.format(new Date(p.start))} – ${timeWithZone.format(new Date(p.end))}. ${t.weatherNames[symbol.key]}. ${t.visibility}: ${visibilityText(p.conditions.visibility, locale)}. ${levelLabel(level, locale)}. ${scenarios}. ${p.source === "TAF" ? t.taf : t.model}`;
-                  return (
-                    <button
-                      type="button"
-                      className={`timeline-column ${active ? "selected" : ""} ${partial ? "partial" : ""}`}
-                      key={p.start}
-                      style={position}
-                      tabIndex={p.start === tabStop ? 0 : -1}
-                      onMouseEnter={() => setPreview(p.start)}
-                      onFocus={() => {
-                        setKeyboardAt(p.start);
-                        setPreview(p.start);
-                      }}
-                      onBlur={() => setPreview(null)}
-                      aria-pressed={active}
-                      aria-label={label}
-                      onClick={() => {
-                        setPreview(null);
-                        choose(p.start, p.end, Date.now());
-                      }}
-                    >
-                      <span
-                        className={`column-band signal-${level ?? "unknown"}${level && previousLevel && level !== previousLevel ? (level > previousLevel ? " step-up" : " step-down") : ""}`}
-                        style={
-                          {
-                            "--previous-risk-height": previousLevel
-                              ? `var(--height-${previousLevel})`
-                              : undefined,
-                          } as CSSProperties
-                        }
-                      />
-                      {worse !== undefined && (
-                        <span
-                          className={`column-possible-band signal-${worse ?? "unknown"}`}
-                        />
-                      )}
-                    </button>
-                  );
-                })}
-                {selected && selectedSegment && (
-                  <span
-                    className={`timeline-selection-line signal-${selectedSegment.period?.[operation].level ?? "unknown"}`}
-                    style={{ left: `${percent(selected)}%` }}
-                    aria-hidden="true"
-                  />
-                )}
-              </div>
-              <div
-                className="timeline-visibility"
-                role="group"
-                aria-label={t.visibility}
-              >
-                <span className="timeline-value-caption" title={t.visibility}>
-                  <Icon name="visibility" />
-                  <span className="sr-only">{t.visibility}</span>
-                </span>
-                {readings.map(({ at, until, period }) => (
-                  <span
-                    key={at}
-                    className="timeline-visibility-value"
-                    style={{
-                      left: `${percent(at)}%`,
-                      width: `${((until - at) / duration) * 100}%`,
-                      visibility: labelVisible(at, until)
-                        ? "visible"
-                        : "hidden",
-                    }}
-                    aria-label={`${formatTime(new Date(at).toISOString(), locale, true)}: ${visibilityText(period?.conditions.visibility ?? null, locale)}`}
-                  >
-                    <span>
-                      {visibilityText(
-                        period?.conditions.visibility ?? null,
-                        locale,
-                      )}
-                    </span>
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-          {segments.some((s) => s.period === null) && (
-            <p className="muted small">
-              {locale === "pl" ? "Brak prognozy: " : "No forecast: "}
-              {segments
-                .filter((s) => s.period === null)
-                .map(
-                  (s) =>
-                    `${formatTime(s.start, locale, true)} – ${formatTime(s.end, locale, true)}`,
-                )
-                .join("; ")}
-            </p>
-          )}
-          {readoutAt && readoutSegment && hasShortChanges && (
-            <div className="timeline-readout">
-              {hasShortChanges && (
+                  })}
+                  {selected && selectedSegment && (
+                    <span
+                      className={`timeline-selection-line signal-${selectedSegment.period?.[operation].level ?? "unknown"}`}
+                      style={{ left: `${percent(selected)}%` }}
+                      aria-hidden="true"
+                    />
+                  )}
+                </div>
                 <div
-                  className="readout-controls"
+                  className="timeline-visibility"
                   role="group"
-                  aria-label={
-                    locale === "pl"
-                      ? "Przejdź między zmianami warunków"
-                      : "Move between changes in conditions"
-                  }
+                  aria-label={t.visibility}
                 >
-                  <span className="muted small">
-                    {locale === "pl" ? "Zmiany" : "Changes"}
+                  <span className="timeline-value-caption" title={t.visibility}>
+                    <Icon name="visibility" />
+                    <span className="sr-only">{t.visibility}</span>
                   </span>
-                  {([-1, 1] as const).map((direction) => (
-                    <button
-                      key={direction}
-                      type="button"
-                      className="button secondary"
-                      disabled={
-                        readoutIndex + direction < 0 ||
-                        readoutIndex + direction >= segments.length
-                      }
-                      aria-label={
-                        locale === "pl"
-                          ? direction < 0
-                            ? "Poprzedni przedział"
-                            : "Następny przedział"
-                          : direction < 0
-                            ? "Previous interval"
-                            : "Next interval"
-                      }
-                      onClick={() => {
-                        const s = segments[readoutIndex + direction];
-                        setPreview(null);
-                        choose(s.start, s.end, Date.now());
+                  {readings.map(({ at, until, period }) => (
+                    <span
+                      key={at}
+                      className="timeline-visibility-value"
+                      style={{
+                        left: `${percent(at)}%`,
+                        width: `${((until - at) / duration) * 100}%`,
+                        visibility: labelVisible(at, until)
+                          ? "visible"
+                          : "hidden",
                       }}
+                      aria-label={`${formatTime(new Date(at).toISOString(), locale, true)}: ${visibilityText(period?.conditions.visibility ?? null, locale)}`}
                     >
-                      <Icon name={direction < 0 ? "left" : "right"} />
-                    </button>
+                      <span>
+                        {visibilityText(
+                          period?.conditions.visibility ?? null,
+                          locale,
+                        )}
+                      </span>
+                    </span>
                   ))}
                 </div>
-              )}
+              </div>
             </div>
-          )}
+            {segments.some((s) => s.period === null) && (
+              <p className="muted small">
+                {locale === "pl" ? "Brak prognozy: " : "No forecast: "}
+                {segments
+                  .filter((s) => s.period === null)
+                  .map(
+                    (s) =>
+                      `${formatTime(s.start, locale, true)} – ${formatTime(s.end, locale, true)}`,
+                  )
+                  .join("; ")}
+              </p>
+            )}
+            {readoutAt && readoutSegment && hasShortChanges && (
+              <div className="timeline-readout">
+                {hasShortChanges && (
+                  <div
+                    className="readout-controls"
+                    role="group"
+                    aria-label={
+                      locale === "pl"
+                        ? "Przejdź między zmianami warunków"
+                        : "Move between changes in conditions"
+                    }
+                  >
+                    <span className="muted small">
+                      {locale === "pl" ? "Zmiany" : "Changes"}
+                    </span>
+                    {([-1, 1] as const).map((direction) => (
+                      <button
+                        key={direction}
+                        type="button"
+                        className="button secondary"
+                        disabled={
+                          readoutIndex + direction < 0 ||
+                          readoutIndex + direction >= segments.length
+                        }
+                        aria-label={
+                          locale === "pl"
+                            ? direction < 0
+                              ? "Poprzedni przedział"
+                              : "Następny przedział"
+                            : direction < 0
+                              ? "Previous interval"
+                              : "Next interval"
+                        }
+                        onClick={() => {
+                          const s = segments[readoutIndex + direction];
+                          setPreview(null);
+                          choose(s.start, s.end, Date.now());
+                        }}
+                      >
+                        <Icon name={direction < 0 ? "left" : "right"} />
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
           {children}
         </div>
       )}

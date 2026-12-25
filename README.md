@@ -37,4 +37,4 @@ Zamrożony model 2 h jest gotowy do osobnego pomiaru przez collector: zapisuje p
 
 Kontrola wizualna: [raport](design-qa.md). Referencje i ograniczenia researchu: [wzorce UX](docs/design-benchmarks.md). Po wcześniejszej odmowie AdSense: [jakość treści](docs/content-quality.md).
 
-Aktualna kompozycja, tła i trzy przebiegi kontroli: [nowa warstwa wizualna](docs/visual-refresh.md).
+Aktualna kompozycja, tła i trzy przebiegi kontroli: [nowa warstwa wizualna](docs/open-weather-and-native-ux.md).
