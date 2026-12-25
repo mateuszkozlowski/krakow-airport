@@ -1,9 +1,16 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { guideIds, guidePath, guideBySlug, guides } from "../src/lib/guides";
+import {
+  guideIds,
+  guidePath,
+  guideBySlug,
+  guides,
+  reviewedAt,
+} from "../src/lib/guides";
 import { translatedPath } from "../src/lib/routes";
 import { airHelpUrl } from "../src/lib/partners";
+import { slugs as weatherSlugs } from "../src/lib/weather/copy";
 import sitemap from "../src/app/sitemap";
 import config from "../next.config";
 
@@ -47,6 +54,43 @@ test("every guide has a complete translation, unique sections and matching langu
   assert.equal(translatedPath("/en/privacy", "en", "pl"), "/pl/prywatnosc");
 });
 
+test("contextual guide links resolve to real local pages and section anchors", () => {
+  for (const locale of ["pl", "en"] as const) {
+    const localPaths = new Set([
+      `/${locale}`,
+      guidePath(locale),
+      ...guideIds.map((id) => guidePath(locale, id)),
+      ...Object.values(weatherSlugs[locale]).map(
+        (slug) => `/${locale}/${slug}`,
+      ),
+    ]);
+    for (const id of guideIds) {
+      const contextualLinks = guides[locale][id].sections.flatMap(
+        (section) => section.links ?? [],
+      );
+      assert(contextualLinks.some((link) => link.href.startsWith("/")));
+      for (const link of contextualLinks) {
+        assert(link.label.trim(), `${id}: an unlabeled link`);
+        if (!link.href.startsWith("/")) {
+          assert.equal(new URL(link.href).protocol, "https:");
+          continue;
+        }
+        const url = new URL(link.href, "https://www.krk.flights");
+        assert(localPaths.has(url.pathname), `${id}: ${link.href}`);
+        if (url.hash) {
+          const target = guideIds
+            .map((targetId) => guides[locale][targetId])
+            .find((guide) => guidePath(locale, guide.id) === url.pathname);
+          assert(
+            target?.sections.some((section) => `#${section.id}` === url.hash),
+            `${id}: missing section ${link.href}`,
+          );
+        }
+      }
+    }
+  }
+});
+
 test("the sitemap lists guides once, with language alternates, and omits the retired planner", () => {
   const entries = sitemap();
   const urls = entries.map((entry) => entry.url);
@@ -62,6 +106,35 @@ test("the sitemap lists guides once, with language alternates, and omits the ret
   for (const entry of entries) {
     assert(entry.alternates?.languages?.["pl-PL"]);
     assert(entry.alternates?.languages?.["en-GB"]);
+    assert.equal(
+      entry.alternates?.languages?.["x-default"],
+      entry.alternates?.languages?.["pl-PL"],
+    );
+    const locale = new URL(entry.url).pathname.startsWith("/pl") ? "pl" : "en";
+    const path = new URL(entry.url).pathname;
+    for (const targetLocale of ["pl", "en"] as const) {
+      const alternate = `https://www.krk.flights${translatedPath(path, locale, targetLocale)}`;
+      assert(urls.includes(alternate));
+      assert.equal(
+        entry.alternates?.languages?.[
+          targetLocale === "pl" ? "pl-PL" : "en-GB"
+        ],
+        alternate,
+      );
+    }
+  }
+});
+
+test("sitemap review dates describe reviewed guides rather than every site page", () => {
+  assert.match(reviewedAt, /^\d{4}-\d{2}-\d{2}$/);
+  assert(new Date(reviewedAt).getTime() <= Date.now());
+  for (const entry of sitemap()) {
+    const path = new URL(entry.url).pathname;
+    const locale = path.startsWith("/pl") ? "pl" : "en";
+    const isReviewed =
+      path === guidePath(locale) ||
+      guideIds.some((id) => path === guidePath(locale, id));
+    assert.equal(entry.lastModified, isReviewed ? reviewedAt : undefined);
   }
 });
 

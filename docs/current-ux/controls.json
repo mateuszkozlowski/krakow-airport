@@ -2,25 +2,25 @@
   {
     "locale": "pl",
     "width": 320,
-    "controlsHeight": 50,
+    "controlsHeight": 48,
     "popoverFits": true
   },
   {
     "locale": "pl",
     "width": 390,
-    "controlsHeight": 50,
+    "controlsHeight": 48,
     "popoverFits": true
   },
   {
     "locale": "en",
     "width": 320,
-    "controlsHeight": 50,
+    "controlsHeight": 48,
     "popoverFits": true
   },
   {
     "locale": "en",
     "width": 390,
-    "controlsHeight": 50,
+    "controlsHeight": 48,
     "popoverFits": true
   }
 ]

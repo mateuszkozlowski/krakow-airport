@@ -1,0 +1,36 @@
+{
+  "base": "http://127.0.0.1:3040",
+  "results": [
+    {
+      "lang": "pl",
+      "local": "2026-12-26T08:15",
+      "selected": "2026-12-26T07:15:00.000Z",
+      "operation": "arrival",
+      "contextualGuideReturn": "pass",
+      "headerReturn": "pass",
+      "canonicalHasNoQuery": true,
+      "schemas": [
+        "Article",
+        "BreadcrumbList",
+        "CollectionPage"
+      ],
+      "overflow": 0
+    },
+    {
+      "lang": "en",
+      "local": "2026-12-26T08:15",
+      "selected": "2026-12-26T07:15:00.000Z",
+      "operation": "arrival",
+      "contextualGuideReturn": "pass",
+      "headerReturn": "pass",
+      "canonicalHasNoQuery": true,
+      "schemas": [
+        "Article",
+        "BreadcrumbList",
+        "CollectionPage"
+      ],
+      "overflow": 0
+    }
+  ],
+  "errors": []
+}

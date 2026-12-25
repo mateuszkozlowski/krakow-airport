@@ -20,6 +20,7 @@ import {
 } from "@/lib/weather/presentation";
 import { Timeline } from "./Timeline";
 import { VisibilityTrend } from "./VisibilityTrend";
+import { forecastAtmosphere } from "@/lib/weather/atmosphere";
 
 export function Risk({
   assessment,
@@ -159,6 +160,7 @@ export function Dashboard({
   const [input, setInput] = useState(localInput(firstTime));
   const [selected, setSelected] = useState<string | null>(firstTime);
   const [error, setError] = useState("");
+  const [refreshError, setRefreshError] = useState("");
   const [loading, setLoading] = useState(false);
   const [shareMessage, setShareMessage] = useState("");
   async function refresh() {
@@ -172,9 +174,9 @@ export function Dashboard({
       const data = await response.json();
       if (data.version !== 2) throw new Error();
       setSnapshot(data);
-      setError("");
+      setRefreshError("");
     } catch {
-      setError(t.failed);
+      setRefreshError(t.failed);
     } finally {
       setLoading(false);
     }
@@ -187,6 +189,17 @@ export function Dashboard({
     // A locale navigation remounts the dashboard.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [locale]);
+  useEffect(() => {
+    const closeOutside = (event: PointerEvent) => {
+      for (const panel of document.querySelectorAll<HTMLDetailsElement>(
+        ".flight-time-form[open], .selected-source[open]",
+      )) {
+        if (!panel.contains(event.target as Node)) panel.open = false;
+      }
+    };
+    document.addEventListener("pointerdown", closeOutside);
+    return () => document.removeEventListener("pointerdown", closeOutside);
+  }, []);
   function check(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setShareMessage("");
@@ -301,20 +314,6 @@ export function Dashboard({
   );
   return (
     <>
-      <div className="flight-outlook" aria-live="polite">
-        <p className={`flight-answer signal-${outlook.level ?? "unknown"}`}>
-          <Icon
-            name={
-              outlook.level === 1
-                ? "check"
-                : outlook.level === null
-                  ? "info"
-                  : "warning"
-            }
-          />
-          {outlook.message}
-        </p>
-      </div>
       <Timeline
         periods={snapshot.forecast}
         locale={locale}
@@ -322,6 +321,76 @@ export function Dashboard({
         selected={selected}
         onOperation={chooseOperation}
         onSelect={chooseTimelineTime}
+        atmosphere={forecastAtmosphere(selected, slot?.conditions ?? null)}
+        summary={
+          <div className="flight-outlook" aria-live="polite">
+            <div className="outlook-context">
+              <h1>{t.title}</h1>
+              <p
+                className="outlook-selection"
+                aria-label={`${t[operation]} ${formatTime(selected ?? firstTime, locale, true)}`}
+              >
+                <Icon name={operation} />
+                <span className="outlook-operation">{t[operation]}</span>
+                <time dateTime={selected ?? firstTime}>
+                  {formatTime(selected ?? firstTime, locale)}{" "}
+                  <span>
+                    {new Intl.DateTimeFormat(
+                      locale === "pl" ? "pl-PL" : "en-GB",
+                      {
+                        timeZone: "Europe/Warsaw",
+                        day: "numeric",
+                        month: "short",
+                      },
+                    ).format(new Date(selected ?? firstTime))}
+                  </span>
+                </time>
+              </p>
+            </div>
+            <p className={`flight-answer signal-${outlook.level ?? "unknown"}`}>
+              <Icon
+                name={
+                  outlook.level === 1
+                    ? "check"
+                    : outlook.level === null
+                      ? "info"
+                      : "warning"
+                }
+              />
+              {outlook.message}
+            </p>
+          </div>
+        }
+        notice={
+          selected && !slot && snapshot.forecast.length > 0 ? (
+            <div className="forecast-range-notice" role="status">
+              <p>
+                {locale === "pl"
+                  ? `Brak prognozy dla wybranej godziny. Na osi: ${formatTime(snapshot.forecast[0].start, locale, true)} – ${formatTime(snapshot.forecast[snapshot.forecast.length - 1].end, locale, true)}.`
+                  : `No forecast for the selected time. Timeline: ${formatTime(snapshot.forecast[0].start, locale, true)} – ${formatTime(snapshot.forecast[snapshot.forecast.length - 1].end, locale, true)}.`}
+              </p>
+              <button
+                className="text-button"
+                onClick={() => {
+                  const period = snapshot.forecast.find(
+                    (p) => Date.parse(p.end) > Date.now() + 1000,
+                  );
+                  if (period)
+                    chooseTimelineTime(
+                      new Date(
+                        Math.max(Date.parse(period.start), Date.now() + 1000),
+                      ).toISOString(),
+                    );
+                  else void refresh();
+                }}
+              >
+                {locale === "pl"
+                  ? "Pokaż najbliższe godziny"
+                  : "Show the available hours"}
+              </button>
+            </div>
+          ) : null
+        }
         controls={
           <details
             className="planner flight-time-form"
@@ -427,8 +496,8 @@ export function Dashboard({
                   <summary
                     aria-label={
                       locale === "pl"
-                        ? "Źródło danych dla wybranej godziny"
-                        : "Data source for the selected time"
+                        ? "Dane i objaśnienia wybranej godziny"
+                        : "Data and explanation for the selected time"
                     }
                   >
                     <Icon name="info" />
@@ -437,6 +506,32 @@ export function Dashboard({
                     <p>
                       <strong>{slot.source === "TAF" ? t.taf : t.model}</strong>
                     </p>
+                    <ul className="metric-meanings">
+                      <li>
+                        <Icon name="visibility" />
+                        <span>
+                          {locale === "pl"
+                            ? "Widzialność w poziomie, w metrach lub kilometrach."
+                            : "Horizontal visibility, in metres or kilometres."}
+                        </span>
+                      </li>
+                      <li>
+                        <Icon name="cloud" />
+                        <span>
+                          {locale === "pl"
+                            ? "Podstawa chmur nad lotniskiem. Kreska oznacza brak podanej wysokości."
+                            : "Cloud base above the airport. A dash means no height was reported."}
+                        </span>
+                      </li>
+                      <li>
+                        <Icon name="wind" />
+                        <span>
+                          {locale === "pl"
+                            ? "Prędkość wiatru w kilometrach na godzinę."
+                            : "Wind speed in kilometres per hour."}
+                        </span>
+                      </li>
+                    </ul>
                     <p>
                       {locale === "pl"
                         ? "Godziny w czasie lokalnym Krakowa."
@@ -520,6 +615,11 @@ export function Dashboard({
       )}
       <div className="dashboard-top">
         <section className="current-section" aria-label={t.now}>
+          {refreshError && (
+            <p className="notice" role="status">
+              {refreshError}
+            </p>
+          )}
           <div className="current-toolbar">
             <details className="current-observation">
               <summary>

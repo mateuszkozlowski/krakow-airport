@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { TripLink as Link } from "@/components/site/TripLink";
 import { guidePath, reviewedAt, type Guide } from "@/lib/guides";
 import type { Locale } from "@/lib/weather/model";
 import { site } from "@/lib/seo";
@@ -8,21 +8,50 @@ import { ClaimTemplate } from "./ClaimTemplate";
 
 export function GuidePage({ guide, locale }: { guide: Guide; locale: Locale }) {
   const pl = locale === "pl";
+  const url = `${site}${guidePath(locale, guide.id)}`;
   const structured = {
     "@context": "https://schema.org",
     "@type": "Article",
+    "@id": `${url}#article`,
+    url,
     headline: guide.title,
     description: guide.description,
     datePublished: reviewedAt,
     dateModified: reviewedAt,
     inLanguage: pl ? "pl-PL" : "en-GB",
-    mainEntityOfPage: `${site}${guidePath(locale, guide.id)}`,
+    mainEntityOfPage: url,
+    image: `${site}/api/og?lang=${locale}&topic=guides`,
+    citation: guide.sources.map((source) => source.href),
     author: {
       "@type": "Person",
       name: "Mateusz Kozłowski",
       url: "https://mateuszkozlowski.xyz",
     },
     publisher: { "@type": "Organization", name: "KRK.flights", url: site },
+  };
+  const breadcrumbs = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: pl ? "Pogoda w Balicach" : "Kraków Airport weather",
+        item: `${site}/${locale}`,
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: pl ? "Poradniki" : "Guides",
+        item: `${site}${guidePath(locale)}`,
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: guide.shortTitle,
+        item: url,
+      },
+    ],
   };
   return (
     <div className="guide-page">
@@ -32,13 +61,23 @@ export function GuidePage({ guide, locale }: { guide: Guide; locale: Locale }) {
           __html: JSON.stringify(structured).replace(/</g, "\\u003c"),
         }}
       />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(breadcrumbs).replace(/</g, "\\u003c"),
+        }}
+      />
       <nav
         className="breadcrumbs"
         aria-label={pl ? "Ścieżka strony" : "Breadcrumb"}
       >
+        <Link href={`/${locale}`}>
+          {pl ? "Pogoda w Balicach" : "Kraków Airport weather"}
+        </Link>
+        <span aria-hidden="true">/</span>
         <Link href={guidePath(locale)}>{pl ? "Poradniki" : "Guides"}</Link>
         <span aria-hidden="true">/</span>
-        <span>{guide.shortTitle}</span>
+        <span aria-current="page">{guide.shortTitle}</span>
       </nav>
       <header className="guide-header">
         <h1>{guide.title}</h1>
@@ -123,6 +162,21 @@ export function GuidePage({ guide, locale }: { guide: Guide; locale: Locale }) {
               )}
               {section.template && (
                 <ClaimTemplate value={section.template} locale={locale} />
+              )}
+              {section.links && (
+                <ul className="guide-links">
+                  {section.links.map((link) => (
+                    <li key={link.href}>
+                      {link.href.startsWith("/") ? (
+                        <Link href={link.href}>{link.label}</Link>
+                      ) : (
+                        <a href={link.href}>
+                          {link.label} <span aria-hidden="true">↗</span>
+                        </a>
+                      )}
+                    </li>
+                  ))}
+                </ul>
               )}
             </section>
           ))}

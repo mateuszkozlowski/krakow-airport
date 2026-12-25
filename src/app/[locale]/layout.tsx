@@ -1,10 +1,11 @@
 import { notFound } from "next/navigation";
-import Link from "next/link";
+import { TripLink as Link } from "@/components/site/TripLink";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { text, slugs } from "@/lib/weather/copy";
 import { LanguageLinks } from "@/components/weather/LanguageLinks";
 import { SiteNavigation } from "@/components/site/SiteNavigation";
 import { guidePath } from "@/lib/guides";
+import { CookiePreferences } from "@/components/site/CookiePreferences";
 import { Icon } from "@/components/weather/Icon";
 export default async function LocaleLayout({
   children,
@@ -56,6 +57,7 @@ export default async function LocaleLayout({
               {locale === "pl" ? "Prywatność" : "Privacy"}
             </Link>
           </nav>
+          <CookiePreferences locale={locale} compact />
           <p>{t.footer}</p>
           <p>
             {locale === "pl"

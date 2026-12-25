@@ -2,6 +2,7 @@
 import { usePathname } from "next/navigation";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { translatedPath } from "@/lib/routes";
+import { TripLink } from "@/components/site/TripLink";
 export function LanguageLinks() {
   const { language, setLanguage } = useLanguage();
   const pathname = usePathname() ?? `/${language}`;
@@ -11,7 +12,7 @@ export function LanguageLinks() {
       aria-label={language === "pl" ? "Język" : "Language"}
     >
       {(["pl", "en"] as const).map((locale) => (
-        <a
+        <TripLink
           key={locale}
           href={translatedPath(pathname, language, locale)}
           hrefLang={locale}
@@ -22,7 +23,7 @@ export function LanguageLinks() {
           }}
         >
           {locale.toUpperCase()}
-        </a>
+        </TripLink>
       ))}
     </nav>
   );

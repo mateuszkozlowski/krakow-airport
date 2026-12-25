@@ -1,8 +1,9 @@
 import type { Locale } from "./weather/model";
-import { guideIds, type GuideId } from "./guide-paths";
+import { guideIds, guidePath, type GuideId } from "./guide-paths";
 export { guideIds, guidePath, type GuideId } from "./guide-paths";
 
 export const reviewedAt = "2026-12-25";
+export type GuideLink = { label: string; href: string };
 export type GuideSection = {
   id: string;
   title: string;
@@ -11,6 +12,7 @@ export type GuideSection = {
   bullets?: string[];
   table?: { headers: string[]; rows: string[][] };
   template?: string;
+  links?: GuideLink[];
 };
 export type Guide = {
   id: GuideId;
@@ -21,7 +23,7 @@ export type Guide = {
   answer: string;
   minutes: number;
   sections: GuideSection[];
-  sources: { label: string; href: string }[];
+  sources: GuideLink[];
   related: GuideId[];
   partner?: boolean;
 };
@@ -33,7 +35,20 @@ const eu = {
 const rules =
   "https://eur-lex.europa.eu/legal-content/PL/TXT/?uri=CELEX:32004R0261";
 const authority = "https://pasazerlotniczy.ulc.gov.pl/prawa-pasazera";
-const airport = "https://www.krakowairport.pl/";
+const airport = {
+  pl: {
+    arrivals: "https://krakowairport.pl/pl/pasazer/loty/polaczenia/przyloty",
+    departures: "https://krakowairport.pl/pl/pasazer/loty/polaczenia/odloty",
+  },
+  en: {
+    arrivals:
+      "https://krakowairport.pl/en/passenger/flights/destinations/arrivals",
+    departures:
+      "https://krakowairport.pl/en/passenger/flights/destinations/departures",
+  },
+};
+const pansaIls =
+  "https://www.pansa.pl/nowy-ils-w-krakowie-uzyskal-dopuszczenie-do-pracy-operacyjnej/";
 
 export const guides: Record<Locale, Record<GuideId, Guide>> = {
   pl: {
@@ -57,6 +72,19 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
             "Zajrzyj na oficjalną tablicę lotów. Prognoza mówi o warunkach, a przewoźnik o zmianach Twojego połączenia.",
             "Przygotuj leki, ładowarkę i rzeczy potrzebne podczas dłuższego oczekiwania. Nie wkładaj ich do bagażu rejestrowanego.",
           ],
+          links: [
+            { label: "Pogoda na godzinę lotu w Balicach", href: "/pl" },
+            { label: "Oficjalna tablica odlotów", href: airport.pl.departures },
+            { label: "Oficjalna tablica przylotów", href: airport.pl.arrivals },
+          ],
+        },
+        {
+          id: "pogoda-a-status",
+          title: "Którą godzinę i który lot sprawdzić?",
+          paragraphs: [
+            "Oś pokazuje czas lokalny w Balicach. Dla przylotu wybierz planowane lądowanie w Krakowie, a dla odlotu godzinę wylotu. Przy podróży przez północ sprawdź także datę.",
+            "Na tablicy lotniska szukaj numeru rejsu z rezerwacji, nie tylko miasta. Kolor na osi opisuje pogodę. Nie oznacza odwołania lotu ani decyzji o przekierowaniu. Jeśli komunikaty są różne, poproś przewoźnika o instrukcję dotyczącą Twojej rezerwacji.",
+          ],
         },
         {
           id: "rozne-loty",
@@ -64,6 +92,12 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
           paragraphs: [
             "Znaczenie mają widoczność wzdłuż pasa, wysokość chmur, procedura podejścia, wyposażenie samolotu i uprawnienia załogi. Warunki mogą zmienić się między kolejnymi podejściami.",
             "Widzialność ogólna w pomiarze METAR i widoczność na pasie, czyli RVR, to różne pomiary. Gdy dostępne jest RVR, pokazujemy je osobno. Sam próg 550 metrów nie rozstrzyga, czy dany samolot wyląduje.",
+          ],
+          links: [
+            {
+              label: "Jak czytamy pomiary i prognozy",
+              href: "/pl/metodologia",
+            },
           ],
         },
         {
@@ -80,6 +114,7 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
           paragraphs: [
             "PAŻP zapowiedziała CAT II w pierwszym kwartale 2027, po certyfikacji i spełnieniu wymagań lotniska. Dokładne warunki użytkowania zależą od bieżących procedur. Nowe urządzenie nie usuwa mgły ani wszystkich ograniczeń załóg i samolotów.",
           ],
+          links: [{ label: "Komunikat PAŻP o ILS w Krakowie", href: pansaIls }],
         },
         {
           id: "gdy-zmiana",
@@ -88,13 +123,28 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
             "Zapisz wiadomość z przyczyną i godziną zmiany. Przy dłuższym oczekiwaniu zapytaj linię o posiłki, a jeśli nocleg jest konieczny, o hotel i dojazd. Pogoda nie znosi automatycznie prawa do opieki.",
             "Jeśli samolot skierowano na inne lotnisko, przed samodzielnym zamówieniem przejazdu zapytaj o transport organizowany przez linię.",
           ],
+          links: [
+            {
+              label: "Opóźnienie: progi opieki i dalsze kroki",
+              href: guidePath("pl", "delay"),
+            },
+            {
+              label: "Odwołanie: zmiana trasy albo zwrot biletu",
+              href: guidePath("pl", "cancelled"),
+            },
+            {
+              label: "Przekierowanie do Katowic: przejazd i bagaż",
+              href: guidePath("pl", "diverted"),
+            },
+          ],
         },
       ],
       sources: [
-        { label: "Kraków Airport: tablica lotów", href: airport },
+        { label: "Kraków Airport: odloty", href: airport.pl.departures },
+        { label: "Kraków Airport: przyloty", href: airport.pl.arrivals },
         {
           label: "PAŻP: ILS w Krakowie",
-          href: "https://www.pansa.pl/nowy-ils-w-krakowie-uzyskal-dopuszczenie-do-pracy-operacyjnej/",
+          href: pansaIls,
         },
         { label: "UE: prawa pasażera", href: eu.pl },
       ],
@@ -126,6 +176,7 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
           title: "Zmiana trasy czy zwrot?",
           paragraphs: [
             "Przy odwołaniu wybierasz jedną z opcji. Zapytaj o konkretny lot, termin i warunki, zanim potwierdzisz decyzję.",
+            "Zwrot ceny biletu powinien nastąpić w ciągu 7 dni. Voucher zamiast pieniędzy wymaga Twojej zgody. Nie traktuj przycisku zwrotu w aplikacji jako zwykłego potwierdzenia odbioru wiadomości: wybierasz w ten sposób rozwiązanie podróży.",
           ],
           table: {
             headers: ["Opcja", "Kiedy jest przydatna"],
@@ -152,6 +203,21 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
             "Jeśli czekasz na podróż zastępczą w najbliższym możliwym terminie, poproś o opiekę odpowiednią do oczekiwania. Może obejmować posiłki, kontakt z bliskimi oraz konieczny hotel z transportem.",
             "Jeśli linia nie zapewnia pomocy, zachowaj rachunki za konieczne, rozsądne wydatki i opisz próby kontaktu. Nie wybieraj drogiego hotelu lub nowego biletu bez sprawdzenia dostępnych rozwiązań.",
           ],
+          links: [
+            {
+              label: "Jak uzyskać hotel, posiłki i zwrot wydatków",
+              href: guidePath("pl", "care"),
+            },
+          ],
+        },
+        {
+          id: "drugi-bilet",
+          title: "Zanim kupisz drugi bilet",
+          paragraphs: [
+            "Poproś linię o najbliższą możliwą zmianę trasy w porównywalnych warunkach. Zapytaj także o inne dostępne połączenia, jeśli proponuje dopiero własny lot za kilka dni.",
+            "Jeśli przewoźnik odmawia pomocy, zachowaj jego odpowiedź, godziny prób kontaktu oraz dostępne wtedy propozycje i ceny. Te dokumenty pozwolą wyjaśnić, dlaczego kupiłeś zastępczą podróż. Przed zakupem oddziel sytuację, w której linia nie wykonała obowiązku zmiany trasy, od dobrowolnego wyboru innego biletu po przyjęciu zwrotu.",
+          ],
+          links: [{ label: "UE: wybór po odwołaniu lotu", href: eu.pl }],
         },
         {
           id: "kolejny-lot",
@@ -168,6 +234,12 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
             "Znaczenie mają przyczyna odwołania, termin powiadomienia i zaproponowana trasa. Powiadomienie co najmniej 14 dni wcześniej zwykle wyłącza ryczałt. Przy krótszym terminie ważne są także godziny zaproponowanego lotu.",
             "Pogoda uniemożliwiająca lot może być nadzwyczajną okolicznością. Linia powinna wykazać jej wpływ i podjęte środki. Wniosek możesz złożyć bezpośrednio u przewoźnika, bez prowizji pośrednika.",
           ],
+          links: [
+            {
+              label: "Kwoty i wzór bezpośredniej reklamacji",
+              href: `${guidePath("pl", "rights")}#samodzielnie`,
+            },
+          ],
         },
       ],
       sources: [
@@ -181,7 +253,7 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
       id: "delay",
       slug: "opozniony-lot",
       shortTitle: "Opóźniony lot",
-      title: "Opóźniony lot. Kiedy posiłek, zwrot i odszkodowanie?",
+      title: "Opóźniony lot z Balic. Posiłki, zwrot i odszkodowanie",
       description:
         "Co zrobić po opóźnieniu wylotu z Balic i dlaczego czas startu oraz opóźnienie przylotu mają różne znaczenie.",
       answer:
@@ -195,6 +267,12 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
           paragraphs: [
             "Samo przesunięcie godziny startu nie przesuwa automatycznie odprawy ani zamknięcia bramki. Stosuj się do wiadomości przewoźnika. Jeśli nie podał nowych instrukcji, zachowaj pierwotny plan przyjazdu.",
             "Po kontroli bezpieczeństwa obserwuj tablice i aplikację. Prognozowana godzina może przesunąć się ponownie, także na wcześniejszą.",
+          ],
+          links: [
+            {
+              label: "Kraków Airport: bieżące odloty",
+              href: airport.pl.departures,
+            },
           ],
         },
         {
@@ -214,6 +292,12 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
           paragraphs: [
             "Posiłki i napoje powinny odpowiadać czasowi oczekiwania. Przy wylocie przełożonym co najmniej na następny dzień i koniecznym noclegu zapytaj również o hotel oraz transport. Opieka przysługuje także podczas zakłóceń pogodowych.",
           ],
+          links: [
+            {
+              label: "Hotel, vouchery i rachunki za posiłki",
+              href: guidePath("pl", "care"),
+            },
+          ],
         },
         {
           id: "piec-godzin",
@@ -230,6 +314,12 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
             "Dotarcie do końcowego miejsca podróży co najmniej 3 godziny później może dawać prawo do ryczałtu. Warto zapisać godzinę otwarcia drzwi samolotu po przylocie. Przy przesiadce na jednej rezerwacji znaczenie ma końcowy cel.",
             "Kwota zależy od trasy, a uprawnienie od przyczyny i okoliczności. Nie każde trzygodzinne opóźnienie oznacza wypłatę. W reklamacji poproś linię o konkretną przyczynę zakłócenia.",
           ],
+          links: [
+            {
+              label: "Kwoty odszkodowania i reklamacja do linii",
+              href: guidePath("pl", "rights"),
+            },
+          ],
         },
         {
           id: "dokumenty",
@@ -239,6 +329,15 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
             "Wiadomości o zmianach i odpowiedzi obsługi.",
             "Rachunki za konieczne wydatki.",
             "Planowaną oraz rzeczywistą godzinę dotarcia do celu.",
+          ],
+          paragraphs: [
+            "Zapisuj każdą kolejną prognozowaną godzinę osobno. Zrzut tablicy z napisem „opóźniony” nie zastąpi informacji o dotarciu do końcowego celu. Przy przesiadce zachowaj też dane następnego odcinka i propozycję zmiany rezerwacji.",
+          ],
+          links: [
+            {
+              label: "Jeśli linia odwoła lot: wybór dalszej podróży",
+              href: guidePath("pl", "cancelled"),
+            },
           ],
         },
       ],
@@ -273,8 +372,9 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
           title: "Kto odpowiada za przejazd?",
           paragraphs: [
             "Jeśli linia kieruje Cię na inne lotnisko obsługujące to samo miasto lub region, przepisy przewidują koszt przewozu do pierwotnie zarezerwowanego lotniska albo innego bliskiego miejsca uzgodnionego z pasażerem.",
-            "Balice i Pyrzowice leżą w różnych miastach. Nie zakładaj automatycznie, że każdy przejazd między nimi podlega tej samej regule. Poproś przewoźnika o sposób wykonania dalszej podróży zgodnie z rezerwacją i pisemne potwierdzenie ustaleń.",
+            "Przy przekierowaniu z Balic do Pyrzowic zapytaj wprost o dojazd do zarezerwowanego celu w Krakowie. Jeśli linia twierdzi, że podróż skończyła się w Katowicach, poproś o uzasadnienie na piśmie i wyjaśnienie, jak wykona dalszą podróż z rezerwacji. Zasada dotycząca lotnisk tego samego miasta lub regionu nie rozstrzyga automatycznie każdego przekierowania KRK–KTW.",
           ],
+          links: [{ label: "UE: przekierowanie i zmiana trasy", href: eu.pl }],
         },
         {
           id: "samodzielnie",
@@ -282,6 +382,12 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
           paragraphs: [
             "Zanim zamówisz taksówkę, zapytaj linię, czy zapewni przejazd i w jakim czasie. Zachowaj odpowiedź lub ślad próby kontaktu. Ustal, czy akceptuje transport na własną rękę i jaki koszt uzna.",
             "Jeśli musisz podjąć decyzję bez odpowiedzi, wybierz rozsądne rozwiązanie i zachowaj rachunek z trasą, datą oraz kwotą. Sam rachunek nie przesądza jeszcze o zwrocie dowolnego wydatku.",
+          ],
+          links: [
+            {
+              label: "Jak dokumentować konieczne wydatki",
+              href: `${guidePath("pl", "care")}#rachunki`,
+            },
           ],
         },
         {
@@ -293,6 +399,20 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
           ],
         },
         {
+          id: "odbior",
+          title: "Odbierasz kogoś z Balic?",
+          paragraphs: [
+            "Sprawdź numer rejsu na tablicy przylotów i poproś pasażera o wiadomość po lądowaniu. Sama informacja o Katowicach nie wskazuje jeszcze miejsca, do którego linia dowiezie podróżnych.",
+            "Przed zmianą miejsca odbioru ustal, czy pasażer korzysta z transportu linii i dokąd jedzie. Jeśli zdecydujecie się na własny przejazd, pasażer powinien wyjaśnić obsłudze, że nie pojedzie zamówionym autokarem, oraz ustalić odbiór bagażu.",
+          ],
+          links: [
+            {
+              label: "Kraków Airport: tablica przylotów",
+              href: airport.pl.arrivals,
+            },
+          ],
+        },
+        {
           id: "reklamacja",
           title: "Jak opisać sytuację w reklamacji?",
           bullets: [
@@ -300,6 +420,12 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
             "Opisz zaoferowany transport oraz próby kontaktu z linią.",
             "Dołącz rachunki i godzinę dotarcia do uzgodnionego celu.",
             "Oddziel żądanie zwrotu wydatków od pytania o odszkodowanie ryczałtowe.",
+          ],
+          links: [
+            {
+              label: "Wzór reklamacji bez pośrednika",
+              href: `${guidePath("pl", "rights")}#wzor`,
+            },
           ],
         },
       ],
@@ -328,6 +454,16 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
             "Przy opóźnieniu wylotu progi wynoszą 2 godziny do 1500 km, 3 godziny dla lotów w UE ponad 1500 km oraz pozostałych 1500–3500 km, a 4 godziny dla pozostałych tras. Przy odwołaniu i oczekiwaniu na najbliższą podróż zastępczą poproś o opiekę od razu.",
             "Hotel przysługuje, gdy nocleg staje się konieczny w sytuacji objętej prawem do opieki. Przy opóźnieniu oznacza to spodziewany wylot co najmniej następnego dnia. Z hotelem wiąże się transport między lotniskiem a zakwaterowaniem.",
           ],
+          links: [
+            {
+              label: "Tabela progów przy opóźnieniu",
+              href: `${guidePath("pl", "delay")}#opieka`,
+            },
+            {
+              label: "Wybór podróży po odwołaniu",
+              href: `${guidePath("pl", "cancelled")}#wybor`,
+            },
+          ],
         },
         {
           id: "pytania",
@@ -348,6 +484,34 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
           ],
         },
         {
+          id: "rachunki",
+          title: "Co powinno wynikać z rachunków?",
+          paragraphs: [
+            "Do każdego wydatku dopisz, dlaczego był potrzebny i ilu pasażerów dotyczył. Przy wspólnym rachunku rodzinnym wskaż osoby z rezerwacji. Zachowaj oryginalną walutę i kwotę, a nie sam przelicznik widoczny w aplikacji banku.",
+          ],
+          table: {
+            headers: ["Wydatek", "Przydatne potwierdzenie"],
+            rows: [
+              [
+                "Posiłek",
+                "Data, zakupione produkty, kwota i liczba pasażerów.",
+              ],
+              [
+                "Hotel",
+                "Potwierdzenie pobytu z datami, rachunek i informacja, na jaki lot czekasz.",
+              ],
+              [
+                "Przejazd do hotelu",
+                "Punkt początkowy i końcowy, data, kwota oraz związek z noclegiem.",
+              ],
+              [
+                "Brak pomocy linii",
+                "Wiadomości, odpowiedzi i godziny prób uzyskania vouchera lub hotelu.",
+              ],
+            ],
+          },
+        },
+        {
           id: "decyzja",
           title: "Twoja dalsza decyzja ma znaczenie",
           paragraphs: [
@@ -362,6 +526,16 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
             "Skorzystaj z formularza reklamacji przewoźnika i wybierz kategorię dodatkowych wydatków.",
             "Podaj lot, rezerwację, czas oczekiwania i informację, jakiej pomocy nie otrzymałeś.",
             "Wypisz wydatki z kwotami i dołącz rachunki. Zachowaj kopię wysłanego formularza.",
+          ],
+          paragraphs: [
+            "Zwrot tych kosztów zgłoś jako osobne żądanie, nawet jeśli jednocześnie pytasz o odszkodowanie. Odmowa ryczałtu z powodu pogody nie wyjaśnia jeszcze, co z kosztami należnej opieki.",
+          ],
+          links: [
+            {
+              label: "Reklamacja do przewoźnika i wzór wiadomości",
+              href: `${guidePath("pl", "rights")}#samodzielnie`,
+            },
+            { label: "UE: zakres prawa do opieki", href: eu.pl },
           ],
         },
       ],
@@ -388,7 +562,13 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
           title: "Kiedy sprawdzić prawo do odszkodowania?",
           paragraphs: [
             "Przy opóźnieniu dotarcia do końcowego celu co najmniej 3 godziny, odwołaniu lotu albo odmowie wejścia na pokład. Dla odwołania znaczenie ma również termin powiadomienia i zaproponowana podróż zastępcza.",
-            "Przepisy UE obejmują wyloty z Krakowa, także liniami spoza UE. Przy locie do UE z państwa trzeciego znaczenie ma również przewoźnik. Przy przesiadkach sprawdź całą rezerwację, nie tylko jeden odcinek.",
+            "Przepisy UE obejmują wyloty z Balic niezależnie od siedziby linii. Przy przylocie spoza UE do Balic co do zasady lot musi obsługiwać przewoźnik unijny. Przy przesiadkach sprawdź całą rezerwację, nie tylko jeden odcinek. Pełny zakres i wyjątki podaje portal UE.",
+          ],
+          links: [
+            {
+              label: "UE: kiedy obowiązują europejskie prawa pasażera",
+              href: eu.pl,
+            },
           ],
         },
         {
@@ -413,6 +593,16 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
             "Warunki pogodowe uniemożliwiające wykonanie lotu mogą stanowić nadzwyczajną okoliczność. Linia powinna wykazać ich wpływ i podjęcie racjonalnych środków. Samo hasło „pogoda” ani kolor na naszej osi nie rozstrzygają sprawy.",
             "Nawet jeśli ryczałt nie przysługuje, nadal mogą przysługiwać posiłki, konieczny nocleg, zwrot biletu lub zmiana trasy na zasadach właściwych dla Twojej sytuacji.",
           ],
+          links: [
+            {
+              label: "Posiłki i hotel także podczas złej pogody",
+              href: guidePath("pl", "care"),
+            },
+            {
+              label: "Co prognoza mgły mówi o Twoim locie",
+              href: guidePath("pl", "fog"),
+            },
+          ],
         },
         {
           id: "samodzielnie",
@@ -422,6 +612,27 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
             "Podaj numer rezerwacji, lot, datę, trasę i rzeczywistą godzinę dotarcia do celu. Opisz, czego żądasz.",
             "Dołącz potwierdzenie rezerwacji, komunikaty oraz rachunki, jeśli ubiegasz się o zwrot wydatków.",
             "Zachowaj numer sprawy i odpowiedź. Jeśli spór pozostaje nierozwiązany, sprawdź drogę postępowania u Rzecznika Praw Pasażerów lub właściwego organu.",
+          ],
+          paragraphs: [
+            "Sprawdź w rezerwacji nazwę linii wykonującej rejs. Może różnić się od sprzedawcy biletu lub marki widocznej przy numerze połączenia. Rozdziel w formularzu odszkodowanie ryczałtowe, zwrot ceny biletu i zwrot wydatków. To trzy różne żądania i wymagają innych dokumentów.",
+          ],
+        },
+        {
+          id: "brak-porozumienia",
+          title: "Gdy odpowiedź linii nie rozwiązuje sprawy",
+          paragraphs: [
+            "Najpierw złóż reklamację do przewoźnika i zachowaj potwierdzenie. Dla zdarzenia przy wylocie z Balic sprawdź zasady wniosku do Rzecznika Praw Pasażerów przy ULC. Przy wylocie z innego państwa właściwy może być tamtejszy organ. Narodowość pasażera ani miejsce zakupu biletu nie wystarczą do wyboru instytucji.",
+            "Przygotuj pierwotną reklamację, odpowiedź linii, rezerwację oraz dokumenty dotyczące żądanej kwoty. Sprawdź właściwość organu i terminy przed wysłaniem wniosku. Postępowanie polubowne i dochodzenie roszczenia w sądzie to różne ścieżki.",
+          ],
+          links: [
+            {
+              label: "Rzecznik Praw Pasażerów: informacje ULC",
+              href: authority,
+            },
+            {
+              label: "UE: sposoby dochodzenia praw po reklamacji",
+              href: eu.pl,
+            },
           ],
         },
         {
@@ -463,6 +674,22 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
             "Check the official airport flight board. The forecast describes conditions; the airline confirms changes to your flight.",
             "Keep medication, a charger and essentials for a longer wait in your cabin bag.",
           ],
+          links: [
+            {
+              label: "Weather for your flight time at Kraków Airport",
+              href: "/en",
+            },
+            { label: "Official departures board", href: airport.en.departures },
+            { label: "Official arrivals board", href: airport.en.arrivals },
+          ],
+        },
+        {
+          id: "weather-and-status",
+          title: "Which time and flight should you check?",
+          paragraphs: [
+            "The timeline uses local time at Kraków Airport. For an arrival, choose your scheduled landing in Kraków; for a departure, use your scheduled take-off time. Check the date too when travelling around midnight.",
+            "Search the airport board by the flight number on your booking, not only the city. A timeline colour describes weather. It does not announce a cancellation or a diversion. If messages differ, ask the airline for instructions for your booking.",
+          ],
         },
         {
           id: "different-flights",
@@ -470,6 +697,12 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
           paragraphs: [
             "Runway visibility, cloud height, the approach procedure, aircraft equipment and crew qualifications all matter. Conditions can change between approaches.",
             "General visibility in a METAR and runway visual range, or RVR, are different measurements. We show RVR separately when it is available. A general visibility threshold of 550 metres cannot decide whether a particular aircraft will land.",
+          ],
+          links: [
+            {
+              label: "How we read observations and forecasts",
+              href: "/en/methodology",
+            },
           ],
         },
         {
@@ -486,6 +719,12 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
           paragraphs: [
             "PANSA announced a plan for CAT II in the first quarter of 2027, following certification and airport requirements. Availability depends on current procedures. New equipment does not remove fog or all aircraft and crew limitations.",
           ],
+          links: [
+            {
+              label: "PANSA announcement about the Kraków ILS (Polish)",
+              href: pansaIls,
+            },
+          ],
         },
         {
           id: "disruption",
@@ -494,13 +733,28 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
             "Save the message explaining the change and its time. For a longer wait, ask the airline about meals and, if an overnight stay is necessary, a hotel and transport. Weather does not automatically remove care rights.",
             "If your flight lands at another airport, ask about airline-arranged transport before booking your own journey.",
           ],
+          links: [
+            {
+              label: "Delay: care thresholds and next steps",
+              href: guidePath("en", "delay"),
+            },
+            {
+              label: "Cancellation: rerouting or ticket reimbursement",
+              href: guidePath("en", "cancelled"),
+            },
+            {
+              label: "Diversion to Katowice: transfers and baggage",
+              href: guidePath("en", "diverted"),
+            },
+          ],
         },
       ],
       sources: [
-        { label: "Kraków Airport: flight board", href: airport },
+        { label: "Kraków Airport: departures", href: airport.en.departures },
+        { label: "Kraków Airport: arrivals", href: airport.en.arrivals },
         {
           label: "PANSA: Kraków ILS",
-          href: "https://www.pansa.pl/nowy-ils-w-krakowie-uzyskal-dopuszczenie-do-pracy-operacyjnej/",
+          href: pansaIls,
         },
         { label: "EU passenger rights", href: eu.en },
       ],
@@ -532,6 +786,7 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
           title: "Rerouting or a refund?",
           paragraphs: [
             "For a cancellation, choose one of the available remedies. Ask for the actual route, date and conditions before confirming.",
+            "Ticket reimbursement is due within 7 days. Replacing money with a voucher requires your agreement. A refund button in the app is a choice about your journey, rather than just an acknowledgement of the cancellation message.",
           ],
           table: {
             headers: ["Option", "When it helps"],
@@ -558,6 +813,23 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
             "If you are waiting for rerouting at the earliest opportunity, request care appropriate to the wait. This can include meals, communication facilities and a necessary hotel with transfers.",
             "If help is not provided, keep receipts for necessary, reasonable expenses and a record of attempts to contact the airline. Check the available options before paying for an expensive hotel or a new ticket yourself.",
           ],
+          links: [
+            {
+              label: "Getting a hotel, meals and expense reimbursement",
+              href: guidePath("en", "care"),
+            },
+          ],
+        },
+        {
+          id: "another-ticket",
+          title: "Before buying another ticket",
+          paragraphs: [
+            "Ask for rerouting at the earliest opportunity under comparable transport conditions. Ask about other available services too if the airline only offers its own flight several days later.",
+            "If the airline refuses assistance, keep its reply, the times you tried to contact it and the alternatives and prices available then. These records help explain why you bought replacement travel. Distinguish an airline failing to provide rerouting from choosing another ticket yourself after accepting reimbursement.",
+          ],
+          links: [
+            { label: "EU: your choices after a cancellation", href: eu.en },
+          ],
         },
         {
           id: "connection",
@@ -573,6 +845,12 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
           paragraphs: [
             "The cause, notice period and replacement itinerary matter. At least 14 days' notice usually rules out fixed compensation. With shorter notice, the times of the alternative flight also matter.",
             "Weather preventing the flight can be an extraordinary circumstance. The airline must demonstrate its effect and the reasonable measures taken. You can submit a claim directly to the airline without an intermediary's commission.",
+          ],
+          links: [
+            {
+              label: "Compensation amounts and a direct-claim template",
+              href: `${guidePath("en", "rights")}#direct`,
+            },
           ],
         },
       ],
@@ -590,7 +868,7 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
       id: "delay",
       slug: "delayed-flight",
       shortTitle: "Delayed flight",
-      title: "Delayed flight. Meals, refunds and compensation",
+      title: "Delayed flight from Kraków. Meals, refunds and compensation",
       description:
         "What to do when a flight from Kraków is late and why departure delay and arrival delay mean different things for your rights.",
       answer:
@@ -604,6 +882,12 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
           paragraphs: [
             "A later take-off time does not automatically move check-in or gate closing. Follow airline messages. Without different instructions, keep your original airport arrival plan.",
             "After security, watch the boards and app. The estimated time can change again, including becoming earlier.",
+          ],
+          links: [
+            {
+              label: "Kraków Airport: current departures",
+              href: airport.en.departures,
+            },
           ],
         },
         {
@@ -623,6 +907,12 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
           paragraphs: [
             "Meals and refreshments should be reasonable for the wait. If departure is expected at least the following day and an overnight stay is necessary, also ask about a hotel and transfers. Care rights apply during weather disruption too.",
           ],
+          links: [
+            {
+              label: "Hotels, vouchers and meal receipts",
+              href: guidePath("en", "care"),
+            },
+          ],
         },
         {
           id: "five-hours",
@@ -639,6 +929,12 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
             "Reaching your final destination at least 3 hours late can qualify for fixed compensation. Record when an aircraft door opens on arrival. For a connecting itinerary on one booking, look at the final destination.",
             "The amount depends on the route; eligibility depends on the cause and circumstances. Not every three-hour delay qualifies. Ask the airline to give a specific reason in its response.",
           ],
+          links: [
+            {
+              label: "Compensation amounts and a direct airline claim",
+              href: guidePath("en", "rights"),
+            },
+          ],
         },
         {
           id: "documents",
@@ -648,6 +944,15 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
             "Change notifications and staff responses.",
             "Receipts for necessary expenses.",
             "Scheduled and actual arrival times at your destination.",
+          ],
+          paragraphs: [
+            "Record each revised estimate separately. A board showing ‘delayed’ does not establish when you reached your final destination. For a connection, keep the next flight's details and any proposed booking changes too.",
+          ],
+          links: [
+            {
+              label: "If the airline cancels: choosing onward travel",
+              href: guidePath("en", "cancelled"),
+            },
           ],
         },
       ],
@@ -685,8 +990,9 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
           title: "Who arranges the transfer?",
           paragraphs: [
             "If the airline sends you to another airport serving the same city or region, the rules provide for the cost of transport to the airport originally booked or another nearby destination agreed with you.",
-            "Kraków and Katowice airports are in different cities. Do not assume that every transfer between them follows that same rule. Ask the airline how it will complete your booked journey and request written confirmation.",
+            "For a diversion from Kraków to Katowice, ask specifically about travel to your booked destination in Kraków. If the airline says the journey has ended in Katowice, request its reasoning in writing and ask how it will complete your booking. The rule for airports serving the same city or region does not automatically settle every KRK–KTW diversion.",
           ],
+          links: [{ label: "EU: diversions and rerouting", href: eu.en }],
         },
         {
           id: "your-own",
@@ -694,6 +1000,12 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
           paragraphs: [
             "Before booking a taxi, ask whether the airline will provide transport and when. Keep the reply or a record of contact attempts. Ask whether it agrees to you travelling independently and what cost it accepts.",
             "If you must decide without a reply, choose a reasonable option and keep a receipt showing the route, date and amount. A receipt alone does not guarantee repayment of any expense.",
+          ],
+          links: [
+            {
+              label: "How to document necessary expenses",
+              href: `${guidePath("en", "care")}#receipts`,
+            },
           ],
         },
         {
@@ -705,6 +1017,20 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
           ],
         },
         {
+          id: "meeting-someone",
+          title: "Meeting someone at Kraków Airport?",
+          paragraphs: [
+            "Check the flight number on the arrivals board and ask the passenger to contact you after landing. A diversion to Katowice does not tell you where the airline will take passengers afterwards.",
+            "Before changing your meeting point, confirm whether the passenger is taking the airline's transfer and where it ends. If you agree to collect them independently, they should tell staff they will not use the arranged coach and clarify their baggage collection.",
+          ],
+          links: [
+            {
+              label: "Kraków Airport: arrivals board",
+              href: airport.en.arrivals,
+            },
+          ],
+        },
+        {
           id: "claim",
           title: "What to put in a complaint",
           bullets: [
@@ -712,6 +1038,12 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
             "The transport offered and your attempts to contact the airline.",
             "Receipts and the time you reached the agreed destination.",
             "Separate expense reimbursement from any fixed-compensation request.",
+          ],
+          links: [
+            {
+              label: "A claim template for contacting the airline directly",
+              href: `${guidePath("en", "rights")}#template`,
+            },
           ],
         },
       ],
@@ -742,6 +1074,16 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
             "For departure delays, the thresholds are 2 hours up to 1500 km, 3 hours for intra-EU flights over 1500 km and other flights of 1500–3500 km, and 4 hours for other routes. After a cancellation, ask about care while waiting for rerouting at the earliest opportunity.",
             "A hotel applies when an overnight stay becomes necessary in a situation covered by care rights. For a delay, the expected departure must be at least the following day. The hotel arrangement includes transport between the airport and accommodation.",
           ],
+          links: [
+            {
+              label: "Care thresholds for a delay",
+              href: `${guidePath("en", "delay")}#care`,
+            },
+            {
+              label: "Your travel choices after a cancellation",
+              href: `${guidePath("en", "cancelled")}#choice`,
+            },
+          ],
         },
         {
           id: "questions",
@@ -762,6 +1104,34 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
           ],
         },
         {
+          id: "receipts",
+          title: "What should the receipts show?",
+          paragraphs: [
+            "For each expense, note why it was necessary and how many passengers it covered. Identify the passengers on your booking when using a shared family receipt. Keep the original currency and amount, as well as any conversion shown by your banking app.",
+          ],
+          table: {
+            headers: ["Expense", "Useful evidence"],
+            rows: [
+              [
+                "Meal",
+                "Date, items purchased, amount and number of passengers.",
+              ],
+              [
+                "Hotel",
+                "Stay dates, the invoice and the flight you were waiting for.",
+              ],
+              [
+                "Hotel transfer",
+                "Start and end points, date, amount and connection with the overnight stay.",
+              ],
+              [
+                "No airline assistance",
+                "Messages, replies and the times you tried to obtain vouchers or a hotel.",
+              ],
+            ],
+          },
+        },
+        {
           id: "your-choice",
           title: "Your onward choice matters",
           paragraphs: [
@@ -776,6 +1146,16 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
             "Use the operating airline's complaint form and select additional expenses.",
             "Give the flight, booking, waiting time and the assistance you did not receive.",
             "List each expense and attach its receipt. Keep a copy of the submitted form.",
+          ],
+          paragraphs: [
+            "Request these costs separately even if you are also claiming fixed compensation. A weather-based refusal of compensation does not by itself resolve the costs of care the airline should have provided.",
+          ],
+          links: [
+            {
+              label: "Direct airline complaints and a message template",
+              href: `${guidePath("en", "rights")}#direct`,
+            },
+            { label: "EU: what care includes", href: eu.en },
           ],
         },
       ],
@@ -805,7 +1185,10 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
           title: "When should you check eligibility?",
           paragraphs: [
             "After reaching your final destination at least 3 hours late, a flight cancellation or denied boarding. For a cancellation, the notice period and the replacement journey also matter.",
-            "EU rules cover departures from Kraków, including airlines based outside the EU. For a flight into the EU from a third country, the operating airline matters too. Check the complete booking for connecting journeys.",
+            "EU rules cover departures from Kraków regardless of where the airline is based. For an arrival in Kraków from outside the EU, the operating airline generally needs to be an EU carrier. Check the complete booking for connecting journeys. The EU portal explains the full scope and exceptions.",
+          ],
+          links: [
+            { label: "EU: when European passenger rights apply", href: eu.en },
           ],
         },
         {
@@ -833,6 +1216,16 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
             "Weather preventing the flight can be an extraordinary circumstance. The airline must demonstrate its effect and the reasonable measures taken. A generic weather explanation or a colour on our timeline does not decide the claim.",
             "Even when fixed compensation does not apply, meals, a necessary hotel, reimbursement or rerouting may remain available under the rules for your situation.",
           ],
+          links: [
+            {
+              label: "Meals and hotels during weather disruption",
+              href: guidePath("en", "care"),
+            },
+            {
+              label: "What a fog forecast tells you about your flight",
+              href: guidePath("en", "fog"),
+            },
+          ],
         },
         {
           id: "direct",
@@ -842,6 +1235,28 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
             "Give the booking reference, flight, date, route and actual arrival time. Explain what you are requesting.",
             "Attach the booking, airline messages and receipts if claiming expenses.",
             "Keep the case number and reply. If unresolved, check the relevant dispute-resolution body or enforcement authority.",
+          ],
+          paragraphs: [
+            "Check the operating airline's name in your booking. It can differ from the ticket seller or the brand shown beside a flight number. Separate fixed compensation, ticket reimbursement and expense reimbursement in the form. They are different requests needing different supporting documents.",
+          ],
+        },
+        {
+          id: "unresolved",
+          title: "If the airline's reply does not resolve the claim",
+          paragraphs: [
+            "Complain to the airline first and keep proof. For an incident on departure from Kraków, check the Polish Passenger Rights Ombudsman's application rules. For a departure from another country, that country's body may be responsible. Your nationality or where you bought the ticket is not enough to choose the right institution.",
+            "Prepare your original complaint, the airline's response, booking and evidence of the amount claimed. Check the body's remit and time limits before applying. Alternative dispute resolution and pursuing a court claim are separate routes.",
+          ],
+          links: [
+            {
+              label:
+                "Polish Passenger Rights Ombudsman: ULC information (Polish)",
+              href: authority,
+            },
+            {
+              label: "EU: enforcing your rights after a complaint",
+              href: eu.en,
+            },
           ],
         },
         {

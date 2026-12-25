@@ -1,0 +1,44 @@
+{
+  "base": "http://127.0.0.1:3040",
+  "fixtureOnlyInBrowser": true,
+  "rows": [
+    {
+      "name": "winter-day-cloudy",
+      "selected": "2027-12-25T12:00:00.000Z",
+      "light": "day",
+      "season": "winter",
+      "weather": "cloudy",
+      "metricsBottom": 472.28125
+    },
+    {
+      "name": "winter-night-fog",
+      "selected": "2027-12-25T23:00:00.000Z",
+      "light": "night",
+      "season": "winter",
+      "weather": "fog",
+      "metricsBottom": 472.28125
+    },
+    {
+      "name": "summer-day-fair",
+      "selected": "2027-06-25T05:00:00.000Z",
+      "light": "day",
+      "season": "summer",
+      "weather": "fair",
+      "metricsBottom": 472.28125
+    },
+    {
+      "name": "autumn-day-rain",
+      "selected": "2027-10-10T12:00:00.000Z",
+      "light": "day",
+      "season": "autumn",
+      "weather": "rain",
+      "metricsBottom": 472.28125
+    }
+  ],
+  "unknownHasNoDecorativeWeather": true,
+  "optimizedImage": {
+    "bytes": 4482,
+    "type": "image/webp"
+  },
+  "errors": []
+}

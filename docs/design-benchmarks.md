@@ -9,6 +9,7 @@
 | [Yuka](https://yuka.io/en/) | Podgląd ekranu: ocena produktu u góry, czynniki poniżej | Najpierw krótka kolorowa ocena, potem dane. Nie przenosimy oceny 0–100 na niewytrenowane prawdopodobieństwo lotu. |
 | [Buienalarm](https://www.buienalarm.nl/) | Ekran wyboru lokalizacji, następnie prognoza Amsterdamu otwarta z aplikacji | Jedno zadanie i jedna lokalizacja. Czas pozostaje porównywalny na osi. Nie dodajemy wyboru lotniska ani rozbudowanego formularza. |
 | [Things](https://culturedcode.com/things/) i [Linear](https://linear.app/) | Publiczne prezentacje produktów | Konsekwentna typografia, oszczędna nawigacja, spokojne powierzchnie. |
+| [jestmgla.pl](https://jestmgla.pl/en/) | Publiczny ekran PL/EN, tablica, prognoza i artykuł o metodzie | Szybka odpowiedź i dobre linki są punktem odniesienia. Nasza szansa to konkretny czas pasażera i odczyty bez przewijania; szczegóły w `competitive-review.md`. |
 | [Mobbin](https://mobbin.com/) | Otwarta strona główna i Awards. Awards podawało start głosowania w styczniu 2027. Katalog Browse i Explore kończyły się błędem certyfikatu | Nie opisujemy niedostępnych ekranów ani nie tworzymy listy laureatów. Nie korzystano z płatnego MCP ani nie zmieniano planu. |
 
 UVLens zwróciło błąd certyfikatu. Dribbble nie dostarczyło treści, Behance było zablokowane. Nie wykorzystywano ich jako obejrzanych wzorców.

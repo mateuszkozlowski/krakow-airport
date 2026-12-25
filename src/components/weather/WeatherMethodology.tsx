@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { TripLink as Link } from "@/components/site/TripLink";
 import type { Locale } from "@/lib/weather/model";
 import { slugs } from "@/lib/weather/copy";
 

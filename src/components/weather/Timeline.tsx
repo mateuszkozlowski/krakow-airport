@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import {
   useCallback,
   useEffect,
@@ -22,6 +23,7 @@ import {
 } from "@/lib/weather/timeline";
 import { Icon } from "./Icon";
 import { TimelineHelp } from "./TimelineHelp";
+import type { Atmosphere } from "@/lib/weather/atmosphere";
 
 export function Timeline({
   periods,
@@ -31,6 +33,9 @@ export function Timeline({
   onOperation,
   onSelect,
   controls,
+  summary,
+  notice,
+  atmosphere,
   children,
 }: {
   periods: Period[];
@@ -40,6 +45,9 @@ export function Timeline({
   onOperation: (operation: Operation) => void;
   onSelect: (at: string) => void;
   controls?: ReactNode;
+  summary?: ReactNode;
+  notice?: ReactNode;
+  atmosphere?: Atmosphere;
   children?: ReactNode;
 }) {
   const t = text[locale];
@@ -233,26 +241,46 @@ export function Timeline({
   };
   return (
     <section className="panel timeline" aria-labelledby="timeline-title">
-      <div className="flight-controls">
+      {atmosphere && atmosphere.weather !== "neutral" && (
         <div
-          className="timeline-direction"
-          role="group"
-          aria-label={t.travelDirection}
+          className="forecast-atmosphere"
+          data-light={atmosphere.light}
+          data-season={atmosphere.season}
+          data-weather={atmosphere.weather}
+          aria-hidden="true"
         >
-          {(["departure", "arrival"] as const).map((op) => (
-            <button
-              key={op}
-              type="button"
-              aria-pressed={op === operation}
-              onClick={() => onOperation(op)}
-            >
-              <Icon name={op} />
-              {t[op]}
-            </button>
-          ))}
+          <Image
+            src="/weather-sky.png"
+            alt=""
+            fill
+            sizes="(max-width: 680px) calc(100vw - 32px), (max-width: 1344px) calc(100vw - 64px), 1280px"
+          />
         </div>
-        {controls}
+      )}
+      <div className="timeline-toolbar">
+        {summary}
+        <div className="flight-controls">
+          <div
+            className="timeline-direction"
+            role="group"
+            aria-label={t.travelDirection}
+          >
+            {(["departure", "arrival"] as const).map((op) => (
+              <button
+                key={op}
+                type="button"
+                aria-pressed={op === operation}
+                onClick={() => onOperation(op)}
+              >
+                <Icon name={op} />
+                {t[op]}
+              </button>
+            ))}
+          </div>
+          {controls}
+        </div>
       </div>
+      {notice}
       {!periods.length ? (
         <>
           <h2 id="timeline-title" className="sr-only">
@@ -264,6 +292,61 @@ export function Timeline({
         <div className="timeline-surface">
           <div className="timeline-chart-heading">
             <TimelineHelp locale={locale} />
+            <div className="timeline-context">
+              <p className="timeline-preview">
+                <span>
+                  {showPreview && readoutAt && readoutSegment
+                    ? `${formatTime(readoutAt, locale, true)} – ${formatTime(readoutSegment.end, locale)}`
+                    : date.format(new Date(edges.at ?? start))}
+                </span>
+                <span className="sr-only">
+                  {showPreview
+                    ? readoutPeriod
+                      ? t.weatherNames[
+                          weatherSymbol(readoutPeriod.conditions).key
+                        ]
+                      : locale === "pl"
+                        ? "Brak prognozy"
+                        : "No forecast"
+                    : locale === "pl"
+                      ? "Czas w Krakowie"
+                      : "Kraków local time"}
+                </span>
+              </p>
+            </div>
+            {selectedSegment &&
+              selected &&
+              edges.at !== null &&
+              edges.until !== null &&
+              (Date.parse(selected) < edges.at ||
+                Date.parse(selected) >= edges.until) && (
+                <button
+                  className="timeline-return"
+                  title={
+                    locale === "pl"
+                      ? "Pokaż wybraną godzinę"
+                      : "Show selected time"
+                  }
+                  aria-label={`${locale === "pl" ? "Pokaż wybraną godzinę" : "Show selected time"} ${formatTime(selected, locale)}`}
+                  onClick={() => {
+                    const node = scroll.current;
+                    if (node)
+                      node.scrollTo({
+                        left: Math.max(
+                          0,
+                          ((Date.parse(selected) - start) / duration) *
+                            (node.firstElementChild as HTMLElement)
+                              .offsetWidth -
+                            node.clientWidth / 3,
+                        ),
+                        behavior: "auto",
+                      });
+                  }}
+                >
+                  <Icon name="clock" />
+                  {formatTime(selected, locale)}
+                </button>
+              )}
             <div className="timeline-paging">
               <button
                 type="button"
@@ -285,28 +368,7 @@ export function Timeline({
               </button>
             </div>
           </div>
-          <div className="timeline-context">
-            <p className="timeline-preview">
-              <span>
-                {showPreview && readoutAt && readoutSegment
-                  ? `${formatTime(readoutAt, locale, true)} – ${formatTime(readoutSegment.end, locale)}`
-                  : date.format(new Date(edges.at ?? start))}
-              </span>
-              <span className="sr-only">
-                {showPreview
-                  ? readoutPeriod
-                    ? t.weatherNames[
-                        weatherSymbol(readoutPeriod.conditions).key
-                      ]
-                    : locale === "pl"
-                      ? "Brak prognozy"
-                      : "No forecast"
-                  : locale === "pl"
-                    ? "Czas w Krakowie"
-                    : "Kraków local time"}
-              </span>
-            </p>
-          </div>
+
           <div
             className="timeline-scroll"
             ref={scroll}

@@ -7,6 +7,10 @@ import { translatedPath } from "@/lib/routes";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return (["pl", "en"] as const).flatMap((locale) => {
+    const reviewedPaths = new Set([
+      guidePath(locale),
+      ...guideIds.map((id) => guidePath(locale, id)),
+    ]);
     const paths = new Set([
       `/${locale}`,
       guidePath(locale),
@@ -20,11 +24,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${site}${path}`,
       changeFrequency:
         path === `/${locale}` ? ("hourly" as const) : ("monthly" as const),
-      ...(path === `/${locale}` ? {} : { lastModified: reviewedAt }),
+      ...(reviewedPaths.has(path) ? { lastModified: reviewedAt } : {}),
       alternates: {
         languages: {
           "pl-PL": `${site}${translatedPath(path, locale, "pl")}`,
           "en-GB": `${site}${translatedPath(path, locale, "en")}`,
+          "x-default": `${site}${translatedPath(path, locale, "pl")}`,
         },
       },
     }));

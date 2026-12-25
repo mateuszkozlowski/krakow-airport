@@ -1,0 +1,50 @@
+[
+  {
+    "width": 1280,
+    "height": 560,
+    "metricsBottom": 506.28125,
+    "plotY": 212.484375,
+    "controlsHeight": 50,
+    "overflow": 0
+  },
+  {
+    "width": 1440,
+    "height": 720,
+    "metricsBottom": 506.28125,
+    "plotY": 212.484375,
+    "controlsHeight": 50,
+    "overflow": 0
+  },
+  {
+    "width": 1680,
+    "height": 900,
+    "metricsBottom": 506.28125,
+    "plotY": 212.484375,
+    "controlsHeight": 50,
+    "overflow": 0
+  },
+  {
+    "width": 320,
+    "height": 640,
+    "metricsBottom": 562.625,
+    "plotY": 238.4375,
+    "controlsHeight": 48,
+    "overflow": 0
+  },
+  {
+    "width": 390,
+    "height": 700,
+    "metricsBottom": 562.625,
+    "plotY": 238.4375,
+    "controlsHeight": 48,
+    "overflow": 0
+  },
+  {
+    "width": 681,
+    "height": 600,
+    "metricsBottom": 567.078125,
+    "plotY": 242.890625,
+    "controlsHeight": 50,
+    "overflow": 0
+  }
+]

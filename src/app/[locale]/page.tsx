@@ -5,7 +5,7 @@ import { seo } from "@/lib/seo";
 import { text } from "@/lib/weather/copy";
 import { GuideList } from "@/components/guides/GuideList";
 import { guidePath } from "@/lib/guides";
-import Link from "next/link";
+import { TripLink as Link } from "@/components/site/TripLink";
 import { warsawToUtc } from "@/lib/weather/time";
 export async function generateMetadata({
   params,
@@ -56,9 +56,6 @@ export default async function WeatherPage({
   const operation = query.operation === "arrival" ? "arrival" : "departure";
   return (
     <>
-      <div className="hero">
-        <h1>{text[locale].title}</h1>
-      </div>
       <Dashboard
         key={`${locale}:${at ?? ""}`}
         initial={snapshot}
@@ -68,7 +65,7 @@ export default async function WeatherPage({
       <section className="home-guides" aria-labelledby="home-guides-title">
         <div className="home-guides-heading">
           <h2 id="home-guides-title">
-            {locale === "pl" ? "Zmiana planów?" : "Plans changed?"}
+            {locale === "pl" ? "Poradniki" : "Guides"}
           </h2>
           <Link href={guidePath(locale)}>
             {locale === "pl" ? "Wszystkie poradniki" : "All guides"} ↗
@@ -76,7 +73,7 @@ export default async function WeatherPage({
         </div>
         <GuideList
           locale={locale}
-          ids={["cancelled", "care", "rights"]}
+          ids={["fog", "cancelled", "care", "rights"]}
           compact
         />
       </section>

@@ -2,6 +2,8 @@
 
 Właściciel przekazał wcześniejszą odmowę z powodem „Treści o niskiej wartości”. Nie mamy dostępu do jego panelu AdSense ani danych o dokładnym zakresie tamtej oceny. Poniższe zmiany poprawiają produkt; nie stanowią deklaracji zgodności lub gwarancji przyjęcia przez Google.
 
+Szczegółowy przegląd poradników, linkowania, danych uporządkowanych i gotowości do ponownego zgłoszenia opisuje [audyt poradników i SEO](guides-seo-audit.md).
+
 ## Sprawdzone zasady
 
 25 grudnia 2026 otwarto w Google Chrome [Treści i wygoda użytkowników w Google AdSense](https://support.google.com/adsense/answer/10015918?hl=pl), [raport Ręczne działania](https://support.google.com/webmasters/answer/9044175?hl=pl#thin-content) i [zasady spamu dla wydawców](https://support.google.com/publisherpolicies/answer/11035931?hl=pl). Pierwszy przesłany adres `9335564` zwrócił błąd certyfikatu; nie pomijano weryfikacji TLS.

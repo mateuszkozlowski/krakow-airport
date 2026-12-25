@@ -1,12 +1,13 @@
 import { notFound } from "next/navigation";
-import Link from "next/link";
+import type { Metadata } from "next";
+import { TripLink as Link } from "@/components/site/TripLink";
 import { seo } from "@/lib/seo";
 import { slugs } from "@/lib/weather/copy";
 import { getQuality } from "@/lib/weather/history";
 import type { Locale } from "@/lib/weather/model";
 import { WeatherMethodology } from "@/components/weather/WeatherMethodology";
 import { FogModelGuide } from "@/components/weather/FogModelGuide";
-import { guideBySlug, guidePath } from "@/lib/guides";
+import { guideBySlug, guidePath, reviewedAt } from "@/lib/guides";
 import { GuidePage } from "@/components/guides/GuidePage";
 import { GuideIndex } from "@/components/guides/GuideIndex";
 import { InformationPage } from "@/components/site/InformationPage";
@@ -46,7 +47,7 @@ export async function generateMetadata({
   params,
 }: {
   params: Promise<Params>;
-}) {
+}): Promise<Metadata> {
   const values = await params;
   if (values.locale === "pl" || values.locale === "en") {
     if (`/${values.locale}/${values.slug}` === guidePath(values.locale))
@@ -75,14 +76,28 @@ export async function generateMetadata({
         },
       );
     const guide = guideBySlug(values.locale, values.slug);
-    if (guide)
-      return seo(
+    if (guide) {
+      const metadata = seo(
         values.locale,
         guide.title,
         guide.description,
         { pl: guidePath("pl", guide.id), en: guidePath("en", guide.id) },
         "guides",
       );
+      return {
+        ...metadata,
+        authors: [
+          { name: "Mateusz Kozłowski", url: "https://mateuszkozlowski.xyz" },
+        ],
+        openGraph: {
+          ...metadata.openGraph,
+          type: "article",
+          publishedTime: reviewedAt,
+          modifiedTime: reviewedAt,
+          authors: ["https://mateuszkozlowski.xyz"],
+        },
+      };
+    }
   }
   const { locale, key } = resolve(values);
   return seo(

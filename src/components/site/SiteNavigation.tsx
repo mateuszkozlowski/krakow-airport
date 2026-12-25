@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import { TripLink as Link } from "@/components/site/TripLink";
 import { usePathname } from "next/navigation";
 import { guideIdFromSlug, guidePath } from "@/lib/guide-paths";
 import type { Locale } from "@/lib/weather/model";

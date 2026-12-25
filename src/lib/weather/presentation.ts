@@ -42,7 +42,7 @@ export function flightOutlook(
           "Pogoda może uniemożliwić lot.",
         ]
       : [
-          "Good conditions for flying.",
+          "Good flying conditions.",
           "Delays are possible.",
           "Major disruption is possible.",
           "Weather may prevent flights.",

@@ -40,10 +40,14 @@ Linia przedstawia ocenę utrudnień, a osobny rząd z ikoną oka przedstawia wid
 
 Godziny, ikony i odczyty są wyrównane w tych samych komórkach. Odcinek pierwszej niepełnej godziny pozostaje na osi. Ikony pochodzą z biblioteki Phosphor (MIT), importowane są pojedynczo. Nie kopiowano ikon z niedostępnego pliku Figma Community.
 
-Weryfikacja obejmuje 58 testów oraz Chrome dla żywych danych i osobnych danych demonstracyjnych wszystkich kolorów, wariantu pogorszenia, brakujących godzin i rozdzielenia przylotu/odlotu. Sprawdzane są także pobranie kalendarza, kopiowanie linku, kopiowanie wzoru reklamacji i zamykanie informacji klawiszem Escape. Wniosek po wcześniejszej odmowie AdSense opisuje [przegląd jakości treści](content-quality.md).
+Weryfikacja obejmuje 68 testów oraz Chrome dla żywych danych i osobnych danych demonstracyjnych wszystkich kolorów, wariantu pogorszenia, brakujących godzin i rozdzielenia przylotu/odlotu. Sprawdzane są także pobranie kalendarza, kopiowanie linku, kopiowanie wzoru reklamacji i zamykanie informacji klawiszem Escape. Wniosek po wcześniejszej odmowie AdSense opisuje [przegląd jakości treści](content-quality.md).
 
 Po dodatkowej uwadze właściciela sterowanie mieści się domyślnie w jednym rzędzie. Data jest przyciskiem rozwijającym edytor. Zmiana godziny na osi nadal wymaga jednego kliknięcia, a formularz działa także bez JavaScriptu. Główny widok ma większe odczyty z mniejszymi jednostkami, wyróżnioną godzinę i ikony chmur zgodne ze zgłoszonym zachmurzeniem. Nie pokazujemy słońca na podstawie samej dobrej widzialności.
 
 Ostatnie doprecyzowanie właściciela: kluczowa jest szybka odpowiedź, czy warunki pozwolą na lot. Nad osią pokazujemy więc jedną krótką, kolorową ocenę wybranego czasu. To ocena warunków, nie potwierdzenie operacyjne rejsu. Referencje Airly, Yuka, Buienalarm i ograniczenia ponownego sprawdzenia Mobbin opisano w [porównaniu wzorców](design-benchmarks.md).
 
 Kontrola po ostatniej iteracji potwierdziła wysokość sterowania 50 px dla PL i EN przy 320 oraz 390 px. Poprawiono też przepełnienie edytora daty w angielskiej wersji 320 px. Odczyty przy krawędziach osi są ukrywane w całości, żeby nie pokazywać urwanego numeru lub jednostki. Ikona oka nie zasłania pierwszej wartości.
+
+## Końcowy przegląd czterech perspektyw
+
+Po uwagach do desktopu i małego telefonu przebudowano wspólną kompozycję, zachowano czas podróży przez poradniki, dodano widoczną obsługę błędów i zakresu prognozy oraz płytkie tło zależne od wybranej daty i warunków. Mobilne sterowanie ma teraz 48 px, desktopowe 50 px. Wyniki i granice kontroli opisuje [przegląd czterech perspektyw](qa-consortium.md), a szczegóły treści i Google [audyt poradników](guides-seo-audit.md).

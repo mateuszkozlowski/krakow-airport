@@ -2,42 +2,50 @@
 
 final result: passed
 
-25 grudnia 2026. Google Chrome 159.0.8154.112, rzeczywisty build Next.js w trybie produkcyjnym na porcie 3040. Kontrola obu języków: 320, 390, 768 i 1440 px; wysokość mobilna 844 px.
+25 grudnia 2026. Rzeczywisty Google Chrome 159.0.8154.112 i build Next.js w trybie produkcyjnym. Cztery niezależne perspektywy inspirowane Lovable, Revolutem, v0 i Base44: pierwsza recenzja, poprawki, ponowna kontrola. Nie są to recenzje pracowników tych firm. Wyniki: [konsylium UX](docs/qa-consortium.md).
 
-## Porównanie
+## Porównanie i geometria
 
-Wzorzec wizualny: `/workspace/generated_images/exec-42b43d77-d655-4bb9-9a40-fc485fa08885.png`, 852 × 1846 px. Implementacja: `docs/current-ux/mobile.png`, 390 × 844 px, deviceScaleFactor 1. Źródło przeskalowano w przeglądarce do ramki 390 × 844 z zachowaniem proporcji. Wspólne porównanie obu obrazów: `docs/current-ux/comparison.png`.
+Wzorzec pierwszego kierunku: `/workspace/generated_images/exec-42b43d77-d655-4bb9-9a40-fc485fa08885.png`, 852×1846 px. Wspólne porównanie z działającą wersją: `docs/current-ux/comparison.png`; oba obrazy w ramkach 390×844 px, źródło dopasowane proporcjonalnie w Chrome. Obejrzano porównanie i osobne zrzuty w rozmiarze 1:1.
 
-Wzorzec był koncepcją z ilustracyjnymi danymi. Implementacja korzysta z bieżącej prognozy. Ostatnie instrukcje właściciela zastępują część kompozycji: usunięto duże pytanie, podpisy objaśniające linię i źródło, sterowanie skrócono do jednego rzędu, a krótką ocenę przeniesiono nad oś. Różnic ilustracyjnych odczytów nie traktujemy jako pomiaru dokładności modelu.
+Późniejsze instrukcje właściciela zmieniły kompozycję: krótka odpowiedź, jawna wybrana godzina, małe sterowanie, główna oś, pomiary od razu pod nią i płytkie niebo w tle. Nie dodano dużego bannera, domyślnej legendy, etykiet ryzyka ani siatki kart. Koncepcja jest referencją wizualną, nie wzorcem prawdziwości ilustrowanych danych.
 
-Obejrzano wspólne porównanie, samodzielny ekran mobilny, angielski desktop i fragment oferty partnerskiej. Przy 390 px tekst i ikony są czytelne w powiększeniu 1:1; dodatkowy wycinek oferty zapisano w `docs/current-ux/partner-mobile.png`. Kolory, błędy danych i różne scenariusze sprawdzono osobno na demonstracyjnych danych wyłącznie w przeglądarce.
+| Rozmiar Chrome | Wykres od y | Koniec wszystkich pomiarów | Wysokość sterowania | Przepełnienie |
+| --- | ---: | ---: | ---: | ---: |
+| 1280×560 | 212 | 506 | 50 | 0 |
+| 1440×720 | 212 | 506 | 50 | 0 |
+| 1680×900 | 212 | 506 | 50 | 0 |
+| 320×640 | 238 | 563 | 48 | 0 |
+| 390×700 | 238 | 563 | 48 | 0 |
+| 681×600 | 243 | 567 | 50 | 0 |
 
-## Poprawione problemy
+Wcześniej pomiary zaczynały się na y718 przy 1280×560 oraz y665 przy 320×640. Teraz mieszczą się w pierwszym ekranie. Przy dwuwierszowej ocenie poważnych utrudnień na telefonie kończą się na y590. Otwarte panele daty i objaśnień sprawdzono dodatkowo przy 681/700/740/899/900 px. Hover ma zerowy wpływ na wysokość.
 
-- P2: zbyt rozbudowane sterowanie. Dwa duże rzędy zastąpiła belka o wysokości 50 px. Edytor daty otwiera się pod datą; pogoda dla wybranego czasu pozostaje od razu widoczna.
-- P2: ikona oka nachodziła na pierwszy odczyt, a przy krawędzi osi można było zobaczyć fragment liczby bez jednostki. Oddzielono ikonę od tekstu i zastosowano tę samą kontrolę widoczności dla godzin i odczytów. Po poprawce Chrome sprawdza również granice tekstu w przewijanym obszarze.
-- P2: angielska wersja edytora daty przy 320 px wychodziła poza ekran. Zmniejszono odstępy i ikonę przełącznika. Dla PL/EN przy 320 i 390 px panel ma 16 px marginesu od ekranu.
-- P2: niepotrzebne szczegóły wariantów prognozy spychały główne działanie. Źródło i warianty są pod ikoną informacji.
-- P2: pusty wykres tracił powiązany nagłówek dostępności. Pusty stan zachowuje nagłówek i nie pokazuje dobrych warunków ani wymyślonych odczytów.
+## Poprawione usterki
 
-Dowody po poprawkach: `mobile.png`, `desktop-en.png`, `verification.json`, `interactions.json` i `controls.json` w `docs/current-ux/`.
+- Wybrany kierunek, czas i dzień są przy ocenie; po przewinięciu osi można wrócić do wyboru bez jego zmiany.
+- Wyjście poza zakres pokazuje rzeczywisty zakres oraz działanie powrotu. Nieznana prognoza nie ma dekoracji sugerującej pogodę.
+- Edytor daty mieści się także tuż powyżej mobilnego breakpointu. Panele zamykają się po kliknięciu poza nimi; Escape przywraca fokus.
+- Błąd odświeżania jest widoczny przy bieżącym pomiarze. Nie pozostaje schowany w zamkniętym formularzu daty.
+- Ustawienia CookieYes są w stopce. Pływający skrót jest ukrywany tylko po potwierdzeniu, że przycisk zastępczy otwiera panel. Prawdziwy baner i ponowne otwieranie zgód sprawdzono pod adresem www w odizolowanym Chrome.
+- Powrót z poradnika, logo i zmiana języka zachowują godzinę i kierunek. Linki przenoszą tylko poprawne parametry podróży; canonical i schema pozostają bez parametrów.
 
-## Pięć obszarów wierności
+## Pięć obszarów projektu
 
 | Obszar | Wynik |
 | --- | --- |
-| Typografia | Lokalny Geist; największa waga dla krótkiej oceny, następnie godziny i liczb. Jednostki są mniejsze. Dłuższe stany EN i PL zawijają się bez utraty treści. |
-| Układ i odstępy | Jedna belka sterowania, jedna oś, odczyty bez dodatkowego kliknięcia. Brak siatki kart. Wysokość nie zmienia się przy hoverze. |
-| Kolory i tokeny | Granat i turkus zachowano. Turkus, żółty, pomarańczowy i czerwony odpowiadają rosnącym ocenom. Nieznane dane są szare, możliwe pogorszenie ma przerywany kontur. |
-| Obrazy i ikony | Ikony Phosphor (MIT), bez skopiowanych zasobów Figma i bez dekoracji udających dane. Oś jest generowana z rzeczywistych granic okresów. |
-| Treść | Usunięto zbędne podpisy zgodnie z uwagami właściciela. Dostępne nazwy pomiarów pozostają dla czytników ekranu. Ocena opisuje warunki, bez obietnicy statusu konkretnego rejsu. |
+| Typografia | Geist lokalnie, krótka ocena jako najważniejszy tekst, wybrane godziny i liczby z czytelnymi jednostkami. Dłuższe PL/EN zawijają się. |
+| Układ | Na desktopie odpowiedź i sterowanie obok siebie, oś przez całą szerokość, pomiary w zwartym pasie bezpośrednio poniżej. Na telefonie ta sama kolejność z mniejszymi odstępami. |
+| Kolory | Granat/turkus, cztery semantyczne kolory utrudnień, przerywany gorszy wariant, szare braki. Atmosfera tła nie zmienia kolorów danych. |
+| Obrazy i ikony | Phosphor MIT, oryginalne dekoracyjne niebo. Dzień/noc wynikają z wybranej daty i położenia słońca w EPKK, odcień z pory roku, faktura z warunków tego okresu. Brak animacji i wpływu na geometrię. |
+| Treść | Jedna odpowiedź dla czasu, bez kodów lotniczych w podstawowym odczycie. Znaczenia ikon są dostępne dotykiem w informacji i dla czytników. Poradniki prowadzą do działań przy konkretnych instrukcjach. |
 
-## Funkcjonalność
+## Weryfikacja
 
-58 testów przechodzi; lint i build przechodzą. Chrome potwierdził: brak przepełnienia, stałą wysokość przy hoverze, przełączanie przylotu/odlotu, wszystkie kolory, wariant pogorszenia, luki, powtórzoną godzinę czasu zimowego, pustą prognozę, edycję czasu także bez JavaScriptu, pobranie kalendarza, skopiowanie linku i wzoru reklamacji oraz Escape w informacji o źródle.
+68 testów, lint, TypeScript i build przechodzą. Chrome potwierdził PL/EN, kolory i wysokości ryzyka, gorszy wariant, braki i pusty stan, DST, przylot/odlot, obsługę klawiatury, udostępnianie, kalendarz, kopiowanie reklamacji, formularz bez JavaScriptu i pełny powrót z poradnika do wybranego czasu.
 
-Wszystkie poradniki PL/EN mają treść w HTML, canonical, alternatywy językowe i źródła. Oferta AirHelp jest oznaczona i podaje koszty oraz samodzielną reklamację. Nie sprawdzano naliczenia prowizji w koncie partnera ani akceptacji AdSense. Nie wysyłano powiadomień push.
+Każdy z 12 tekstów ma treść serwerową, własne metadane, canonical, alternatywy językowe, autora, datę, źródła oraz Article/BreadcrumbList. Indeks ma CollectionPage/ItemList; sitemap 24 unikalne adresy. Szczegóły: [audyt poradników i AdSense](docs/guides-seo-audit.md). Nie ma potwierdzenia indeksacji ani decyzji AdSense, nie wykonywano zgłoszenia. Nie sprawdzano naliczenia prowizji AirHelp ani nie wysyłano push.
 
-## Dalsze drobiazgi
+Dowody bieżącego kandydata: `docs/current-ux/`. Końcowy odczyt publicznego wdrożenia jest zapisywany po publikacji poza Git w `/workspace/output/krk-release/`.
 
-Testy przeglądarkowe używają desktopowego Chrome z rozmiarami mobilnymi. Nie zastępują testu na fizycznym iPhonie ani badania z pasażerami. To pozostaje zakresem dalszej obserwacji po wdrożeniu, bez nierozwiązanych usterek P0/P1/P2 w sprawdzonym zakresie.
+Chrome z mobilnymi rozmiarami nie zastępuje fizycznego iPhone'a i badania z pasażerami. Wynik dotyczy sprawdzonego zakresu; nie jest certyfikatem dostępności ani trafności prognozy.

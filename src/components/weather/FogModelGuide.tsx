@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { TripLink as Link } from "@/components/site/TripLink";
 import type { Locale } from "@/lib/weather/model";
 import type { getQuality } from "@/lib/weather/history";
 import fogModel from "@/lib/weather/artifacts/fog-2h-v1.json";
