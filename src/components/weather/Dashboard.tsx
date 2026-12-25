@@ -405,14 +405,8 @@ export function Dashboard({
               aria-label={`${t.localTime}: ${formatTime(selected ?? firstTime, locale, true)}`}
               title={t.localTime}
             >
-              <Icon name="calendar" />
-              <span>
-                {new Intl.DateTimeFormat(locale === "pl" ? "pl-PL" : "en-GB", {
-                  timeZone: "Europe/Warsaw",
-                  day: "numeric",
-                  month: "short",
-                }).format(new Date(selected ?? firstTime))}
-              </span>
+              <Icon name="clock" />
+              <span>{formatTime(selected ?? firstTime, locale)}</span>
             </summary>
             <div className="time-editor">
               <span id="planner-hint" className="sr-only">
@@ -569,6 +563,40 @@ export function Dashboard({
             ) : (
               <p>{t.noSlot}</p>
             )}
+            {better &&
+              selected &&
+              Date.parse(better) > Date.parse(selected) &&
+              (outlook.level ?? 0) >= 3 && (
+                <button
+                  className="improvement-link"
+                  onClick={() => chooseTimelineTime(better)}
+                >
+                  <Icon name="up-right" />
+                  <span>
+                    {locale === "pl"
+                      ? "Możliwa poprawa od"
+                      : "Conditions may improve from"}{" "}
+                    <strong>{formatTime(better, locale, true)}</strong>
+                  </span>
+                </button>
+              )}
+            <a
+              className="selected-flight-status"
+              href={`https://krakowairport.pl/${locale}/${
+                locale === "pl"
+                  ? `pasazer/loty/polaczenia/${operation === "arrival" ? "przyloty" : "odloty"}`
+                  : `passenger/flights/destinations/${operation === "arrival" ? "arrivals" : "departures"}`
+              }`}
+            >
+              {locale === "pl"
+                ? operation === "arrival"
+                  ? "Tablica przylotów"
+                  : "Tablica odlotów"
+                : operation === "arrival"
+                  ? "Airport arrivals"
+                  : "Airport departures"}
+              <Icon name="up-right" />
+            </a>
             <div className="trip-tools">
               <button
                 className="trip-share"
@@ -607,12 +635,6 @@ export function Dashboard({
           </section>
         )}
       </Timeline>
-      {better && (
-        <p className="notice">
-          {t.improvement} <strong>{formatTime(better, locale, true)}</strong>{" "}
-          {t.improvementNote}
-        </p>
-      )}
       <div className="dashboard-top">
         <section className="current-section" aria-label={t.now}>
           {refreshError && (
@@ -698,14 +720,6 @@ export function Dashboard({
           </div>
         </section>
       </div>
-      <p className="flight-status-link">
-        {t.caution}{" "}
-        <a
-          href={`https://krakowairport.pl/${locale}#nav-${operation === "arrival" ? "arrivals" : "departures"}`}
-        >
-          {t.statusLink} ↗
-        </a>
-      </p>
       <details className="panel source-panel">
         <summary>{t.sources}</summary>
 

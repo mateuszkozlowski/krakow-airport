@@ -1,6 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { forecastAtmosphere } from "../src/lib/weather/atmosphere";
+import {
+  atmosphereImage,
+  forecastAtmosphere,
+} from "../src/lib/weather/atmosphere";
+import { existsSync } from "node:fs";
 import { observation } from "../src/lib/weather/parse";
 
 const conditions = observation(
@@ -70,4 +74,21 @@ test("missing forecast data has a neutral background rather than fair weather", 
   );
   assert.equal(forecastAtmosphere(null, conditions).weather, "neutral");
   assert.equal(forecastAtmosphere("invalid", conditions).weather, "neutral");
+});
+
+test("day, night, fog and snow use distinct existing artwork and unknown forecasts use none", () => {
+  const scene = { light: "day", season: "winter", weather: "cloudy" } as const;
+  const assets = [
+    atmosphereImage(scene),
+    atmosphereImage({ ...scene, light: "night" }),
+    atmosphereImage({ ...scene, weather: "fog" }),
+    atmosphereImage({ ...scene, weather: "snow" }),
+  ];
+  assert.equal(new Set(assets).size, 4);
+  for (const asset of assets) assert(asset && existsSync(`public${asset}`));
+  assert.equal(atmosphereImage({ ...scene, weather: "neutral" }), null);
+  assert.equal(
+    atmosphereImage({ ...scene, weather: "storm" }),
+    "/weather-sky.png",
+  );
 });

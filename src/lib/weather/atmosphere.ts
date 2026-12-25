@@ -9,6 +9,20 @@ export type Atmosphere = {
     "neutral" | "fair" | "cloudy" | "mist" | "fog" | "rain" | "snow" | "storm";
 };
 
+export function atmosphereImage(atmosphere: Atmosphere): string | null {
+  if (atmosphere.weather === "neutral") return null;
+  if (atmosphere.weather === "fog" || atmosphere.weather === "mist")
+    return "/weather/fog.png";
+  if (atmosphere.weather === "snow") return "/weather/snow.png";
+  if (
+    atmosphere.light !== "night" &&
+    atmosphere.weather !== "rain" &&
+    atmosphere.weather !== "storm"
+  )
+    return "/weather/day.png";
+  return "/weather-sky.png";
+}
+
 // Approximate solar elevation at EPKK. Decorative styling only: no forecast input.
 function daylight(at: Date): Atmosphere["light"] {
   const year = at.getUTCFullYear();

@@ -36,3 +36,5 @@ Dokumenty poprzedniej implementacji, stare zrzuty i usunięty moduł dojazdu poz
 Zamrożony model 2 h jest gotowy do osobnego pomiaru przez collector: zapisuje przewidywanie dla widzialności <550 m razem z TAF-em i ostatnim pomiarem dla tej samej godziny. Wymaga świeżych danych i historii 24 h. Nie wpływa na oceny ani powiadomienia dla pasażerów. Porównanie pojawia się na stronie jakości po zebraniu wspólnych odczytów.
 
 Kontrola wizualna: [raport](design-qa.md). Referencje i ograniczenia researchu: [wzorce UX](docs/design-benchmarks.md). Po wcześniejszej odmowie AdSense: [jakość treści](docs/content-quality.md).
+
+Aktualna kompozycja, tła i trzy przebiegi kontroli: [nowa warstwa wizualna](docs/visual-refresh.md).

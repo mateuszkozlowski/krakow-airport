@@ -51,3 +51,7 @@ Kontrola po ostatniej iteracji potwierdziła wysokość sterowania 50 px dla PL 
 ## Końcowy przegląd czterech perspektyw
 
 Po uwagach do desktopu i małego telefonu przebudowano wspólną kompozycję, zachowano czas podróży przez poradniki, dodano widoczną obsługę błędów i zakresu prognozy oraz płytkie tło zależne od wybranej daty i warunków. Mobilne sterowanie ma teraz 48 px, desktopowe 50 px. Wyniki i granice kontroli opisuje [przegląd czterech perspektyw](qa-consortium.md), a szczegóły treści i Google [audyt poradników](guides-seo-audit.md).
+
+## Nowa kompozycja po referencjach pogodowych
+
+Dalsza iteracja zastąpiła poprzednią warstwę CSS: osobny desktop Space Grotesk, pełniejsze sceny dnia/nocy/mgły/śniegu i jedna szklana powierzchnia z większymi odstępami. Wybór czasu pokazuje teraz godzinę. Poprawiono też mobilną ścieżkę do możliwej poprawy i oficjalnej tablicy oraz zmniejszono dodatkowy wiersz RVR. Aktualne wyniki trzech przebiegów: [nowa warstwa wizualna](visual-refresh.md). Wcześniejsze wymiary i obrazy w tym dokumencie opisują poprzednie wdrożenia.

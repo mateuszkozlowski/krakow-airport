@@ -1,0 +1,481 @@
+{
+  "round": "03-final-local",
+  "base": "http://127.0.0.1:3040",
+  "fixtureOnlyInBrowser": true,
+  "browser": "159.0.8154.112",
+  "rows": [
+    {
+      "scene": "day",
+      "device": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "level": 1,
+      "light": "day",
+      "season": "summer",
+      "weather": "cloudy",
+      "overflow": 0,
+      ".timeline-toolbar": {
+        "x": 48,
+        "y": 80,
+        "width": 1344,
+        "height": 240,
+        "bottom": 320,
+        "font": "geist, \"geist Fallback\""
+      },
+      ".flight-answer": {
+        "x": 48,
+        "y": 185.984375,
+        "width": 830,
+        "height": 65.625,
+        "bottom": 251.609375,
+        "font": "display, \"display Fallback\", sans-serif"
+      },
+      ".flight-controls": {
+        "x": 1082.765625,
+        "y": 226,
+        "width": 309.234375,
+        "height": 54,
+        "bottom": 280,
+        "font": "geist, \"geist Fallback\""
+      },
+      ".timeline-plot": {
+        "x": 73,
+        "y": 389,
+        "width": 1296,
+        "height": 210,
+        "bottom": 599,
+        "font": "geist, \"geist Fallback\""
+      },
+      "#trip-result > .weather-values": {
+        "x": 257,
+        "y": 696,
+        "width": 806,
+        "height": 77.1875,
+        "bottom": 773.1875,
+        "font": "geist, \"geist Fallback\""
+      },
+      ".forecast-atmosphere": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 900,
+        "bottom": 900,
+        "font": "geist, \"geist Fallback\""
+      }
+    },
+    {
+      "scene": "day",
+      "device": "mobile",
+      "width": 390,
+      "height": 844,
+      "level": 1,
+      "light": "day",
+      "season": "summer",
+      "weather": "cloudy",
+      "overflow": 0,
+      ".timeline-toolbar": {
+        "x": 20,
+        "y": 68,
+        "width": 350,
+        "height": 201.5625,
+        "bottom": 269.5625,
+        "font": "geist, \"geist Fallback\""
+      },
+      ".flight-answer": {
+        "x": 20,
+        "y": 132.796875,
+        "width": 350,
+        "height": 32.765625,
+        "bottom": 165.5625,
+        "font": "geist, \"geist Fallback\""
+      },
+      ".flight-controls": {
+        "x": 20,
+        "y": 189.5625,
+        "width": 350,
+        "height": 52,
+        "bottom": 241.5625,
+        "font": "geist, \"geist Fallback\""
+      },
+      ".timeline-plot": {
+        "x": -31,
+        "y": 334.5625,
+        "width": 1152,
+        "height": 190,
+        "bottom": 524.5625,
+        "font": "geist, \"geist Fallback\""
+      },
+      "#trip-result > .weather-values": {
+        "x": 37,
+        "y": 685.5625,
+        "width": 316,
+        "height": 65.59375,
+        "bottom": 751.15625,
+        "font": "geist, \"geist Fallback\""
+      },
+      ".forecast-atmosphere": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 1000,
+        "bottom": 1000,
+        "font": "geist, \"geist Fallback\""
+      }
+    },
+    {
+      "scene": "night",
+      "device": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "level": 1,
+      "light": "night",
+      "season": "summer",
+      "weather": "cloudy",
+      "overflow": 0,
+      ".timeline-toolbar": {
+        "x": 48,
+        "y": 80,
+        "width": 1344,
+        "height": 240,
+        "bottom": 320,
+        "font": "geist, \"geist Fallback\""
+      },
+      ".flight-answer": {
+        "x": 48,
+        "y": 185.984375,
+        "width": 830,
+        "height": 65.625,
+        "bottom": 251.609375,
+        "font": "display, \"display Fallback\", sans-serif"
+      },
+      ".flight-controls": {
+        "x": 1082.765625,
+        "y": 226,
+        "width": 309.234375,
+        "height": 54,
+        "bottom": 280,
+        "font": "geist, \"geist Fallback\""
+      },
+      ".timeline-plot": {
+        "x": 73,
+        "y": 389,
+        "width": 1296,
+        "height": 210,
+        "bottom": 599,
+        "font": "geist, \"geist Fallback\""
+      },
+      "#trip-result > .weather-values": {
+        "x": 257,
+        "y": 696,
+        "width": 806,
+        "height": 77.1875,
+        "bottom": 773.1875,
+        "font": "geist, \"geist Fallback\""
+      },
+      ".forecast-atmosphere": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 900,
+        "bottom": 900,
+        "font": "geist, \"geist Fallback\""
+      }
+    },
+    {
+      "scene": "night",
+      "device": "mobile",
+      "width": 390,
+      "height": 844,
+      "level": 1,
+      "light": "night",
+      "season": "summer",
+      "weather": "cloudy",
+      "overflow": 0,
+      ".timeline-toolbar": {
+        "x": 20,
+        "y": 68,
+        "width": 350,
+        "height": 201.5625,
+        "bottom": 269.5625,
+        "font": "geist, \"geist Fallback\""
+      },
+      ".flight-answer": {
+        "x": 20,
+        "y": 132.796875,
+        "width": 350,
+        "height": 32.765625,
+        "bottom": 165.5625,
+        "font": "geist, \"geist Fallback\""
+      },
+      ".flight-controls": {
+        "x": 20,
+        "y": 189.5625,
+        "width": 350,
+        "height": 52,
+        "bottom": 241.5625,
+        "font": "geist, \"geist Fallback\""
+      },
+      ".timeline-plot": {
+        "x": -31,
+        "y": 334.5625,
+        "width": 1152,
+        "height": 190,
+        "bottom": 524.5625,
+        "font": "geist, \"geist Fallback\""
+      },
+      "#trip-result > .weather-values": {
+        "x": 37,
+        "y": 685.5625,
+        "width": 316,
+        "height": 65.59375,
+        "bottom": 751.15625,
+        "font": "geist, \"geist Fallback\""
+      },
+      ".forecast-atmosphere": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 1000,
+        "bottom": 1000,
+        "font": "geist, \"geist Fallback\""
+      }
+    },
+    {
+      "scene": "fog",
+      "device": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "level": 4,
+      "light": "day",
+      "season": "winter",
+      "weather": "fog",
+      "overflow": 0,
+      ".timeline-toolbar": {
+        "x": 48,
+        "y": 80,
+        "width": 1344,
+        "height": 240.84375,
+        "bottom": 320.84375,
+        "font": "geist, \"geist Fallback\""
+      },
+      ".flight-answer": {
+        "x": 48,
+        "y": 153.59375,
+        "width": 830,
+        "height": 131.25,
+        "bottom": 284.84375,
+        "font": "display, \"display Fallback\", sans-serif"
+      },
+      ".flight-controls": {
+        "x": 1082.765625,
+        "y": 226.84375,
+        "width": 309.234375,
+        "height": 54,
+        "bottom": 280.84375,
+        "font": "geist, \"geist Fallback\""
+      },
+      ".timeline-plot": {
+        "x": 73,
+        "y": 389.84375,
+        "width": 1296,
+        "height": 210,
+        "bottom": 599.84375,
+        "font": "geist, \"geist Fallback\""
+      },
+      "#trip-result > .weather-values": {
+        "x": 257,
+        "y": 696.84375,
+        "width": 806,
+        "height": 130.375,
+        "bottom": 827.21875,
+        "font": "geist, \"geist Fallback\""
+      },
+      ".forecast-atmosphere": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 900,
+        "bottom": 900,
+        "font": "geist, \"geist Fallback\""
+      }
+    },
+    {
+      "scene": "fog",
+      "device": "mobile",
+      "width": 390,
+      "height": 844,
+      "level": 4,
+      "light": "day",
+      "season": "winter",
+      "weather": "fog",
+      "overflow": 0,
+      ".timeline-toolbar": {
+        "x": 20,
+        "y": 68,
+        "width": 350,
+        "height": 234.328125,
+        "bottom": 302.328125,
+        "font": "geist, \"geist Fallback\""
+      },
+      ".flight-answer": {
+        "x": 20,
+        "y": 132.796875,
+        "width": 350,
+        "height": 65.53125,
+        "bottom": 198.328125,
+        "font": "geist, \"geist Fallback\""
+      },
+      ".flight-controls": {
+        "x": 20,
+        "y": 222.328125,
+        "width": 350,
+        "height": 52,
+        "bottom": 274.328125,
+        "font": "geist, \"geist Fallback\""
+      },
+      ".timeline-plot": {
+        "x": -31,
+        "y": 367.328125,
+        "width": 1152,
+        "height": 190,
+        "bottom": 557.328125,
+        "font": "geist, \"geist Fallback\""
+      },
+      "#trip-result > .weather-values": {
+        "x": 37,
+        "y": 718.328125,
+        "width": 316,
+        "height": 108.78125,
+        "bottom": 827.109375,
+        "font": "geist, \"geist Fallback\""
+      },
+      ".forecast-atmosphere": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 1000,
+        "bottom": 1000,
+        "font": "geist, \"geist Fallback\""
+      }
+    },
+    {
+      "scene": "snow",
+      "device": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "level": 3,
+      "light": "day",
+      "season": "winter",
+      "weather": "snow",
+      "overflow": 0,
+      ".timeline-toolbar": {
+        "x": 48,
+        "y": 80,
+        "width": 1344,
+        "height": 240.84375,
+        "bottom": 320.84375,
+        "font": "geist, \"geist Fallback\""
+      },
+      ".flight-answer": {
+        "x": 48,
+        "y": 153.59375,
+        "width": 830,
+        "height": 131.25,
+        "bottom": 284.84375,
+        "font": "display, \"display Fallback\", sans-serif"
+      },
+      ".flight-controls": {
+        "x": 1082.765625,
+        "y": 226.84375,
+        "width": 309.234375,
+        "height": 54,
+        "bottom": 280.84375,
+        "font": "geist, \"geist Fallback\""
+      },
+      ".timeline-plot": {
+        "x": 73,
+        "y": 389.84375,
+        "width": 1296,
+        "height": 210,
+        "bottom": 599.84375,
+        "font": "geist, \"geist Fallback\""
+      },
+      "#trip-result > .weather-values": {
+        "x": 257,
+        "y": 696.84375,
+        "width": 806,
+        "height": 77.1875,
+        "bottom": 774.03125,
+        "font": "geist, \"geist Fallback\""
+      },
+      ".forecast-atmosphere": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 900,
+        "bottom": 900,
+        "font": "geist, \"geist Fallback\""
+      }
+    },
+    {
+      "scene": "snow",
+      "device": "mobile",
+      "width": 390,
+      "height": 844,
+      "level": 3,
+      "light": "day",
+      "season": "winter",
+      "weather": "snow",
+      "overflow": 0,
+      ".timeline-toolbar": {
+        "x": 20,
+        "y": 68,
+        "width": 350,
+        "height": 234.328125,
+        "bottom": 302.328125,
+        "font": "geist, \"geist Fallback\""
+      },
+      ".flight-answer": {
+        "x": 20,
+        "y": 132.796875,
+        "width": 350,
+        "height": 65.53125,
+        "bottom": 198.328125,
+        "font": "geist, \"geist Fallback\""
+      },
+      ".flight-controls": {
+        "x": 20,
+        "y": 222.328125,
+        "width": 350,
+        "height": 52,
+        "bottom": 274.328125,
+        "font": "geist, \"geist Fallback\""
+      },
+      ".timeline-plot": {
+        "x": -31,
+        "y": 367.328125,
+        "width": 1152,
+        "height": 190,
+        "bottom": 557.328125,
+        "font": "geist, \"geist Fallback\""
+      },
+      "#trip-result > .weather-values": {
+        "x": 37,
+        "y": 718.328125,
+        "width": 316,
+        "height": 65.59375,
+        "bottom": 783.921875,
+        "font": "geist, \"geist Fallback\""
+      },
+      ".forecast-atmosphere": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 1000,
+        "bottom": 1000,
+        "font": "geist, \"geist Fallback\""
+      }
+    }
+  ],
+  "errors": []
+}

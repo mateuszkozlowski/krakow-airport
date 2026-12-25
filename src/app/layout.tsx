@@ -9,6 +9,13 @@ import Script from "next/script";
 import type { Metadata, Viewport } from "next";
 import { site } from "@/lib/seo";
 const geist = localFont({ src: "./fonts/GeistVF.woff", display: "swap" });
+const display = localFont({
+  src: "./fonts/SpaceGrotesk-Variable.ttf",
+  weight: "300 700",
+  display: "swap",
+  variable: "--font-display",
+  preload: false,
+});
 export const metadata: Metadata = {
   metadataBase: new URL(site),
   title: { default: "KRK.flights", template: "%s | KRK.flights" },
@@ -36,7 +43,7 @@ export default async function RootLayout({
           strategy="lazyOnload"
         />
       </head>
-      <body className={geist.className}>
+      <body className={`${geist.className} ${display.variable}`}>
         {children}
         {ga && <GoogleAnalytics gaId={ga} />}
         <Analytics />

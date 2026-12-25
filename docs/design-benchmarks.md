@@ -21,3 +21,7 @@ Właściciel dodał zrzuty przebiegu rezerwacji oraz ikon z Figma Community. Wyk
 Oryginalny granat i turkus pozostają. Na górze jest krótka, kolorowa ocena dla wybranego czasu. Sterowanie stanowi jeden rząd, a edytor daty rozwija się na żądanie. Oś służy do porównania godzin, a liczby pod nią są szczegółami. Wysokość i kolor dotyczą utrudnień; rząd z okiem dotyczy widzialności. Nie są to procenty odwołania ani potwierdzenie statusu przewoźnika.
 
 Pełne adresy, tytuły i ograniczenia dostępu zapisano w `browser-references.json`. Kontrola implementacji: `../design-qa.md`.
+
+## Ponowne sprawdzenie przy nowej kompozycji
+
+Publiczna strona Flighty i mapa bazowa RainViewer zostały ponownie obejrzane w Chrome. Nie potwierdzono odtwarzania radaru RainViewer; Yr zatrzymało się na błędzie certyfikatu. Wnioski wykorzystane w nowym układzie: jedna powierzchnia głównego zadania, wybrany czas stale przy wyniku oraz spokojne tło danych. Szczegóły i jawnie symulowane persony: [nowa warstwa wizualna](visual-refresh.md).

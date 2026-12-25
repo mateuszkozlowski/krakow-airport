@@ -23,7 +23,7 @@ import {
 } from "@/lib/weather/timeline";
 import { Icon } from "./Icon";
 import { TimelineHelp } from "./TimelineHelp";
-import type { Atmosphere } from "@/lib/weather/atmosphere";
+import { atmosphereImage, type Atmosphere } from "@/lib/weather/atmosphere";
 
 export function Timeline({
   periods,
@@ -250,13 +250,16 @@ export function Timeline({
           aria-hidden="true"
         >
           <Image
-            src="/weather-sky.png"
+            src={atmosphereImage(atmosphere)!}
             alt=""
             fill
-            sizes="(max-width: 680px) calc(100vw - 32px), (max-width: 1344px) calc(100vw - 64px), 1280px"
+            sizes="(max-width: 1440px) 100vw, 1440px"
           />
         </div>
       )}
+      <span className="airport-code" aria-hidden="true">
+        KRK
+      </span>
       <div className="timeline-toolbar">
         {summary}
         <div className="flight-controls">

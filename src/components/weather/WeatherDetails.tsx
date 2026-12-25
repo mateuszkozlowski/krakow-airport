@@ -100,7 +100,7 @@ export function WeatherDetails({
         </span>
       </div>
       {c.rvr.map((r) => (
-        <div key={r.runway}>
+        <div key={r.runway} className="runway-reading">
           <dt>
             <Icon name="runway" />
             {t.runway} {r.runway}

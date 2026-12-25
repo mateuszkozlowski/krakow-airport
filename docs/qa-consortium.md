@@ -1,5 +1,7 @@
 # Cztery perspektywy przeglądu UX
 
+Ten przegląd dotyczy wersji `105bb66`. Bieżącą przebudowę i trzy kolejne przebiegi opisuje [nowa warstwa wizualna](visual-refresh.md).
+
 25 grudnia 2026. Cztery niezależne przeglądy agentów, inspirowane wskazanymi przez właściciela produktami. Nie są to recenzje pracowników Lovable, Revoluta, v0 ani Base44. Każdy przegląd obejmował rzeczywisty build w Google Chrome 159, kod i obejrzane zrzuty. Po poprawkach wykonano ponowną kontrolę.
 
 | Perspektywa | Główny problem | Poprawka i wynik ponownego sprawdzenia |

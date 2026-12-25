@@ -74,8 +74,6 @@ export const text = {
     forecast: "Szczegóły prognozy",
     unavailable: "Brak aktualnych danych",
     unknown: "Brak oceny",
-    caution: "Status Twojego lotu sprawdzisz u przewoźnika.",
-    statusLink: "Tablica lotów lotniska",
     updated: "Obserwacja z",
     refresh: "Odśwież",
     refreshing: "Pobieram…",
@@ -107,9 +105,6 @@ export const text = {
       "Wilgoć i słaby wiatr sprzyjają mgle. Jej początek jest niepewny.",
     fogIncreasing:
       "Ostatnie pomiary coraz bardziej sprzyjają mgle. Jej początek jest niepewny.",
-    improvement: "Prognoza wskazuje poprawę od",
-    improvementNote:
-      "przez co najmniej 2 godziny. To możliwy okres poprawy pogody, nie godzina wznowienia lotów.",
     sources: "Źródła i pełna prognoza",
     fresh: "aktualne",
     stale: "nieaktualne",
@@ -211,8 +206,6 @@ export const text = {
     forecast: "Forecast details",
     unavailable: "No current data",
     unknown: "No assessment",
-    caution: "Check your airline for your flight status.",
-    statusLink: "Airport flight board",
     updated: "Observed at",
     refresh: "Refresh",
     refreshing: "Fetching…",
@@ -242,9 +235,6 @@ export const text = {
     fogPossible: "Humid air and light wind favour fog. Its onset is uncertain.",
     fogIncreasing:
       "Recent measurements increasingly favour fog. Its onset is uncertain.",
-    improvement: "The forecast indicates improvement from",
-    improvementNote:
-      "for at least 2 hours. This is a possible weather improvement window, not a time when flights resume.",
     sources: "Sources and full forecast",
     fresh: "current",
     stale: "outdated",
