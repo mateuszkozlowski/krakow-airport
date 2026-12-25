@@ -1,0 +1,100 @@
+{
+  "method": "Same as initial check: known solid CSS foreground against clean blue-background PNG pixels within 3–7 px of fully colored glyph pixels, excluding 3x3 non-blue fringes; approximate adjacent contrast only.",
+  "fullWCAGAssessment": false,
+  "allThreeSampledRegionsAtLeast3": true,
+  "results": [
+    {
+      "image": "snow-mobile",
+      "foreground": [
+        243,
+        164,
+        99
+      ],
+      "roi": [
+        50,
+        130,
+        312,
+        197
+      ],
+      "backgroundSamples": 5390,
+      "minimum": {
+        "ratio": 3.505,
+        "xy": [
+          208,
+          181
+        ],
+        "backgroundRGB": [
+          70,
+          90,
+          108
+        ]
+      },
+      "p05": 3.901,
+      "median": 5.485,
+      "sampledBelow3": 0,
+      "passesSampledLargeTextThreshold": true
+    },
+    {
+      "image": "fog-desktop",
+      "foreground": [
+        250,
+        137,
+        155
+      ],
+      "roi": [
+        90,
+        150,
+        610,
+        284
+      ],
+      "backgroundSamples": 17473,
+      "minimum": {
+        "ratio": 4.621,
+        "xy": [
+          541,
+          250
+        ],
+        "backgroundRGB": [
+          45,
+          64,
+          84
+        ]
+      },
+      "p05": 4.848,
+      "median": 5.527,
+      "sampledBelow3": 0,
+      "passesSampledLargeTextThreshold": true
+    },
+    {
+      "image": "day-mobile",
+      "foreground": [
+        125,
+        231,
+        212
+      ],
+      "roi": [
+        49,
+        132,
+        366,
+        165
+      ],
+      "backgroundSamples": 4602,
+      "minimum": {
+        "ratio": 6.36,
+        "xy": [
+          154,
+          148
+        ],
+        "backgroundRGB": [
+          45,
+          73,
+          98
+        ]
+      },
+      "p05": 6.893,
+      "median": 8.135,
+      "sampledBelow3": 0,
+      "passesSampledLargeTextThreshold": true
+    }
+  ]
+}

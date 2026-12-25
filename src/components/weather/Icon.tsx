@@ -5,6 +5,7 @@ import { ArrowsClockwiseIcon } from "@phosphor-icons/react/dist/ssr/ArrowsClockw
 import { ArrowsLeftRightIcon } from "@phosphor-icons/react/dist/ssr/ArrowsLeftRight";
 import { ArrowBendRightUpIcon } from "@phosphor-icons/react/dist/ssr/ArrowBendRightUp";
 import { ArrowUpRightIcon } from "@phosphor-icons/react/dist/ssr/ArrowUpRight";
+import { ArrowUUpLeftIcon } from "@phosphor-icons/react/dist/ssr/ArrowUUpLeft";
 import { BellIcon } from "@phosphor-icons/react/dist/ssr/Bell";
 import { CalendarBlankIcon } from "@phosphor-icons/react/dist/ssr/CalendarBlank";
 import { CheckCircleIcon } from "@phosphor-icons/react/dist/ssr/CheckCircle";
@@ -39,6 +40,7 @@ const icons = {
   calendar: CalendarBlankIcon,
   link: LinkIcon,
   clock: ClockIcon,
+  return: ArrowUUpLeftIcon,
   fog: CloudFogIcon,
   rain: CloudRainIcon,
   snow: CloudSnowIcon,

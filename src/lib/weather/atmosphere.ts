@@ -1,5 +1,4 @@
-import type { Conditions } from "./model";
-import { weatherSymbol } from "./presentation";
+import type { Conditions, Snapshot } from "./model";
 import { localInput } from "./time";
 
 export type Atmosphere = {
@@ -12,15 +11,15 @@ export type Atmosphere = {
 export function atmosphereImage(atmosphere: Atmosphere): string | null {
   if (atmosphere.weather === "neutral") return null;
   if (atmosphere.weather === "fog" || atmosphere.weather === "mist")
-    return "/weather/fog.png";
-  if (atmosphere.weather === "snow") return "/weather/snow.png";
+    return "/weather/sky-fog.png";
+  if (atmosphere.weather === "snow") return "/weather/sky-snow.png";
   if (
     atmosphere.light !== "night" &&
     atmosphere.weather !== "rain" &&
     atmosphere.weather !== "storm"
   )
-    return "/weather/day.png";
-  return "/weather-sky.png";
+    return "/weather/sky-day.png";
+  return "/weather/sky-night.png";
 }
 
 // Approximate solar elevation at EPKK. Decorative styling only: no forecast input.
@@ -57,6 +56,24 @@ function daylight(at: Date): Atmosphere["light"] {
   return elevation < -6 ? "night" : elevation < 3 ? "twilight" : "day";
 }
 
+function reportedWeather(conditions: Conditions): Atmosphere["weather"] {
+  const codes = conditions.weather;
+  if (codes.some((code) => code.includes("TS"))) return "storm";
+  if (codes.some((code) => /FZ(RA|DZ)/.test(code))) return "rain";
+  if (codes.some((code) => /SN|SG|PL/.test(code))) return "snow";
+  if (codes.some((code) => code.includes("FG"))) return "fog";
+  if (codes.some((code) => code.includes("BR"))) return "mist";
+  if (codes.some((code) => /RA|DZ/.test(code))) return "rain";
+  if (
+    conditions.ceiling !== null &&
+    Number.isFinite(conditions.ceiling) &&
+    conditions.ceiling >= 0
+  )
+    return "cloudy";
+  // Visibility, wind and CAVOK do not establish a sunlit or cloudless sky.
+  return "neutral";
+}
+
 export function forecastAtmosphere(
   at: string | null,
   conditions: Conditions | null,
@@ -77,23 +94,37 @@ export function forecastAtmosphere(
           ? "summer"
           : "autumn";
   const light = daylight(new Date(at));
-  if (!conditions) return { ...neutral, light, season };
-  const key = weatherSymbol(conditions).key;
-  const weather: Atmosphere["weather"] =
-    key === "storm"
-      ? "storm"
-      : key === "snow"
-        ? "snow"
-        : key === "rain" || key === "ice"
-          ? "rain"
-          : key === "fog"
-            ? "fog"
-            : key === "mist" || key === "limited"
-              ? "mist"
-              : key === "cloudy" || key === "lowCloud"
-                ? "cloudy"
-                : key === "clear" || key === "goodVisibility" || key === "wind"
-                  ? "fair"
-                  : "neutral";
-  return { light, season, weather };
+  return {
+    light,
+    season,
+    weather: conditions ? reportedWeather(conditions) : "neutral",
+  };
+}
+
+export function currentAtmosphere(
+  snapshot: Pick<Snapshot, "observed" | "sources">,
+  now: number,
+): Atmosphere {
+  const date = new Date(now);
+  if (!Number.isFinite(date.getTime())) return forecastAtmosphere(null, null);
+
+  const at = date.toISOString();
+  const source = snapshot.sources.metar;
+  const observed = snapshot.observed;
+  if (source.state !== "fresh" || !observed || !source.fetchedAt)
+    return forecastAtmosphere(at, null);
+
+  const observedAge = now - Date.parse(observed.at);
+  const fetchedAge = now - Date.parse(source.fetchedAt);
+  if (
+    !Number.isFinite(observedAge) ||
+    observedAge < 0 ||
+    observedAge > 90 * 60000 ||
+    !Number.isFinite(fetchedAge) ||
+    fetchedAge < 0 ||
+    fetchedAge > 10 * 60000
+  )
+    return forecastAtmosphere(at, null);
+
+  return forecastAtmosphere(at, observed.conditions);
 }

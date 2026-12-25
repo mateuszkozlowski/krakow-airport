@@ -23,6 +23,14 @@
   min-height: 80px;
   border-bottom: 1px solid #d0e5f11c;
 }
+.site-header::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc((100% - 100vw) / 2);
+  z-index: -1;
+  background: #0c172799;
+  pointer-events: none;
+}
 .brand {
   display: inline-flex;
   align-items: center;
@@ -79,7 +87,7 @@
   color: #f0f7ff;
 }
 
-/* A distinct atmospheric scene is selected from the chosen period, never hover. */
+/* The artwork follows the latest current airport report, independently of selection. */
 .timeline.panel {
   position: relative;
   isolation: isolate;
@@ -91,15 +99,12 @@
 .forecast-atmosphere {
   --sky-tone: #86a9c5;
   position: absolute;
-  inset: -80px calc(-1 * var(--page-gutter)) auto;
+  inset: -80px calc((100% - 100vw) / 2) auto;
   height: 900px;
   z-index: -2;
   pointer-events: none;
   user-select: none;
-  mask-image:
-    linear-gradient(transparent, #000 10%, #000 55%, transparent 100%),
-    linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
-  mask-composite: intersect;
+  mask-image: linear-gradient(#000 0%, #000 55%, transparent 100%);
 }
 .forecast-atmosphere img {
   object-fit: cover;
@@ -119,9 +124,13 @@
   content: "";
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(90deg, #0c172795, #0c172710 76%),
-    linear-gradient(180deg, transparent 20%, #0c172740 55%, #0c1727 100%);
+  background: linear-gradient(
+    180deg,
+    #0c1727a3,
+    #0c1727a3 20%,
+    #0c1727a3 55%,
+    #0c1727 100%
+  );
 }
 .forecast-atmosphere[data-season="spring"] {
   --sky-tone: #74ac9c;
@@ -136,13 +145,20 @@
   opacity: 0.85;
   filter: brightness(0.75) saturate(0.8);
 }
+.forecast-atmosphere[data-light="night"][data-weather="cloudy"]::after {
+  background: linear-gradient(
+    180deg,
+    #0c172740,
+    #0c172740 30%,
+    #0c1727c4 70%,
+    #0c1727
+  );
+}
 .forecast-atmosphere[data-light="twilight"] img {
   filter: brightness(0.72) sepia(0.12);
 }
 .forecast-atmosphere[data-light="twilight"]::after {
-  background:
-    linear-gradient(90deg, #0c172790, #66546325),
-    linear-gradient(transparent 30%, #0c1727);
+  background: linear-gradient(#0c1727a3 30%, #0c1727);
 }
 .forecast-atmosphere[data-weather="fog"] img,
 .forecast-atmosphere[data-weather="mist"] img {
@@ -159,19 +175,6 @@
 .forecast-atmosphere[data-weather="storm"] img {
   filter: saturate(0.45) brightness(0.65);
 }
-.airport-code {
-  position: absolute;
-  z-index: -1;
-  inset: 16px 8px auto auto;
-  font-family: var(--font-display), sans-serif;
-  font-size: 160px;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.07em;
-  color: #edf7ff21;
-  pointer-events: none;
-  user-select: none;
-}
 .timeline-toolbar {
   position: relative;
   z-index: auto;
@@ -184,6 +187,7 @@
 }
 .flight-outlook {
   min-width: 0;
+  scroll-margin-top: 24px;
 }
 .outlook-context {
   display: flex;
@@ -327,7 +331,6 @@
   background: #13253bf5;
   border: 1px solid #cfe4f13b;
   border-radius: 18px;
-  box-shadow: 0 20px 48px #030a1466;
   -webkit-backdrop-filter: blur(24px);
   backdrop-filter: blur(24px);
 }
@@ -397,9 +400,6 @@
   border: 1px solid var(--glass-border);
   border-radius: 24px;
   background: linear-gradient(135deg, #19314799, #0c1727b8);
-  box-shadow:
-    0 16px 56px #020a111c,
-    inset 0 1px #f0f8ff05;
   -webkit-backdrop-filter: blur(22px);
   backdrop-filter: blur(22px);
 }
@@ -413,6 +413,12 @@
 .timeline-help {
   min-width: 0;
   flex: 1;
+}
+.timeline-chart-heading:has(.timeline-help[open]) {
+  flex-wrap: wrap;
+}
+.timeline-help[open] {
+  flex-basis: 100%;
 }
 .timeline-help > summary {
   display: flex;
@@ -615,25 +621,22 @@
   height: var(--risk-height, 14px);
 }
 .column-band {
-  border-top: 2px solid var(--signal-color);
-  background: linear-gradient(
-    color-mix(in srgb, var(--signal-color) 20%, transparent),
-    color-mix(in srgb, var(--signal-color) 3%, transparent)
-  );
+  border-top: 3px solid var(--signal-color);
+  background: color-mix(in srgb, var(--signal-color) 28%, transparent);
 }
 .column-band.step-up::before,
 .column-band.step-down::before {
   content: "";
   position: absolute;
   left: 0;
-  border-left: 2px solid var(--signal-color);
+  border-left: 3px solid var(--signal-color);
 }
 .column-band.step-up::before {
-  top: -2px;
+  top: -3px;
   height: calc(var(--risk-height) - var(--previous-risk-height));
 }
 .column-band.step-down::before {
-  bottom: calc(100% - 2px);
+  bottom: calc(100% - 3px);
   height: calc(var(--previous-risk-height) - var(--risk-height));
 }
 .column-possible-band {
@@ -1038,7 +1041,6 @@
   border: 1px solid #cfe4f13b;
   border-radius: 16px;
   background: #13253bf5;
-  box-shadow: 0 16px 40px #030a1466;
   -webkit-backdrop-filter: blur(24px);
   backdrop-filter: blur(24px);
   color: #d0dfed;
@@ -1220,10 +1222,6 @@ body:has(footer [data-cookie-control="ready"]) .cky-btn-revisit-wrapper {
     height: 26px;
     margin-top: 7px;
   }
-  .airport-code {
-    top: 5px;
-    font-size: 112px;
-  }
   .outlook-context {
     margin-bottom: 12px;
   }
@@ -1268,9 +1266,6 @@ body:has(footer [data-cookie-control="ready"]) .cky-btn-revisit-wrapper {
   }
   .outlook-context {
     margin-bottom: 8px;
-  }
-  .airport-code {
-    display: none;
   }
   .timeline-chart-heading {
     min-height: 44px;
@@ -1344,9 +1339,6 @@ body:has(footer [data-cookie-control="ready"]) .cky-btn-revisit-wrapper {
   .site-sections {
     gap: 16px;
   }
-  .airport-code {
-    display: none;
-  }
   .forecast-atmosphere {
     inset-block-start: -68px;
     height: 1000px;
@@ -1355,9 +1347,13 @@ body:has(footer [data-cookie-control="ready"]) .cky-btn-revisit-wrapper {
     object-position: 68% 0;
   }
   .forecast-atmosphere::after {
-    background:
-      linear-gradient(180deg, #0c172740, #0c172730 30%, #0c1727c4 70%, #0c1727),
-      linear-gradient(90deg, #0c172750, transparent);
+    background: linear-gradient(
+      180deg,
+      #0c1727a3,
+      #0c1727a3 30%,
+      #0c1727c4 70%,
+      #0c1727
+    );
   }
   .timeline-toolbar {
     display: block;
@@ -1620,11 +1616,17 @@ body:has(footer [data-cookie-control="ready"]) .cky-btn-revisit-wrapper {
     gap: 0 4px;
   }
   .timeline-chart-heading:has(.timeline-return) .timeline-return {
-    order: 4;
-    margin: 0 0 8px auto;
+    width: 44px;
+    padding: 0;
   }
-  .timeline-chart-heading:has(.timeline-return) .timeline-help {
-    flex-basis: calc(100% - 92px);
+  .timeline-return > span {
+    display: none;
+  }
+  .timeline-help > summary {
+    max-width: 100%;
+  }
+  .timeline-help-icon {
+    flex-shrink: 0;
   }
   .timeline-paging {
     margin-left: auto;

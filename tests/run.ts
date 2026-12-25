@@ -9,3 +9,4 @@ import "./fog-shadow.test";
 import "./guides.test";
 import "./trip-links.test";
 import "./atmosphere.test";
+import "./improvement.test";

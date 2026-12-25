@@ -1,26 +1,30 @@
 [
   {
-    "source": "/weather/day.png",
+    "source": "/weather/sky-day.png",
     "width": 1080,
-    "bytes": 14792,
-    "type": "image/webp"
+    "bytes": 32654,
+    "type": "image/webp",
+    "status": 200
   },
   {
-    "source": "/weather-sky.png",
+    "source": "/weather/sky-night.png",
     "width": 1080,
-    "bytes": 4482,
-    "type": "image/webp"
+    "bytes": 14008,
+    "type": "image/webp",
+    "status": 200
   },
   {
-    "source": "/weather/fog.png",
+    "source": "/weather/sky-fog.png",
     "width": 1080,
-    "bytes": 3600,
-    "type": "image/webp"
+    "bytes": 7458,
+    "type": "image/webp",
+    "status": 200
   },
   {
-    "source": "/weather/snow.png",
+    "source": "/weather/sky-snow.png",
     "width": 1080,
-    "bytes": 7184,
-    "type": "image/webp"
+    "bytes": 18592,
+    "type": "image/webp",
+    "status": 200
   }
 ]

@@ -1,5 +1,5 @@
 {
-  "round": "03-final-local",
+  "round": "02-final-local",
   "base": "http://127.0.0.1:3040",
   "fixtureOnlyInBrowser": true,
   "browser": "159.0.8154.112",

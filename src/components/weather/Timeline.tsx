@@ -257,9 +257,6 @@ export function Timeline({
           />
         </div>
       )}
-      <span className="airport-code" aria-hidden="true">
-        KRK
-      </span>
       <div className="timeline-toolbar">
         {summary}
         <div className="flight-controls">
@@ -327,8 +324,8 @@ export function Timeline({
                   className="timeline-return"
                   title={
                     locale === "pl"
-                      ? "Pokaż wybraną godzinę"
-                      : "Show selected time"
+                      ? `Pokaż wybraną godzinę ${formatTime(selected, locale)}`
+                      : `Show selected time ${formatTime(selected, locale)}`
                   }
                   aria-label={`${locale === "pl" ? "Pokaż wybraną godzinę" : "Show selected time"} ${formatTime(selected, locale)}`}
                   onClick={() => {
@@ -346,8 +343,8 @@ export function Timeline({
                       });
                   }}
                 >
-                  <Icon name="clock" />
-                  {formatTime(selected, locale)}
+                  <Icon name="return" />
+                  <span>{formatTime(selected, locale)}</span>
                 </button>
               )}
             <div className="timeline-paging">

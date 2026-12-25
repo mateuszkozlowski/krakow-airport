@@ -50,7 +50,7 @@ Kontrola po ostatniej iteracji potwierdziła wysokość sterowania 50 px dla PL 
 
 ## Końcowy przegląd czterech perspektyw
 
-Po uwagach do desktopu i małego telefonu przebudowano wspólną kompozycję, zachowano czas podróży przez poradniki, dodano widoczną obsługę błędów i zakresu prognozy oraz płytkie tło zależne od wybranej daty i warunków. Mobilne sterowanie ma teraz 48 px, desktopowe 50 px. Wyniki i granice kontroli opisuje [przegląd czterech perspektyw](qa-consortium.md), a szczegóły treści i Google [audyt poradników](guides-seo-audit.md).
+Po uwagach do desktopu i małego telefonu przebudowano wspólną kompozycję, zachowano czas podróży przez poradniki, dodano widoczną obsługę błędów i zakresu prognozy oraz tło bieżących warunków lotniska, niezależne od wybranego czasu prognozy. Mobilne sterowanie ma teraz 48 px, desktopowe 50 px. Wyniki i granice kontroli opisuje [przegląd czterech perspektyw](qa-consortium.md), a szczegóły treści i Google [audyt poradników](guides-seo-audit.md).
 
 ## Nowa kompozycja po referencjach pogodowych
 

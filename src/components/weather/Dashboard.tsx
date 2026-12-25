@@ -20,7 +20,8 @@ import {
 } from "@/lib/weather/presentation";
 import { Timeline } from "./Timeline";
 import { VisibilityTrend } from "./VisibilityTrend";
-import { forecastAtmosphere } from "@/lib/weather/atmosphere";
+import { currentAtmosphere } from "@/lib/weather/atmosphere";
+import { improvement } from "@/lib/weather/improvement";
 
 export function Risk({
   assessment,
@@ -100,45 +101,18 @@ function Scenarios({
               <Risk assessment={s[operation]} locale={locale} />
             </>
           )}
-          {compact && <Details conditions={s.conditions} locale={locale} />}
+          {compact && (
+            <Details
+              conditions={s.conditions}
+              comparedTo={period.conditions}
+              locale={locale}
+            />
+          )}
           <ReasonList assessment={s[operation]} locale={locale} />
         </div>
       ))}
     </div>
   ) : null;
-}
-function improvement(snapshot: Snapshot, operation: Operation) {
-  const current = snapshot.current[operation].level;
-  if (current === null || current < 3) return null;
-  for (let i = 0; i < snapshot.forecast.length; i++) {
-    const first = snapshot.forecast[i];
-    if (
-      first.source !== "TAF" ||
-      first[operation].level === null ||
-      first[operation].level! >= 3 ||
-      first.scenarios.some(
-        (s) => s[operation].level === null || s[operation].level! >= 3,
-      )
-    )
-      continue;
-    let end = Date.parse(first.end);
-    for (let j = i + 1; j < snapshot.forecast.length; j++) {
-      const p = snapshot.forecast[j];
-      if (
-        Date.parse(p.start) !== end ||
-        p.source !== "TAF" ||
-        p[operation].level === null ||
-        p[operation].level! >= 3 ||
-        p.scenarios.some(
-          (s) => s[operation].level === null || s[operation].level! >= 3,
-        )
-      )
-        break;
-      end = Date.parse(p.end);
-    }
-    if (end - Date.parse(first.start) >= 2 * 3600000) return first.start;
-  }
-  return null;
 }
 export function Dashboard({
   initial,
@@ -156,6 +130,7 @@ export function Dashboard({
       Math.ceil((Date.parse(initial.generatedAt) + 60000) / 3600000) * 3600000,
     ).toISOString();
   const [snapshot, setSnapshot] = useState(initial);
+  const [now, setNow] = useState(() => Date.parse(initial.generatedAt));
   const [operation, setOperation] = useState<Operation>(initialTrip.operation);
   const [input, setInput] = useState(localInput(firstTime));
   const [selected, setSelected] = useState<string | null>(firstTime);
@@ -174,6 +149,7 @@ export function Dashboard({
       const data = await response.json();
       if (data.version !== 2) throw new Error();
       setSnapshot(data);
+      setNow(Date.now());
       setRefreshError("");
     } catch {
       setRefreshError(t.failed);
@@ -181,6 +157,17 @@ export function Dashboard({
       setLoading(false);
     }
   }
+  useEffect(() => {
+    const tick = () => setNow(Date.now());
+    const initialTick = window.setTimeout(tick, 0);
+    const timer = window.setInterval(tick, 60000);
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      window.clearTimeout(initialTick);
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", tick);
+    };
+  }, []);
   useEffect(() => {
     const timer = window.setInterval(() => {
       if (document.visibilityState === "visible") void refresh();
@@ -214,7 +201,7 @@ export function Dashboard({
       setError("");
       e.currentTarget.closest("details")?.removeAttribute("open");
       requestAnimationFrame(() =>
-        document.getElementById("trip-result")?.focus(),
+        document.getElementById("flight-outlook")?.focus(),
       );
       const url = new URL(window.location.href);
       url.searchParams.set("at", at);
@@ -251,7 +238,7 @@ export function Dashboard({
           Date.parse(p.end) > Date.parse(selected),
       )
     : null;
-  const better = improvement(snapshot, operation);
+  const better = improvement(snapshot, operation, selected);
   const outlook = flightOutlook(slot, operation, locale);
   const currentReasons = [
     ...new Set([
@@ -321,9 +308,14 @@ export function Dashboard({
         selected={selected}
         onOperation={chooseOperation}
         onSelect={chooseTimelineTime}
-        atmosphere={forecastAtmosphere(selected, slot?.conditions ?? null)}
+        atmosphere={currentAtmosphere(snapshot, now)}
         summary={
-          <div className="flight-outlook" aria-live="polite">
+          <div
+            id="flight-outlook"
+            className="flight-outlook"
+            aria-live="polite"
+            tabIndex={-1}
+          >
             <div className="outlook-context">
               <h1>{t.title}</h1>
               <p
