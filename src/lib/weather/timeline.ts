@@ -1,5 +1,28 @@
 import type { Level, Operation, Period } from "./model";
 
+// Hour cells keep UTC instants across daylight-saving changes. A partial first
+// hour remains visible, and a missing forecast stays missing in the readings.
+export function timelineReadings(periods: Period[]) {
+  if (!periods.length) return [];
+  const start = Math.min(...periods.map((p) => Date.parse(p.start)));
+  const end = Math.max(...periods.map((p) => Date.parse(p.end)));
+  const ticks = [start];
+  for (
+    let at = (Math.floor(start / 3600000) + 1) * 3600000;
+    at < end;
+    at += 3600000
+  )
+    ticks.push(at);
+  return ticks.map((at, i) => ({
+    at,
+    until: ticks[i + 1] ?? end,
+    period:
+      periods.find(
+        (p) => Date.parse(p.start) <= at && at < Date.parse(p.end),
+      ) ?? null,
+  }));
+}
+
 // undefined means there is no worse scenario; null means a scenario lacks data.
 export function possibleWorsening(
   period: Period,

@@ -52,7 +52,7 @@ export function WeatherMethodology({ locale }: { locale: Locale }) {
           <dt>{pl ? "Widzialność" : "Visibility"}</dt>
           <dd>
             {pl
-              ? "Mgła i słaba widoczność mogą utrudnić podejście. Jeśli mamy pomiar wzdłuż pasa, pokazujemy go osobno — ogólna widzialność i widoczność na pasie to różne pomiary."
+              ? "Mgła i słaba widoczność mogą utrudnić podejście. Jeśli mamy pomiar wzdłuż pasa, pokazujemy go osobno. Ogólna widzialność i widoczność na pasie to różne pomiary."
               : "Fog and poor visibility can make approaches harder. When available, runway visibility is shown separately: it differs from general visibility."}
           </dd>
         </div>

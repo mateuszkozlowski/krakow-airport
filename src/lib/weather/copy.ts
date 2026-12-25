@@ -1,7 +1,7 @@
 import type { Locale, Level } from "./model";
 export const text = {
   pl: {
-    timeline: "Pogoda godzina po godzinie",
+    timeline: "Ryzyko utrudnień",
     timelineHint: "Wybierz godzinę na osi.",
     timelineOverview: "Ryzyko w całej prognozie",
     possibleChanges: "Możliwe zmiany",
@@ -25,6 +25,7 @@ export const text = {
       rain: "Deszcz",
       limited: "Słaba widoczność",
       lowCloud: "Niskie chmury",
+      cloudy: "Chmury",
       wind: "Silny wiatr",
       clear: "Bez niskich chmur",
       goodVisibility: "Dobra widoczność",
@@ -61,7 +62,7 @@ export const text = {
       model: "Prognoza dla okolicy lotniska",
       ensemble: "Warianty prognozy komputerowej",
     },
-    title: "Pogoda w Balicach",
+    title: "Kraków-Balice",
     description:
       "Pogoda na lotnisku Kraków-Balice (KRK): aktualne pomiary, prognoza godzinowa i możliwe utrudnienia dla przylotów oraz odlotów.",
     now: "Teraz na lotnisku",
@@ -133,13 +134,12 @@ export const text = {
     fogGuide: "Mgła w Balicach: co robić przed lotem",
     rights: "Prawa pasażera",
     accuracy: "Nasz model mgły",
-    footer:
-      "Niezależny serwis. Bez dostępu do statusu konkretnego lotu. Czasy w strefie Europe/Warsaw.",
+    footer: "Kraków-Balice · godziny lokalne w Krakowie.",
     limitNote:
       "Ocena dotyczy pogody. Możliwość startu i lądowania zależy też od samolotu, załogi oraz warunków na lotnisku.",
   },
   en: {
-    timeline: "Weather hour by hour",
+    timeline: "Weather disruption risk",
     timelineHint: "Choose a time on the timeline.",
     timelineOverview: "Risk across the forecast",
     possibleChanges: "Possible changes",
@@ -163,6 +163,7 @@ export const text = {
       rain: "Rain",
       limited: "Poor visibility",
       lowCloud: "Low clouds",
+      cloudy: "Clouds",
       wind: "Strong wind",
       clear: "No low clouds",
       goodVisibility: "Good visibility",
@@ -198,7 +199,7 @@ export const text = {
       model: "Forecast for the airport area",
       ensemble: "Computer forecast variants",
     },
-    title: "Kraków Airport weather",
+    title: "Kraków Airport",
     description:
       "Weather at Kraków Airport (KRK): current observations, hourly forecasts and possible disruption to arrivals and departures.",
     now: "At the airport now",
@@ -267,8 +268,7 @@ export const text = {
     fogGuide: "Fog at Kraków: what to do before flying",
     rights: "Passenger rights",
     accuracy: "Our fog model",
-    footer:
-      "Independent service. No access to the status of an individual flight. Times use Europe/Warsaw.",
+    footer: "Kraków Airport · times shown in Kraków local time.",
     limitNote:
       "The assessment covers weather. Takeoff and landing also depend on the aircraft, crew and airport conditions.",
   },

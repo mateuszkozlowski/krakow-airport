@@ -43,8 +43,8 @@ export function TimelineHelp({ locale }: { locale: Locale }) {
       <div className="timeline-help-content">
         <p>
           {locale === "pl"
-            ? "Im wyższe pasmo, tym trudniejsze warunki. Kolor wzmacnia ocenę; wysokość nie oznacza procentowej szansy odwołania lotu. Przerywany kontur pokazuje możliwe pogorszenie."
-            : "The taller the band, the more difficult the conditions. Colour reinforces the assessment; height is not the probability of a flight cancellation. A dashed outline shows possible worsening."}
+            ? "Linia pokazuje ocenę utrudnień pogodowych dla przylotu lub odlotu. Turkus, żółty, pomarańczowy i czerwony oznaczają rosnące utrudnienia. Przerywany kontur to możliwe pogorszenie. Ikona oka i wartości w metrach lub kilometrach pod wykresem dotyczą widzialności. Wysokość linii nie oznacza procentowej szansy odwołania lotu."
+            : "The line shows the weather disruption assessment for arrivals or departures. Teal, yellow, orange and red indicate increasing disruption. A dashed outline marks possible worsening. The eye icon and values in metres or kilometres below the chart show visibility. Line height is not the probability of a flight cancellation."}
         </p>
         <h3>{t.levels}</h3>
         <ul className="level-list">
@@ -64,8 +64,8 @@ export function TimelineHelp({ locale }: { locale: Locale }) {
         </p>
         <p>
           {locale === "pl"
-            ? "Ocena dotyczy pogody. O statusie lotu informuje przewoźnik. Godziny bez prognozy lotniskowej uzupełnia prognoza dla okolicy; źródło zobaczysz przy wybranej godzinie."
-            : "The assessment covers weather. Your airline provides flight status. The area forecast fills hours without an airport forecast; the source appears beside your selected time."}
+            ? "Ocena dotyczy pogody. O statusie lotu informuje przewoźnik. Godziny bez prognozy lotniskowej uzupełnia prognoza dla okolicy; źródło sprawdzisz pod ikoną informacji przy wybranej godzinie."
+            : "The assessment covers weather. Your airline provides flight status. The area forecast fills hours without an airport forecast; the information icon beside your selected time shows the source."}
         </p>
       </div>
     </details>

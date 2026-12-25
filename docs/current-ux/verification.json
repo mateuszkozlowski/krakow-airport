@@ -1,0 +1,137 @@
+{
+  "origin": "http://127.0.0.1:3040",
+  "at": "2026-12-25T18:38:34.385Z",
+  "browser": "159.0.8154.112",
+  "checks": [
+    {
+      "page": "weather",
+      "locale": "pl",
+      "width": 320,
+      "overflow": false,
+      "hoverDelta": 0
+    },
+    {
+      "page": "weather",
+      "locale": "pl",
+      "width": 390,
+      "overflow": false,
+      "hoverDelta": 0
+    },
+    {
+      "page": "weather",
+      "locale": "pl",
+      "width": 1440,
+      "overflow": false,
+      "hoverDelta": 0
+    },
+    {
+      "page": "mgla-balice",
+      "locale": "pl",
+      "ssr": true,
+      "languages": true,
+      "overflow": false
+    },
+    {
+      "page": "odwolany-lot",
+      "locale": "pl",
+      "ssr": true,
+      "languages": true,
+      "overflow": false
+    },
+    {
+      "page": "opozniony-lot",
+      "locale": "pl",
+      "ssr": true,
+      "languages": true,
+      "overflow": false
+    },
+    {
+      "page": "przekierowany-lot",
+      "locale": "pl",
+      "ssr": true,
+      "languages": true,
+      "overflow": false
+    },
+    {
+      "page": "hotel-i-posilki",
+      "locale": "pl",
+      "ssr": true,
+      "languages": true,
+      "overflow": false
+    },
+    {
+      "page": "prawa-pasazera",
+      "locale": "pl",
+      "ssr": true,
+      "languages": true,
+      "overflow": false
+    },
+    {
+      "page": "weather",
+      "locale": "en",
+      "width": 320,
+      "overflow": false,
+      "hoverDelta": 0
+    },
+    {
+      "page": "weather",
+      "locale": "en",
+      "width": 390,
+      "overflow": false,
+      "hoverDelta": 0
+    },
+    {
+      "page": "weather",
+      "locale": "en",
+      "width": 1440,
+      "overflow": false,
+      "hoverDelta": 0
+    },
+    {
+      "page": "fog-at-krakow-airport",
+      "locale": "en",
+      "ssr": true,
+      "languages": true,
+      "overflow": false
+    },
+    {
+      "page": "cancelled-flight",
+      "locale": "en",
+      "ssr": true,
+      "languages": true,
+      "overflow": false
+    },
+    {
+      "page": "delayed-flight",
+      "locale": "en",
+      "ssr": true,
+      "languages": true,
+      "overflow": false
+    },
+    {
+      "page": "diverted-flight",
+      "locale": "en",
+      "ssr": true,
+      "languages": true,
+      "overflow": false
+    },
+    {
+      "page": "hotel-and-meals",
+      "locale": "en",
+      "ssr": true,
+      "languages": true,
+      "overflow": false
+    },
+    {
+      "page": "passenger-rights",
+      "locale": "en",
+      "ssr": true,
+      "languages": true,
+      "overflow": false
+    }
+  ],
+  "noJavaScriptGuide": true,
+  "legacyRedirect": true,
+  "removedTransportApi": true,
+  "errors": []
+}

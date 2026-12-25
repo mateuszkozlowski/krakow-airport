@@ -1,4 +1,5 @@
 import "./globals.css";
+import "@/components/weather/weather.css";
 import { headers } from "next/headers";
 import localFont from "next/font/local";
 import { GoogleAnalytics } from "@next/third-parties/google";

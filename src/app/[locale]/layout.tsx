@@ -3,8 +3,9 @@ import Link from "next/link";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { text, slugs } from "@/lib/weather/copy";
 import { LanguageLinks } from "@/components/weather/LanguageLinks";
-import { SiteNavigation } from "@/components/transport/SiteNavigation";
-import { transportPath } from "@/lib/transport/paths";
+import { SiteNavigation } from "@/components/site/SiteNavigation";
+import { guidePath } from "@/lib/guides";
+import { Icon } from "@/components/weather/Icon";
 export default async function LocaleLayout({
   children,
   params,
@@ -23,16 +24,18 @@ export default async function LocaleLayout({
         </a>
         <header className="site-header">
           <Link className="brand" href={`/${locale}`}>
-            <span className="brand-icon">↗</span> KRK<span>.flights</span>
+            <Icon name="up-right" /> KRK<span>.flights</span>
           </Link>
-          <LanguageLinks />
+          <div className="header-links">
+            <SiteNavigation locale={locale} />
+            <LanguageLinks />
+          </div>
         </header>
-        <SiteNavigation locale={locale} />
         <main id="main">{children}</main>
         <footer>
           <nav>
-            <Link href={transportPath(locale)}>
-              {locale === "pl" ? "Dojazd do i z lotniska" : "Airport transport"}
+            <Link href={guidePath(locale)}>
+              {locale === "pl" ? "Poradniki" : "Guides"}
             </Link>
             <Link href={`/${locale}/${slugs[locale].fog}`}>{t.fogGuide}</Link>
             <Link href={`/${locale}/${slugs[locale].methodology}`}>
@@ -42,6 +45,16 @@ export default async function LocaleLayout({
               {t.accuracy}
             </Link>
             <Link href={`/${locale}/${slugs[locale].rights}`}>{t.rights}</Link>
+            <Link
+              href={`/${locale}/${locale === "pl" ? "o-stronie" : "about"}`}
+            >
+              {locale === "pl" ? "O stronie i kontakt" : "About and contact"}
+            </Link>
+            <Link
+              href={`/${locale}/${locale === "pl" ? "prywatnosc" : "privacy"}`}
+            >
+              {locale === "pl" ? "Prywatność" : "Privacy"}
+            </Link>
           </nav>
           <p>{t.footer}</p>
           <p>

@@ -1,4 +1,54 @@
-import type { Conditions, Locale, Rvr, Scenario } from "./model";
+import type {
+  Conditions,
+  Locale,
+  Operation,
+  Period,
+  Rvr,
+  Scenario,
+} from "./model";
+import { possibleWorsening } from "./timeline";
+
+export function visibilityText(value: number | null, locale: Locale) {
+  if (value === null) return "—";
+  if (value >= 9999) return "≥10 km";
+  if (value < 1000) return `${Math.round(value)} m`;
+  return `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(value / 1000)} km`;
+}
+
+// A weather outlook is not the operational status of an individual flight.
+// A worse alternative must not leave the headline reassuringly green.
+export function flightOutlook(
+  period: Period | null | undefined,
+  operation: Operation,
+  locale: Locale,
+) {
+  const base = period?.[operation].level ?? null;
+  const worse = period ? possibleWorsening(period, operation) : undefined;
+  if (base === null || (base === 1 && worse === null))
+    return {
+      level: null,
+      message:
+        locale === "pl"
+          ? "Za mało danych do oceny."
+          : "Not enough forecast data.",
+    };
+  const level = typeof worse === "number" ? worse : base;
+  const messages =
+    locale === "pl"
+      ? [
+          "Dobre warunki do lotu.",
+          "Możliwe opóźnienia.",
+          "Możliwe poważne utrudnienia.",
+          "Pogoda może uniemożliwić lot.",
+        ]
+      : [
+          "Good conditions for flying.",
+          "Delays are possible.",
+          "Major disruption is possible.",
+          "Weather may prevent flights.",
+        ];
+  return { level, message: messages[level - 1] };
+}
 
 export function windDescription(wind: Conditions["wind"], locale: Locale) {
   if (!wind) return locale === "pl" ? "Nie podano" : "Not reported";
@@ -87,6 +137,7 @@ export function weatherSymbol(c: Conditions) {
     return { icon: "cloud", key: "lowCloud" } as const;
   if (c.wind && Math.max(c.wind.speed, c.wind.gust ?? 0) >= 25)
     return { icon: "wind", key: "wind" } as const;
+  if (c.ceiling !== null) return { icon: "cloud", key: "cloudy" } as const;
   if (c.cavok) return { icon: "cloud", key: "clear" } as const;
   if (c.visibility !== null && c.visibility >= 9999)
     return { icon: "visibility", key: "goodVisibility" } as const;

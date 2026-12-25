@@ -1,0 +1,26 @@
+[
+  {
+    "locale": "pl",
+    "width": 320,
+    "controlsHeight": 50,
+    "popoverFits": true
+  },
+  {
+    "locale": "pl",
+    "width": 390,
+    "controlsHeight": 50,
+    "popoverFits": true
+  },
+  {
+    "locale": "en",
+    "width": 320,
+    "controlsHeight": 50,
+    "popoverFits": true
+  },
+  {
+    "locale": "en",
+    "width": 390,
+    "controlsHeight": 50,
+    "popoverFits": true
+  }
+]

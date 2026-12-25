@@ -9,12 +9,15 @@ import type {
 } from "@/lib/weather/model";
 import { text, reasons, levelLabel } from "@/lib/weather/copy";
 import { formatTime, localInput, warsawToUtc } from "@/lib/weather/time";
-import { queryForFlight, queryString } from "@/lib/transport/query";
-import { transportPath } from "@/lib/transport/paths";
 import { Reminder } from "./Reminder";
 import { WeatherDetails as Details } from "./WeatherDetails";
 import { Icon } from "./Icon";
-import { scenarioDescription, weatherSymbol } from "@/lib/weather/presentation";
+import {
+  flightOutlook,
+  scenarioDescription,
+  visibilityText,
+  weatherSymbol,
+} from "@/lib/weather/presentation";
 import { Timeline } from "./Timeline";
 import { VisibilityTrend } from "./VisibilityTrend";
 
@@ -146,15 +149,15 @@ export function Dashboard({
   initialTrip: { at: string | null; operation: Operation };
 }) {
   const t = text[locale];
+  const firstTime =
+    initialTrip.at ??
+    new Date(
+      Math.ceil((Date.parse(initial.generatedAt) + 60000) / 3600000) * 3600000,
+    ).toISOString();
   const [snapshot, setSnapshot] = useState(initial);
   const [operation, setOperation] = useState<Operation>(initialTrip.operation);
-  const [input, setInput] = useState(
-    localInput(
-      initialTrip.at ??
-        new Date(Date.parse(initial.generatedAt) + 3 * 3600000).toISOString(),
-    ),
-  );
-  const [selected, setSelected] = useState<string | null>(initialTrip.at);
+  const [input, setInput] = useState(localInput(firstTime));
+  const [selected, setSelected] = useState<string | null>(firstTime);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [shareMessage, setShareMessage] = useState("");
@@ -184,7 +187,7 @@ export function Dashboard({
     // A locale navigation remounts the dashboard.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [locale]);
-  function check(e: React.FormEvent) {
+  function check(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setShareMessage("");
     try {
@@ -196,6 +199,7 @@ export function Dashboard({
       }
       setSelected(at);
       setError("");
+      e.currentTarget.closest("details")?.removeAttribute("open");
       requestAnimationFrame(() =>
         document.getElementById("trip-result")?.focus(),
       );
@@ -235,6 +239,7 @@ export function Dashboard({
       )
     : null;
   const better = improvement(snapshot, operation);
+  const outlook = flightOutlook(slot, operation, locale);
   const currentReasons = [
     ...new Set([
       ...snapshot.current.arrival.reasons,
@@ -296,6 +301,20 @@ export function Dashboard({
   );
   return (
     <>
+      <div className="flight-outlook" aria-live="polite">
+        <p className={`flight-answer signal-${outlook.level ?? "unknown"}`}>
+          <Icon
+            name={
+              outlook.level === 1
+                ? "check"
+                : outlook.level === null
+                  ? "info"
+                  : "warning"
+            }
+          />
+          {outlook.message}
+        </p>
+      </div>
       <Timeline
         periods={snapshot.forecast}
         locale={locale}
@@ -303,6 +322,68 @@ export function Dashboard({
         selected={selected}
         onOperation={chooseOperation}
         onSelect={chooseTimelineTime}
+        controls={
+          <details
+            className="planner flight-time-form"
+            onKeyDown={(event) => {
+              if (event.key === "Escape") {
+                event.currentTarget.open = false;
+                event.currentTarget.querySelector("summary")?.focus();
+              }
+            }}
+          >
+            <summary
+              aria-label={`${t.localTime}: ${formatTime(selected ?? firstTime, locale, true)}`}
+              title={t.localTime}
+            >
+              <Icon name="calendar" />
+              <span>
+                {new Intl.DateTimeFormat(locale === "pl" ? "pl-PL" : "en-GB", {
+                  timeZone: "Europe/Warsaw",
+                  day: "numeric",
+                  month: "short",
+                }).format(new Date(selected ?? firstTime))}
+              </span>
+            </summary>
+            <div className="time-editor">
+              <span id="planner-hint" className="sr-only">
+                {locale === "pl" ? "Czas w Krakowie" : "Kraków local time"}
+              </span>
+              <form action={`/${locale}`} method="get" onSubmit={check}>
+                <input type="hidden" name="operation" value={operation} />
+                <label>
+                  <span id="planner-title" className="sr-only">
+                    {t.planner}
+                  </span>
+                  <input
+                    type="datetime-local"
+                    name="at"
+                    aria-describedby="planner-hint"
+                    aria-invalid={
+                      error === t.invalidTime ||
+                      error === t.pastTime ||
+                      undefined
+                    }
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    required
+                  />
+                </label>
+                <button className="button" aria-label={t.check} title={t.check}>
+                  <span className="planner-action-label">
+                    {locale === "pl" ? "Sprawdź" : "Check"}
+                  </span>
+                  <Icon name="right" />
+                </button>
+              </form>
+              {error && (
+                <p role="status" className="notice">
+                  {error}
+                </p>
+              )}
+            </div>
+          </details>
+        }
       >
         {selected && (
           <section
@@ -314,18 +395,74 @@ export function Dashboard({
           >
             <div className="trip-heading">
               <h3 id="trip-result-title">
-                <Icon name={operation} />
-                {t[operation]} · {formatTime(selected, locale, true)}
+                <span className="selected-operation">
+                  <Icon name={operation} />
+                  {t[operation]}
+                </span>
+                <time dateTime={selected}>
+                  <strong>{formatTime(selected, locale)}</strong>
+                  <span className="selected-date">
+                    {new Intl.DateTimeFormat(
+                      locale === "pl" ? "pl-PL" : "en-GB",
+                      {
+                        timeZone: "Europe/Warsaw",
+                        weekday: "short",
+                        day: "numeric",
+                        month: "short",
+                      },
+                    ).format(new Date(selected))}
+                  </span>
+                </time>
               </h3>
               {slot && (
-                <span className="muted small">
-                  {slot.source === "TAF" ? t.taf : t.model}
-                </span>
+                <details
+                  className="selected-source"
+                  onKeyDown={(event) => {
+                    if (event.key === "Escape") {
+                      event.currentTarget.open = false;
+                      event.currentTarget.querySelector("summary")?.focus();
+                    }
+                  }}
+                >
+                  <summary
+                    aria-label={
+                      locale === "pl"
+                        ? "Źródło danych dla wybranej godziny"
+                        : "Data source for the selected time"
+                    }
+                  >
+                    <Icon name="info" />
+                  </summary>
+                  <div className="selected-source-content">
+                    <p>
+                      <strong>{slot.source === "TAF" ? t.taf : t.model}</strong>
+                    </p>
+                    <p>
+                      {locale === "pl"
+                        ? "Godziny w czasie lokalnym Krakowa."
+                        : "Times are local to Kraków."}
+                    </p>
+                    {ensemble && (
+                      <p>
+                        {locale === "pl"
+                          ? `${ensemble.favourable} z ${ensemble.members} wariantów wskazuje wilgotne powietrze i słaby wiatr. `
+                          : `${ensemble.favourable} of ${ensemble.members} variants indicate humid air and light wind. `}
+                        {t.ensembleNote}
+                      </p>
+                    )}
+                  </div>
+                </details>
               )}
             </div>
+
+            {slot && (
+              <p className="sr-only">
+                {slot.source === "TAF" ? t.taf : t.model}
+              </p>
+            )}
             {slot ? (
               <>
-                <Details conditions={slot.conditions} locale={locale} />
+                <Details conditions={slot.conditions} locale={locale} compact />
                 <ReasonList assessment={slot[operation]} locale={locale} />
                 <Scenarios
                   period={slot}
@@ -333,29 +470,11 @@ export function Dashboard({
                   locale={locale}
                   compact
                 />
-                {ensemble && (
-                  <details className="explanation">
-                    <summary>{t.ensembleTitle}</summary>
-                    <p className="small">
-                      {locale === "pl"
-                        ? `${ensemble.favourable} z ${ensemble.members} wariantów prognozy wskazuje wilgotne powietrze i słaby wiatr blisko tej godziny.`
-                        : `${ensemble.favourable} of ${ensemble.members} forecast variants indicate humid air and light wind near this time.`}{" "}
-                      {t.ensembleNote}
-                    </p>
-                  </details>
-                )}
               </>
             ) : (
               <p>{t.noSlot}</p>
             )}
             <div className="trip-tools">
-              <a
-                className="trip-share"
-                href={`${transportPath(locale)}?${queryString(queryForFlight(selected, operation))}`}
-              >
-                <Icon name="arrival" />
-                {locale === "pl" ? "Sprawdź dojazd" : "Check transport"}
-              </a>
               <button
                 className="trip-share"
                 aria-label={t.share}
@@ -372,7 +491,9 @@ export function Dashboard({
                 }}
               >
                 <Icon name="link" />
-                {locale === "pl" ? "Skopiuj link" : "Copy link"}
+                <span className="sr-only">
+                  {locale === "pl" ? "Skopiuj link" : "Copy link"}
+                </span>
               </button>
               <p role="status" className="small status-message">
                 {shareMessage}
@@ -398,35 +519,6 @@ export function Dashboard({
         </p>
       )}
       <div className="dashboard-top">
-        <section className="planner" aria-labelledby="planner-title">
-          <span id="planner-hint" className="sr-only">
-            {locale === "pl" ? "Czas w Krakowie" : "Kraków local time"}
-          </span>
-          <form onSubmit={check}>
-            <label>
-              <span id="planner-title">{t.planner}</span>
-              <input
-                type="datetime-local"
-                aria-describedby="planner-hint"
-                aria-invalid={
-                  error === t.invalidTime || error === t.pastTime || undefined
-                }
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                required
-              />
-            </label>
-            <button className="button" aria-label={t.check} title={t.check}>
-              <span className="planner-action-label">{t.check}</span>
-              <Icon name="right" />
-            </button>
-          </form>
-          {error && (
-            <p role="status" className="notice">
-              {error}
-            </p>
-          )}
-        </section>
         <section className="current-section" aria-label={t.now}>
           <div className="current-toolbar">
             <details className="current-observation">
@@ -449,14 +541,14 @@ export function Dashboard({
                 {snapshot.observed && (
                   <span className="current-reading muted small">
                     <Icon
+                      weather
                       name={weatherSymbol(snapshot.observed.conditions).icon}
                     />
                     {t.visibility}:{" "}
-                    {snapshot.observed.conditions.visibility === null
-                      ? "—"
-                      : snapshot.observed.conditions.visibility >= 9999
-                        ? "≥ 10 km"
-                        : `${Math.round(snapshot.observed.conditions.visibility)} m`}
+                    {visibilityText(
+                      snapshot.observed.conditions.visibility,
+                      locale,
+                    )}
                   </span>
                 )}
               </summary>
@@ -477,6 +569,22 @@ export function Dashboard({
                   </div>
                 ))}
               </div>
+              <ReasonList
+                assessment={snapshot.current[operation]}
+                codes={currentReasons}
+                locale={locale}
+              />
+              <VisibilityTrend snapshot={snapshot} locale={locale} />
+              {snapshot.fogSignal &&
+                !snapshot.observed?.conditions.weather.some((w) =>
+                  w.includes("FG"),
+                ) && (
+                  <p className="notice">
+                    {snapshot.fogSignal === "increasing"
+                      ? t.fogIncreasing
+                      : t.fogPossible}
+                  </p>
+                )}
             </details>
             <button
               className="button secondary"
@@ -488,22 +596,6 @@ export function Dashboard({
               <Icon name="refresh" />
             </button>
           </div>
-          <ReasonList
-            assessment={snapshot.current[operation]}
-            codes={currentReasons}
-            locale={locale}
-          />
-          <VisibilityTrend snapshot={snapshot} locale={locale} />
-          {snapshot.fogSignal &&
-            !snapshot.observed?.conditions.weather.some((w) =>
-              w.includes("FG"),
-            ) && (
-              <p className="notice">
-                {snapshot.fogSignal === "increasing"
-                  ? t.fogIncreasing
-                  : t.fogPossible}
-              </p>
-            )}
         </section>
       </div>
       <p className="flight-status-link">
@@ -516,6 +608,7 @@ export function Dashboard({
       </p>
       <details className="panel source-panel">
         <summary>{t.sources}</summary>
+
         <details className="forecast-details">
           <summary>
             {t.forecast}{" "}
@@ -544,7 +637,7 @@ export function Dashboard({
         <p className="muted small">{t.rvrNote}</p>
         <p className="muted small">
           {locale === "pl"
-            ? "METAR to pomiar na lotnisku, a TAF to prognoza lotniskowa. TEMPO oznacza okresowe zmiany pogody, BECMG — stopniową zmianę, PROB30/40 — 30% lub 40% szans na dane warunki. Prognoza dla okolicy lotniska pochodzi z Open-Meteo i uzupełnia godziny bez prognozy lotniskowej. Nie zawiera widoczności na pasie ani podstawy chmur."
+            ? "METAR to pomiar na lotnisku, a TAF to prognoza lotniskowa. TEMPO oznacza okresowe zmiany pogody, BECMG to stopniowa zmiana, PROB30/40 oznacza 30% lub 40% szans na dane warunki. Prognoza dla okolicy lotniska pochodzi z Open-Meteo i uzupełnia godziny bez prognozy lotniskowej. Nie zawiera widoczności na pasie ani podstawy chmur."
             : "METAR is an airport measurement and TAF is an airport forecast. TEMPO means temporary weather changes, BECMG a gradual change, and PROB30/40 a 30% or 40% chance of the weather. The forecast for the airport area comes from Open-Meteo and fills hours without an airport forecast. It has no runway visibility or cloud base."}
         </p>
         <details>

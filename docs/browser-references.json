@@ -1,0 +1,357 @@
+{
+  "at": "2026-12-25T17:33:01.426Z",
+  "browser": "159.0.8154.112",
+  "surface": "Google Chrome desktop and mobile viewport",
+  "sources": [
+    {
+      "name": "krk-before",
+      "url": "https://www.krk.flights/pl",
+      "status": 200,
+      "blocked": false,
+      "headings": [
+        "Pogoda w Balicach",
+        "Pogoda godzina po godzinie",
+        "Co oznaczają oceny?",
+        "Przylot",
+        "Odlot",
+        "Odlot",
+        "Odlot"
+      ],
+      "error": null
+    },
+    {
+      "name": "dribbble",
+      "url": "https://dribbble.com/shots/21586778-Weather-Forecast-App-UI",
+      "status": 202,
+      "blocked": true,
+      "headings": [],
+      "error": null
+    },
+    {
+      "name": "behance",
+      "url": null,
+      "status": null,
+      "blocked": true,
+      "headings": [],
+      "error": "page.goto: net::ERR_HTTP_RESPONSE_CODE_FAILURE at https://www.behance.net/search/projects?search=weather%20app\nCall log:\n\u001b[2m  - navigating to \"https://www.behance.net/search/projects?search=weather%20app\", waiting until \"domcontentloaded\"\u001b[22m\n"
+    },
+    {
+      "name": "mobbin",
+      "url": "https://mobbin.com/discover/apps/ios",
+      "status": 200,
+      "blocked": true,
+      "headings": [],
+      "error": null
+    },
+    {
+      "name": "yr",
+      "url": "https://www.yr.no/en/forecast/graph/2-3094802/Poland/Lesser%20Poland%20Voivodeship/Krak%C3%B3w/Krakow",
+      "status": 200,
+      "blocked": false,
+      "headings": [
+        "Krakow",
+        "Current conditions",
+        "Weather forecast for the next 10 days",
+        "Today 25 Dec.",
+        "Saturday 26 Dec.",
+        "Sunday 27 Dec.",
+        "Monday 28 Dec."
+      ],
+      "error": null
+    },
+    {
+      "name": "carrot",
+      "url": "https://www.meetcarrot.com/weather/presskit.html",
+      "status": 200,
+      "blocked": false,
+      "headings": [
+        "Version 6.0 Highlights",
+        "Pricing",
+        "Availability",
+        "Promo Image",
+        "Screenshots",
+        "Downloads",
+        "Awards & Recognition"
+      ],
+      "error": null
+    },
+    {
+      "name": "weather-on-the-way",
+      "url": "https://weatherontheway.app/",
+      "status": 200,
+      "blocked": false,
+      "headings": [
+        "Weather & Conditions On your route",
+        "Weather conditions along YOUR route",
+        "Find the time to leave",
+        "Weather Radar on CarPlay ",
+        "Avoid dangerous crosswind",
+        "Never be surprised by a storm",
+        "Perfect for road trips"
+      ],
+      "error": null
+    },
+    {
+      "name": "flighty",
+      "url": "https://flighty.com/",
+      "status": 200,
+      "blocked": false,
+      "headings": [
+        "Get the truth when you travel",
+        "Everything you’ve ever wanted to know about your flight—and more.",
+        "Import your flights in seconds",
+        "Share your flying with friends and family.",
+        "Look back on your travels with Flighty Passport",
+        "Know what’s happening at any airport. Right now.",
+        "Broadcast any airport meltdown live"
+      ],
+      "error": null
+    },
+    {
+      "name": "flighty-figma",
+      "url": null,
+      "status": null,
+      "blocked": true,
+      "headings": [],
+      "error": "page.goto: net::ERR_FAILED at https://www.figma.com/community/file/1464341207762515914/flighty\nCall log:\n\u001b[2m  - navigating to \"https://www.figma.com/community/file/1464341207762515914/flighty\", waiting until \"domcontentloaded\"\u001b[22m\n"
+    },
+    {
+      "name": "things",
+      "url": "https://culturedcode.com/things/",
+      "status": 200,
+      "blocked": false,
+      "headings": [
+        "Things",
+        "\n\t\t\t\t\t\t\t\n\t\t\t\t\t\t\tSimply Powerful\n\t\t\t\t\t\t",
+        "\n\t\t\t\t\t\t\n\t\t\t\t\t\tGet Things, Get Done\n\t\t\t\t\t",
+        "Mac",
+        "iPhone & Watch",
+        "iPad",
+        "Vision Pro",
+        "\n\t\t\t\t\t\t\n\t\t\t\t\t\tWhat People Are Saying\n\t\t\t\t\t",
+        "\n\t\t\t\t\t\t\n\t\t\t\t\t\tRead All About It\n\t\t\t\t\t",
+        "\n\t\t\t\t\t\t\n\t\t\t\t\t\tThings Newsletter\n\t\t\t\t\t"
+      ],
+      "error": null
+    },
+    {
+      "name": "linear",
+      "url": "https://linear.app/",
+      "status": 200,
+      "blocked": false,
+      "headings": [
+        "Where your teams plan, build, and review software",
+        "Trip summary",
+        "Build on a shared foundation. Structured context for your software factory.",
+        "Intake",
+        "Plan",
+        "Build",
+        "Review",
+        "The best place to build with AI. Start, steer, and review agent work.",
+        "Review more than just code. Understand what’s changed and why.",
+        "Self-driving product operations. Automate recurring workstreams."
+      ],
+      "error": null
+    },
+    {
+      "name": "flight-booking-figma",
+      "url": null,
+      "status": null,
+      "blocked": true,
+      "headings": [],
+      "error": "page.goto: net::ERR_FAILED at https://www.figma.com/community/file/1318078619793614512/flight-booking-flow-ui-kit-and-dribbble-shot\nCall log:\n\u001b[2m  - navigating to \"https://www.figma.com/community/file/1318078619793614512/flight-booking-flow-ui-kit-and-dribbble-shot\", waiting until \"domcontentloaded\"\u001b[22m\n"
+    },
+    {
+      "name": "weather-icons-figma",
+      "url": null,
+      "status": null,
+      "blocked": true,
+      "headings": [],
+      "error": "page.goto: net::ERR_FAILED at https://www.figma.com/community/file/1059229179375580154/weather-icons-kit\nCall log:\n\u001b[2m  - navigating to \"https://www.figma.com/community/file/1059229179375580154/weather-icons-kit\", waiting until \"domcontentloaded\"\u001b[22m\n"
+    },
+    {
+      "name": "weather-glass-figma",
+      "url": null,
+      "status": null,
+      "blocked": true,
+      "headings": [],
+      "error": "page.goto: net::ERR_FAILED at https://www.figma.com/community/file/928608449418810258/glass-morphism-weather-cards\nCall log:\n\u001b[2m  - navigating to \"https://www.figma.com/community/file/928608449418810258/glass-morphism-weather-cards\", waiting until \"domcontentloaded\"\u001b[22m\n"
+    },
+    {
+      "name": "adsense-content",
+      "url": null,
+      "status": null,
+      "blocked": true,
+      "headings": [],
+      "error": "page.goto: net::ERR_CERT_AUTHORITY_INVALID at https://support.google.com/adsense/answer/9335564?hl=pl\nCall log:\n\u001b[2m  - navigating to \"https://support.google.com/adsense/answer/9335564?hl=pl\", waiting until \"domcontentloaded\"\u001b[22m\n"
+    },
+    {
+      "name": "adsense-experience",
+      "url": "https://support.google.com/adsense/answer/10015918?hl=pl",
+      "status": 200,
+      "blocked": false,
+      "headings": [
+        "Zarządzanie witrynami",
+        "Treści i wygoda użytkowników w Google AdSense",
+        "Dodaj wystarczającą ilość niepowtarzalnych treści",
+        "Upewnij się, że strona nie zawiera powielonych treści",
+        "Zadbaj o dobre wrażenia użytkowników dzięki elementom nawigacyjnym",
+        "Prześlij witrynę do sprawdzenia",
+        "Czy to było pomocne?",
+        "Potrzebujesz dodatkowej pomocy?",
+        "Wykonaj te czynności:",
+        "Zarządzanie witrynami"
+      ],
+      "error": null
+    },
+    {
+      "name": "google-thin-content",
+      "url": "https://support.google.com/webmasters/answer/9044175?hl=pl#thin-content&zippy=%2Cma%C5%82o-tre%C5%9Bci-w-dodatku-o-niewielkiej-lub-%C5%BCadnej-warto%C5%9Bci",
+      "status": 200,
+      "blocked": false,
+      "headings": [
+        "Raport Ręczne działania",
+        "Co to jest ręczne działanie?",
+        "Czy względem mojej witryny zostały podjęte jakieś ręczne działania?",
+        "Których stron dotyczy ręczne działanie?",
+        "Jak rozwiązać problem?",
+        "Jak długo potrwa rozpatrywanie prośby?",
+        "Lista ręcznych działań",
+        "Przejmowanie kontroli nad przyciskiem Wstecz",
+        "Zalecane działania:",
+        "Zalecane działania"
+      ],
+      "error": null
+    },
+    {
+      "name": "google-publisher-spam",
+      "url": "https://support.google.com/publisherpolicies/answer/11035931?hl=pl",
+      "status": 200,
+      "blocked": false,
+      "headings": [
+        "Zasady dotyczące spamu w wyszukiwarce Google",
+        "Wskazówki związane z zasadami dotyczącymi spamu w wyszukiwarce Google",
+        "Czy to było pomocne?",
+        "Wymagania i inne standardy",
+        "Na czym polega problem z tym wyborem?",
+        "Przekaż dodatkowe informacje lub sugestie"
+      ],
+      "error": null
+    },
+    {
+      "name": "airly",
+      "url": "https://airly.org/pl/rozwiazania/airly-mobile-apps/",
+      "status": 200,
+      "blocked": false,
+      "headings": [
+        "Aplikacje mobilne Airly",
+        "Bądź na bieżąco z przyszłością monitorowania jakości powietrza"
+      ],
+      "error": null
+    },
+    {
+      "name": "uvlens",
+      "url": null,
+      "status": null,
+      "blocked": true,
+      "headings": [],
+      "error": "page.goto: net::ERR_CERT_AUTHORITY_INVALID at https://www.uvlens.com/\nCall log:\n\u001b[2m  - navigating to \"https://www.uvlens.com/\", waiting until \"domcontentloaded\"\u001b[22m\n"
+    },
+    {
+      "name": "buienalarm",
+      "url": "https://www.buienalarm.nl/",
+      "status": 200,
+      "blocked": false,
+      "headings": [
+        "Laatst bezochte locaties",
+        "Wat doet Buienalarm?",
+        "Wat kun je met Buienalarm?",
+        "Waarom de Buienalarm app downloaden?"
+      ],
+      "error": null
+    },
+    {
+      "name": "yuka",
+      "url": "https://yuka.io/en/",
+      "status": 200,
+      "blocked": false,
+      "headings": [
+        "Make the right choicesfor your health",
+        "A 100% independent project",
+        "No influence from brands",
+        "No ads",
+        "Responsiblefinancing",
+        "Evaluate the qualityof your foods",
+        "Evaluate thequality of yourfoods",
+        "You can also check the quality of your cosmetics!"
+      ],
+      "error": null
+    },
+    {
+      "name": "airly-content",
+      "url": "https://airly.org/pl/rozwiazania/airly-mobile-apps/",
+      "status": 200,
+      "blocked": false,
+      "headings": [
+        "Aplikacje mobilne Airly",
+        "Bądź na bieżąco z przyszłością monitorowania jakości powietrza"
+      ],
+      "error": null
+    },
+    {
+      "name": "buienalarm-forecast",
+      "url": "https://www.buienalarm.nl/nederland/amsterdam/5575",
+      "status": 200,
+      "blocked": false,
+      "headings": [
+        "AmsterdamNederland",
+        "24-uurs verwachting",
+        "14-daagse weersverwachting Amsterdam",
+        "zaterdag 26 december",
+        "zondag 27 december",
+        "maandag 28 december",
+        "dinsdag 29 december",
+        "woensdag 30 december"
+      ],
+      "error": null
+    },
+    {
+      "name": "mobbin-home",
+      "url": "https://mobbin.com/",
+      "status": 200,
+      "blocked": false,
+      "headings": [
+        "Whereteamsand agentsfinddesignsthat work.",
+        "One libraryfor all your needs.",
+        "Give your AI agentsaccess to Mobbin.",
+        "Trusted by teams that build world-class apps.",
+        "Find what works.Design what's next."
+      ],
+      "error": null
+    },
+    {
+      "name": "mobbin-apps",
+      "url": "https://mobbin.com/browse/ios/apps",
+      "status": null,
+      "blocked": true,
+      "headings": [],
+      "error": "page.goto: net::ERR_CERT_AUTHORITY_INVALID at https://mobbin.com/browse/ios/apps\nCall log:\n\u001b[2m  - navigating to \"https://mobbin.com/browse/ios/apps\", waiting until \"domcontentloaded\"\u001b[22m\n"
+    },
+    {
+      "name": "mobbin-explore",
+      "url": "https://mobbin.com/explore",
+      "status": null,
+      "blocked": true,
+      "headings": [],
+      "error": "page.goto: net::ERR_CERT_AUTHORITY_INVALID at https://mobbin.com/explore\nCall log:\n\u001b[2m  - navigating to \"https://mobbin.com/explore\", waiting until \"domcontentloaded\"\u001b[22m\n"
+    },
+    {
+      "name": "mobbin-awards",
+      "url": "https://mobbin.com/awards",
+      "status": 200,
+      "blocked": false,
+      "headings": ["MobbinAwardsThe work we kept coming back to."],
+      "error": null
+    }
+  ]
+}

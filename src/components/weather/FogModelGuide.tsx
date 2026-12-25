@@ -42,7 +42,7 @@ export function FogModelGuide({
             {pl ? "Wilgoci i ochładzania." : "Moisture and cooling."}
           </strong>{" "}
           {pl
-            ? "Sprawdza różnicę między temperaturą a punktem rosy — temperaturą, przy której wilgoć zaczyna się skraplać. Liczy się również to, czy ta różnica maleje."
+            ? "Sprawdza różnicę między temperaturą a punktem rosy, czyli temperaturą, przy której wilgoć zaczyna się skraplać. Liczy się również to, czy ta różnica maleje."
             : "It checks the gap between temperature and dew point, the temperature at which moisture starts to condense. It also considers whether that gap is closing."}
         </li>
         <li>
@@ -152,7 +152,7 @@ export function FogModelGuide({
         <ul>
           <li>
             <a href="https://mesonet.agron.iastate.edu/request/download.phtml">
-              Iowa Environmental Mesonet —{" "}
+              Iowa Environmental Mesonet:{" "}
               {pl
                 ? "archiwum pomiarów lotniskowych"
                 : "airport observation archive"}
@@ -160,7 +160,7 @@ export function FogModelGuide({
           </li>
           <li>
             <a href="https://link.springer.com/article/10.1007/s00704-015-1577-9">
-              {pl ? "Bokwa i in., 2015" : "Bokwa et al., 2015"} —{" "}
+              {pl ? "Bokwa i in., 2015" : "Bokwa et al., 2015"}:{" "}
               {pl
                 ? "teren i miejska wyspa ciepła w Krakowie"
                 : "terrain and Kraków’s urban heat island"}
@@ -168,7 +168,7 @@ export function FogModelGuide({
           </li>
           <li>
             <a href="https://aaqr.org/articles/aaqr-16-12-fog-0581.pdf">
-              Bokwa, Wypych, Hajto, 2018 —{" "}
+              Bokwa, Wypych, Hajto, 2018:{" "}
               {pl
                 ? "mgła na lotnisku i w mieście"
                 : "fog at the airport and in the city"}

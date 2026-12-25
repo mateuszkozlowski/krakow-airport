@@ -7,12 +7,15 @@ import {
   windDescription,
   windSpeed,
   weatherSymbol,
+  flightOutlook,
+  visibilityText,
 } from "../src/lib/weather/presentation";
 import { observation } from "../src/lib/weather/parse";
 import { assess } from "../src/lib/weather/engine";
 import {
   possibleWorsening,
   timelineSegments,
+  timelineReadings,
 } from "../src/lib/weather/timeline";
 import type { Period } from "../src/lib/weather/model";
 
@@ -136,4 +139,71 @@ test("timeline preserves base risk, uncertain scenarios and missing hours", () =
   assert.equal(segments[1].period, null);
   assert.equal(segments[1].start, base.end);
   assert.equal(segments[1].end, later.start);
+});
+
+test("a severe alternative or missing forecast cannot produce a reassuring flight outlook", () => {
+  const conditions = observation(
+    "EPKK 060000Z 00000KT CAVOK 02/01 Q1013",
+    "2026-10-06T00:00:00Z",
+  ).conditions;
+  const base: Period = {
+    start: "2026-10-06T00:00:00Z",
+    end: "2026-10-06T01:00:00Z",
+    conditions,
+    source: "TAF",
+    arrival: assess(conditions, "arrival"),
+    departure: assess(conditions, "departure"),
+    scenarios: [],
+  };
+  assert.equal(flightOutlook(base, "arrival", "pl").level, 1);
+  const fog = { ...conditions, visibility: 300, cavok: false, weather: ["FG"] };
+  base.scenarios.push({
+    kind: "PROB40",
+    probability: 40,
+    conditions: fog,
+    arrival: assess(fog, "arrival"),
+    departure: assess(fog, "departure"),
+  });
+  assert.equal(flightOutlook(base, "arrival", "pl").level, 4);
+  assert(flightOutlook(base, "arrival", "pl").message.includes("może"));
+  assert.equal(
+    base.arrival.level,
+    1,
+    "presentation must preserve the base assessment",
+  );
+  base.scenarios[0].arrival = assess(null, "arrival");
+  assert.equal(flightOutlook(base, "arrival", "en").level, null);
+  assert.equal(flightOutlook(null, "departure", "en").level, null);
+});
+
+test("hour readings preserve partial hours, missing data, and repeated local hours without filling them", () => {
+  const conditions = observation(
+    "EPKK 060000Z 00000KT CAVOK 02/01 Q1013",
+    "2026-10-06T00:00:00Z",
+  ).conditions;
+  const base: Period = {
+    start: "2026-10-25T00:15:00Z",
+    end: "2026-10-25T00:45:00Z",
+    conditions,
+    source: "TAF",
+    arrival: assess(conditions, "arrival"),
+    departure: assess(conditions, "departure"),
+    scenarios: [],
+  };
+  const readings = timelineReadings([
+    base,
+    { ...base, start: "2026-10-25T02:00:00Z", end: "2026-10-25T03:00:00Z" },
+  ]);
+  assert.equal(readings[0].at, Date.parse(base.start));
+  assert.equal(readings[1].at, Date.parse("2026-10-25T01:00:00Z"));
+  assert.equal(readings[1].period, null);
+  assert.equal(readings[2].period?.start, "2026-10-25T02:00:00Z");
+  assert.equal(
+    new Set(readings.map((reading) => reading.at)).size,
+    readings.length,
+  );
+  assert.equal(visibilityText(null, "pl"), "—");
+  assert.equal(visibilityText(300, "pl"), "300 m");
+  assert.equal(visibilityText(1500, "pl"), "1,5 km");
+  assert.equal(visibilityText(9999, "en"), "≥10 km");
 });

@@ -1,0 +1,874 @@
+import type { Locale } from "./weather/model";
+import { guideIds, type GuideId } from "./guide-paths";
+export { guideIds, guidePath, type GuideId } from "./guide-paths";
+
+export const reviewedAt = "2026-12-25";
+export type GuideSection = {
+  id: string;
+  title: string;
+  paragraphs?: string[];
+  steps?: string[];
+  bullets?: string[];
+  table?: { headers: string[]; rows: string[][] };
+  template?: string;
+};
+export type Guide = {
+  id: GuideId;
+  slug: string;
+  title: string;
+  shortTitle: string;
+  description: string;
+  answer: string;
+  minutes: number;
+  sections: GuideSection[];
+  sources: { label: string; href: string }[];
+  related: GuideId[];
+  partner?: boolean;
+};
+
+const eu = {
+  pl: "https://europa.eu/youreurope/citizens/travel/passenger-rights/air/index_pl.htm",
+  en: "https://europa.eu/youreurope/citizens/travel/passenger-rights/air/index_en.htm",
+};
+const rules =
+  "https://eur-lex.europa.eu/legal-content/PL/TXT/?uri=CELEX:32004R0261";
+const authority = "https://pasazerlotniczy.ulc.gov.pl/prawa-pasazera";
+const airport = "https://www.krakowairport.pl/";
+
+export const guides: Record<Locale, Record<GuideId, Guide>> = {
+  pl: {
+    fog: {
+      id: "fog",
+      slug: "mgla-balice",
+      shortTitle: "Mgła w Balicach",
+      title: "Mgła w Balicach. Co sprawdzić przed lotem?",
+      description:
+        "Jak czytać prognozę dla Balic, gdzie sprawdzić swój lot i co zrobić, gdy rano zapowiada się mgła.",
+      answer:
+        "Sprawdź pogodę dla godziny swojego lotu, wiadomości od linii i tablicę lotniska. Dopóki przewoźnik nie poda innych instrukcji, przyjedź na odprawę o zwykłej porze.",
+      minutes: 4,
+      sections: [
+        {
+          id: "przed-wyjazdem",
+          title: "Zanim wyjedziesz na lotnisko",
+          steps: [
+            "Na osi pogody wybierz przylot lub odlot, a potem godzinę z biletu. Po kliknięciu zobaczysz widzialność, chmury i wiatr.",
+            "Sprawdź aplikację linii, SMS-y i e-mail. Numer rezerwacji trzymaj pod ręką.",
+            "Zajrzyj na oficjalną tablicę lotów. Prognoza mówi o warunkach, a przewoźnik o zmianach Twojego połączenia.",
+            "Przygotuj leki, ładowarkę i rzeczy potrzebne podczas dłuższego oczekiwania. Nie wkładaj ich do bagażu rejestrowanego.",
+          ],
+        },
+        {
+          id: "rozne-loty",
+          title: "Dlaczego jeden samolot ląduje, a drugi nie?",
+          paragraphs: [
+            "Znaczenie mają widoczność wzdłuż pasa, wysokość chmur, procedura podejścia, wyposażenie samolotu i uprawnienia załogi. Warunki mogą zmienić się między kolejnymi podejściami.",
+            "Widzialność ogólna w pomiarze METAR i widoczność na pasie, czyli RVR, to różne pomiary. Gdy dostępne jest RVR, pokazujemy je osobno. Sam próg 550 metrów nie rozstrzyga, czy dany samolot wyląduje.",
+          ],
+        },
+        {
+          id: "poprawa",
+          title: "Kiedy mgła ustąpi?",
+          paragraphs: [
+            "Patrz na przebieg kolejnych godzin i możliwe pogorszenia zaznaczone na osi. Źródło danych sprawdzisz pod ikoną informacji obok wybranej godziny.",
+            "Wschód słońca nie oznacza automatycznego końca mgły. Przy słabym wietrze i wilgotnym powietrzu może utrzymać się dłużej. Nawet po poprawie przewoźnicy potrzebują czasu na obsłużenie opóźnionych rejsów.",
+          ],
+        },
+        {
+          id: "ils",
+          title: "Co zmieni nowy ILS?",
+          paragraphs: [
+            "PAŻP zapowiedziała CAT II w pierwszym kwartale 2027, po certyfikacji i spełnieniu wymagań lotniska. Dokładne warunki użytkowania zależą od bieżących procedur. Nowe urządzenie nie usuwa mgły ani wszystkich ograniczeń załóg i samolotów.",
+          ],
+        },
+        {
+          id: "gdy-zmiana",
+          title: "Gdy lot jest opóźniony lub odwołany",
+          paragraphs: [
+            "Zapisz wiadomość z przyczyną i godziną zmiany. Przy dłuższym oczekiwaniu zapytaj linię o posiłki, a jeśli nocleg jest konieczny, o hotel i dojazd. Pogoda nie znosi automatycznie prawa do opieki.",
+            "Jeśli samolot skierowano na inne lotnisko, przed samodzielnym zamówieniem przejazdu zapytaj o transport organizowany przez linię.",
+          ],
+        },
+      ],
+      sources: [
+        { label: "Kraków Airport: tablica lotów", href: airport },
+        {
+          label: "PAŻP: ILS w Krakowie",
+          href: "https://www.pansa.pl/nowy-ils-w-krakowie-uzyskal-dopuszczenie-do-pracy-operacyjnej/",
+        },
+        { label: "UE: prawa pasażera", href: eu.pl },
+      ],
+      related: ["care", "cancelled", "diverted"],
+    },
+    cancelled: {
+      id: "cancelled",
+      slug: "odwolany-lot",
+      shortTitle: "Odwołany lot",
+      title: "Odwołany lot z Balic. Co zrobić po kolei?",
+      description:
+        "Zmiana lotu czy zwrot pieniędzy, opieka podczas oczekiwania i dokumenty do reklamacji po odwołaniu rejsu.",
+      answer:
+        "Wybierz z linią dalszą podróż albo zwrot ceny biletu. Jeśli czekasz na najbliższe połączenie zastępcze, zapytaj o posiłki i potrzebny nocleg. Odszkodowanie sprawdź osobno.",
+      minutes: 5,
+      partner: true,
+      sections: [
+        {
+          id: "pierwsze-kroki",
+          title: "Najpierw zabezpiecz swoją rezerwację",
+          steps: [
+            "Zachowaj wiadomość o odwołaniu, numer lotu i rezerwacji. Zrób zrzut proponowanych połączeń zastępczych.",
+            "Sprawdź aplikację przewoźnika. Równolegle możesz skontaktować się z obsługą na lotnisku, czatem lub infolinią.",
+            "Powiedz, czy chcesz kontynuować podróż. Przed przyjęciem zwrotu sprawdź, co oznacza to dla dalszej obsługi rezerwacji.",
+          ],
+        },
+        {
+          id: "wybor",
+          title: "Zmiana trasy czy zwrot?",
+          paragraphs: [
+            "Przy odwołaniu wybierasz jedną z opcji. Zapytaj o konkretny lot, termin i warunki, zanim potwierdzisz decyzję.",
+          ],
+          table: {
+            headers: ["Opcja", "Kiedy jest przydatna"],
+            rows: [
+              [
+                "Najbliższa możliwa podróż",
+                "Nadal chcesz dotrzeć do celu. Zapytaj o zmianę trasy w porównywalnych warunkach.",
+              ],
+              [
+                "Podróż w późniejszym terminie",
+                "Wolisz lecieć w innym dogodnym dniu, zależnie od dostępności miejsc.",
+              ],
+              [
+                "Zwrot ceny biletu",
+                "Rezygnujesz z odpowiedniej części podróży. Jeśli dalszy lot stracił sens, wyjaśnij też kwestię powrotu do pierwszego miejsca wylotu.",
+              ],
+            ],
+          },
+        },
+        {
+          id: "oczekiwanie",
+          title: "Posiłki i nocleg podczas oczekiwania",
+          paragraphs: [
+            "Jeśli czekasz na podróż zastępczą w najbliższym możliwym terminie, poproś o opiekę odpowiednią do oczekiwania. Może obejmować posiłki, kontakt z bliskimi oraz konieczny hotel z transportem.",
+            "Jeśli linia nie zapewnia pomocy, zachowaj rachunki za konieczne, rozsądne wydatki i opisz próby kontaktu. Nie wybieraj drogiego hotelu lub nowego biletu bez sprawdzenia dostępnych rozwiązań.",
+          ],
+        },
+        {
+          id: "kolejny-lot",
+          title: "Co z kolejnym lotem?",
+          paragraphs: [
+            "Przy lotach na jednej rezerwacji pokaż obsłudze całe połączenie i poproś o dotarcie do miejsca docelowego. Przy osobnych biletach kolejny przewoźnik może stosować zwykłe zasady zmiany lub utraty lotu.",
+            "Jeśli podróż jest częścią imprezy turystycznej, skontaktuj się również z organizatorem. Zanim kupisz coś samodzielnie, sprawdź warunki ubezpieczenia i zakres pomocy.",
+          ],
+        },
+        {
+          id: "reklamacja",
+          title: "Kiedy sprawdzić odszkodowanie?",
+          paragraphs: [
+            "Znaczenie mają przyczyna odwołania, termin powiadomienia i zaproponowana trasa. Powiadomienie co najmniej 14 dni wcześniej zwykle wyłącza ryczałt. Przy krótszym terminie ważne są także godziny zaproponowanego lotu.",
+            "Pogoda uniemożliwiająca lot może być nadzwyczajną okolicznością. Linia powinna wykazać jej wpływ i podjęte środki. Wniosek możesz złożyć bezpośrednio u przewoźnika, bez prowizji pośrednika.",
+          ],
+        },
+      ],
+      sources: [
+        { label: "UE: odwołany lot", href: eu.pl },
+        { label: "Rozporządzenie 261/2004, art. 5, 8 i 9", href: rules },
+        { label: "ULC: prawa pasażera", href: authority },
+      ],
+      related: ["care", "rights", "diverted"],
+    },
+    delay: {
+      id: "delay",
+      slug: "opozniony-lot",
+      shortTitle: "Opóźniony lot",
+      title: "Opóźniony lot. Kiedy posiłek, zwrot i odszkodowanie?",
+      description:
+        "Co zrobić po opóźnieniu wylotu z Balic i dlaczego czas startu oraz opóźnienie przylotu mają różne znaczenie.",
+      answer:
+        "Na odprawę przyjedź według instrukcji linii i godziny na bilecie. Przy dłuższym oczekiwaniu zapytaj o opiekę. Dla odszkodowania liczy się przede wszystkim opóźnienie dotarcia do celu.",
+      minutes: 4,
+      partner: true,
+      sections: [
+        {
+          id: "odprawa",
+          title: "Czy mogę przyjechać później?",
+          paragraphs: [
+            "Samo przesunięcie godziny startu nie przesuwa automatycznie odprawy ani zamknięcia bramki. Stosuj się do wiadomości przewoźnika. Jeśli nie podał nowych instrukcji, zachowaj pierwotny plan przyjazdu.",
+            "Po kontroli bezpieczeństwa obserwuj tablice i aplikację. Prognozowana godzina może przesunąć się ponownie, także na wcześniejszą.",
+          ],
+        },
+        {
+          id: "opieka",
+          title: "Od kiedy zapytać o posiłki?",
+          table: {
+            headers: ["Rodzaj lotu", "Opóźnienie wylotu"],
+            rows: [
+              ["Do 1500 km", "Co najmniej 2 godziny"],
+              [
+                "W UE powyżej 1500 km oraz inne od 1500 do 3500 km",
+                "Co najmniej 3 godziny",
+              ],
+              ["Pozostałe loty", "Co najmniej 4 godziny"],
+            ],
+          },
+          paragraphs: [
+            "Posiłki i napoje powinny odpowiadać czasowi oczekiwania. Przy wylocie przełożonym co najmniej na następny dzień i koniecznym noclegu zapytaj również o hotel oraz transport. Opieka przysługuje także podczas zakłóceń pogodowych.",
+          ],
+        },
+        {
+          id: "piec-godzin",
+          title: "Gdy czekasz co najmniej 5 godzin",
+          paragraphs: [
+            "Możesz zrezygnować z podróży i żądać zwrotu odpowiednich części biletu. Jeżeli wykonana część podróży straciła sens, w określonych przypadkach dochodzi powrót do pierwszego miejsca wylotu.",
+            "Samo opóźnienie nie daje automatycznie takiego samego wyboru zmiany trasy jak odwołanie lotu. Jeśli nadal chcesz lecieć, ustal z linią dostępne opcje przed zakupem kolejnego biletu.",
+          ],
+        },
+        {
+          id: "przylot",
+          title: "Dla odszkodowania ważny jest przylot",
+          paragraphs: [
+            "Dotarcie do końcowego miejsca podróży co najmniej 3 godziny później może dawać prawo do ryczałtu. Warto zapisać godzinę otwarcia drzwi samolotu po przylocie. Przy przesiadce na jednej rezerwacji znaczenie ma końcowy cel.",
+            "Kwota zależy od trasy, a uprawnienie od przyczyny i okoliczności. Nie każde trzygodzinne opóźnienie oznacza wypłatę. W reklamacji poproś linię o konkretną przyczynę zakłócenia.",
+          ],
+        },
+        {
+          id: "dokumenty",
+          title: "Co zachować?",
+          bullets: [
+            "Potwierdzenie rezerwacji i kartę pokładową.",
+            "Wiadomości o zmianach i odpowiedzi obsługi.",
+            "Rachunki za konieczne wydatki.",
+            "Planowaną oraz rzeczywistą godzinę dotarcia do celu.",
+          ],
+        },
+      ],
+      sources: [
+        { label: "UE: opóźnienia lotów", href: eu.pl },
+        { label: "Rozporządzenie 261/2004, art. 6 i 9", href: rules },
+      ],
+      related: ["care", "rights", "cancelled"],
+    },
+    diverted: {
+      id: "diverted",
+      slug: "przekierowany-lot",
+      shortTitle: "Przekierowanie lotu",
+      title: "Lot do Balic przekierowany do Katowic. Co dalej?",
+      description:
+        "Gdzie pytać o przejazd do Krakowa, co ustalić przed zamówieniem transportu i jak udokumentować dodatkowe koszty.",
+      answer:
+        "Po lądowaniu sprawdź instrukcje załogi i przewoźnika. Zapytaj, dokąd linia organizuje transport i skąd odjeżdża. Przed zamówieniem przejazdu na własną rękę ustal zasady zwrotu kosztów.",
+      minutes: 4,
+      sections: [
+        {
+          id: "po-ladowaniu",
+          title: "Najpierw uzyskaj konkretną informację",
+          steps: [
+            "Sprawdź SMS, aplikację i komunikaty po wyjściu z samolotu. Zapisz informację o lotnisku oraz godzinie przylotu.",
+            "Zapytaj przedstawiciela linii, czy jedziesz do Balic, centrum Krakowa czy innego uzgodnionego miejsca.",
+            "Ustal punkt zbiórki, godzinę odjazdu i sposób przewozu bagażu. Jeśli podróżujesz z dzieckiem lub potrzebujesz asysty, powiedz o tym od razu.",
+          ],
+        },
+        {
+          id: "transport",
+          title: "Kto odpowiada za przejazd?",
+          paragraphs: [
+            "Jeśli linia kieruje Cię na inne lotnisko obsługujące to samo miasto lub region, przepisy przewidują koszt przewozu do pierwotnie zarezerwowanego lotniska albo innego bliskiego miejsca uzgodnionego z pasażerem.",
+            "Balice i Pyrzowice leżą w różnych miastach. Nie zakładaj automatycznie, że każdy przejazd między nimi podlega tej samej regule. Poproś przewoźnika o sposób wykonania dalszej podróży zgodnie z rezerwacją i pisemne potwierdzenie ustaleń.",
+          ],
+        },
+        {
+          id: "samodzielnie",
+          title: "Gdy chcesz zorganizować przejazd samodzielnie",
+          paragraphs: [
+            "Zanim zamówisz taksówkę, zapytaj linię, czy zapewni przejazd i w jakim czasie. Zachowaj odpowiedź lub ślad próby kontaktu. Ustal, czy akceptuje transport na własną rękę i jaki koszt uzna.",
+            "Jeśli musisz podjąć decyzję bez odpowiedzi, wybierz rozsądne rozwiązanie i zachowaj rachunek z trasą, datą oraz kwotą. Sam rachunek nie przesądza jeszcze o zwrocie dowolnego wydatku.",
+          ],
+        },
+        {
+          id: "kolejny-etap",
+          title: "Co z bagażem i dalszą rezerwacją?",
+          paragraphs: [
+            "Zapytaj, gdzie odbierzesz bagaż i czy jedzie z Tobą. Nie opuszczaj strefy odbioru bez wyjaśnienia, co zrobić z bagażem, który nie dotarł. Jego brak zgłoś obsłudze bagażowej.",
+            "Powiadom hotel, osobę odbierającą lub kolejnego przewoźnika o zmianie. Jeśli samochód czeka na parkingu w Balicach, uwzględnij to przy ustalaniu końca przejazdu z linią.",
+          ],
+        },
+        {
+          id: "reklamacja",
+          title: "Jak opisać sytuację w reklamacji?",
+          bullets: [
+            "Podaj planowane i rzeczywiste lotnisko przylotu.",
+            "Opisz zaoferowany transport oraz próby kontaktu z linią.",
+            "Dołącz rachunki i godzinę dotarcia do uzgodnionego celu.",
+            "Oddziel żądanie zwrotu wydatków od pytania o odszkodowanie ryczałtowe.",
+          ],
+        },
+      ],
+      sources: [
+        { label: "UE: prawa pasażera", href: eu.pl },
+        { label: "Rozporządzenie 261/2004, art. 8 ust. 3", href: rules },
+        { label: "ULC: prawa pasażera", href: authority },
+      ],
+      related: ["care", "rights", "fog"],
+    },
+    care: {
+      id: "care",
+      slug: "hotel-i-posilki",
+      shortTitle: "Hotel i posiłki",
+      title: "Hotel, posiłki i transport przy zakłóceniu lotu",
+      description:
+        "Kiedy zapytać linię o pomoc, co zrobić bez vouchera i jak zachować dokumenty potrzebne do zwrotu wydatków.",
+      answer:
+        "O pomoc poproś przewoźnika, który obsługuje lot. Przy odpowiednio długim oczekiwaniu przysługują posiłki i napoje, a przy koniecznym noclegu również hotel z transportem. Dotyczy to także złej pogody.",
+      minutes: 4,
+      sections: [
+        {
+          id: "kiedy",
+          title: "Kiedy przysługuje opieka?",
+          paragraphs: [
+            "Przy opóźnieniu wylotu progi wynoszą 2 godziny do 1500 km, 3 godziny dla lotów w UE ponad 1500 km oraz pozostałych 1500–3500 km, a 4 godziny dla pozostałych tras. Przy odwołaniu i oczekiwaniu na najbliższą podróż zastępczą poproś o opiekę od razu.",
+            "Hotel przysługuje, gdy nocleg staje się konieczny w sytuacji objętej prawem do opieki. Przy opóźnieniu oznacza to spodziewany wylot co najmniej następnego dnia. Z hotelem wiąże się transport między lotniskiem a zakwaterowaniem.",
+          ],
+        },
+        {
+          id: "pytania",
+          title: "O co zapytać obsługę?",
+          bullets: [
+            "Gdzie otrzymam posiłek lub voucher i gdzie można go wykorzystać?",
+            "Czy linia rezerwuje hotel, czy mam znaleźć go samodzielnie?",
+            "Skąd odjeżdża transport i kiedy odbędzie się powrót na lotnisko?",
+            "Jak zgłosić konieczne wydatki, jeśli pomoc nie zostanie zapewniona?",
+          ],
+        },
+        {
+          id: "bez-pomocy",
+          title: "Gdy linia nie zapewnia pomocy",
+          paragraphs: [
+            "Zachowaj wiadomości i ślad próby kontaktu. Jeśli musisz samodzielnie kupić posiłek lub nocleg, wybieraj rzeczy potrzebne i proporcjonalne do oczekiwania. Zachowaj szczegółowe rachunki, nie tylko potwierdzenie płatności kartą.",
+            "Rozdziel na rachunkach wydatki prywatne od koniecznych kosztów. Drogi posiłek, alkohol lub hotel znacznie powyżej dostępnego standardu mogą utrudnić odzyskanie pełnej kwoty.",
+          ],
+        },
+        {
+          id: "decyzja",
+          title: "Twoja dalsza decyzja ma znaczenie",
+          paragraphs: [
+            "Po przyjęciu zwrotu albo wyborze lotu w późniejszym dogodnym terminie prawo do opieki podczas dalszego pobytu może się skończyć. Zapytaj o to przed potwierdzeniem rozwiązania.",
+            "Przy podróży z osobą wymagającą asysty, dzieckiem lub lekami wymagającymi przechowywania zgłoś potrzebę od razu. Nie czekaj z ważną informacją do przydzielania noclegów.",
+          ],
+        },
+        {
+          id: "zwrot",
+          title: "Jak złożyć wniosek o zwrot?",
+          steps: [
+            "Skorzystaj z formularza reklamacji przewoźnika i wybierz kategorię dodatkowych wydatków.",
+            "Podaj lot, rezerwację, czas oczekiwania i informację, jakiej pomocy nie otrzymałeś.",
+            "Wypisz wydatki z kwotami i dołącz rachunki. Zachowaj kopię wysłanego formularza.",
+          ],
+        },
+      ],
+      sources: [
+        { label: "UE: pomoc i opieka", href: eu.pl },
+        { label: "Rozporządzenie 261/2004, art. 6 i 9", href: rules },
+      ],
+      related: ["delay", "cancelled", "rights"],
+    },
+    rights: {
+      id: "rights",
+      slug: "prawa-pasazera",
+      shortTitle: "Odszkodowanie i reklamacja",
+      title: "Odszkodowanie za lot. Jak sprawdzić i złożyć reklamację?",
+      description:
+        "Kwoty 250, 400 i 600 euro, wpływ pogody, bezpłatna reklamacja do linii i koszty zlecenia sprawy pośrednikowi.",
+      answer:
+        "Reklamację możesz złożyć samodzielnie u linii, bez prowizji. Odszkodowanie zależy od przyczyny zakłócenia i przebiegu podróży. Zwrot biletu oraz opieka to osobne uprawnienia.",
+      minutes: 5,
+      partner: true,
+      sections: [
+        {
+          id: "kiedy",
+          title: "Kiedy sprawdzić prawo do odszkodowania?",
+          paragraphs: [
+            "Przy opóźnieniu dotarcia do końcowego celu co najmniej 3 godziny, odwołaniu lotu albo odmowie wejścia na pokład. Dla odwołania znaczenie ma również termin powiadomienia i zaproponowana podróż zastępcza.",
+            "Przepisy UE obejmują wyloty z Krakowa, także liniami spoza UE. Przy locie do UE z państwa trzeciego znaczenie ma również przewoźnik. Przy przesiadkach sprawdź całą rezerwację, nie tylko jeden odcinek.",
+          ],
+        },
+        {
+          id: "kwoty",
+          title: "Ile wynosi ryczałt?",
+          table: {
+            headers: ["Trasa", "Podstawowa kwota"],
+            rows: [
+              ["Do 1500 km", "250 EUR"],
+              ["W UE ponad 1500 km; inne loty 1500–3500 km", "400 EUR"],
+              ["Pozostałe loty ponad 3500 km", "600 EUR"],
+            ],
+          },
+          paragraphs: [
+            "W określonych sytuacjach kwota może być obniżona. Dla ostatniej grupy przy opóźnieniu przylotu od 3 do 4 godzin może wynosić 300 EUR. Kwota ryczałtu nie jest ceną biletu ani zwrotem rachunków za hotel.",
+          ],
+        },
+        {
+          id: "pogoda",
+          title: "Czy mgła wyklucza wypłatę?",
+          paragraphs: [
+            "Warunki pogodowe uniemożliwiające wykonanie lotu mogą stanowić nadzwyczajną okoliczność. Linia powinna wykazać ich wpływ i podjęcie racjonalnych środków. Samo hasło „pogoda” ani kolor na naszej osi nie rozstrzygają sprawy.",
+            "Nawet jeśli ryczałt nie przysługuje, nadal mogą przysługiwać posiłki, konieczny nocleg, zwrot biletu lub zmiana trasy na zasadach właściwych dla Twojej sytuacji.",
+          ],
+        },
+        {
+          id: "samodzielnie",
+          title: "Złóż reklamację bezpośrednio do linii",
+          steps: [
+            "Otwórz oficjalny formularz przewoźnika obsługującego lot. Nie musisz płacić pośrednikowi za samo złożenie reklamacji.",
+            "Podaj numer rezerwacji, lot, datę, trasę i rzeczywistą godzinę dotarcia do celu. Opisz, czego żądasz.",
+            "Dołącz potwierdzenie rezerwacji, komunikaty oraz rachunki, jeśli ubiegasz się o zwrot wydatków.",
+            "Zachowaj numer sprawy i odpowiedź. Jeśli spór pozostaje nierozwiązany, sprawdź drogę postępowania u Rzecznika Praw Pasażerów lub właściwego organu.",
+          ],
+        },
+        {
+          id: "wzor",
+          title: "Krótki wzór wiadomości",
+          paragraphs: [
+            "Uzupełnij nawiasy i usuń fragmenty, które nie dotyczą Twojej sytuacji. Nie wpisuj danych płatniczych do narzędzi innych niż formularz przewoźnika.",
+          ],
+          template:
+            "Dzień dobry,\n\nreklamacja dotyczy lotu [numer] z [data], na trasie [trasa], rezerwacja [numer]. Lot został [opóźniony / odwołany]. Do miejsca docelowego dotarłem/am o [godzina], zamiast o [godzina planowana].\n\nProszę o wskazanie konkretnej przyczyny zakłócenia i rozpatrzenie mojego żądania [odszkodowania na podstawie rozporządzenia 261/2004 / zwrotu udokumentowanych wydatków w kwocie ...].\n\nW załączeniu: [rezerwacja, komunikaty, rachunki].\nProszę o odpowiedź i numer sprawy.",
+        },
+      ],
+      sources: [
+        { label: "UE: prawa pasażerów linii lotniczych", href: eu.pl },
+        { label: "Rozporządzenie 261/2004", href: rules },
+        { label: "ULC: prawa pasażera", href: authority },
+      ],
+      related: ["care", "delay", "cancelled"],
+    },
+  },
+  en: {
+    fog: {
+      id: "fog",
+      slug: "fog-at-krakow-airport",
+      shortTitle: "Fog at Kraków Airport",
+      title: "Fog at Kraków Airport. What should you check?",
+      description:
+        "How to read the airport forecast, check your flight and prepare for a foggy morning at Kraków Airport.",
+      answer:
+        "Check the weather for your flight time, your airline messages and the airport board. Unless the airline gives different instructions, arrive for check-in at the usual time.",
+      minutes: 4,
+      sections: [
+        {
+          id: "before-you-leave",
+          title: "Before leaving for the airport",
+          steps: [
+            "Choose arrival or departure on the weather timeline, then the time on your ticket. Select a time to see visibility, clouds and wind.",
+            "Check your airline app, text messages and email. Keep your booking reference available.",
+            "Check the official airport flight board. The forecast describes conditions; the airline confirms changes to your flight.",
+            "Keep medication, a charger and essentials for a longer wait in your cabin bag.",
+          ],
+        },
+        {
+          id: "different-flights",
+          title: "Why can one aircraft land while another cannot?",
+          paragraphs: [
+            "Runway visibility, cloud height, the approach procedure, aircraft equipment and crew qualifications all matter. Conditions can change between approaches.",
+            "General visibility in a METAR and runway visual range, or RVR, are different measurements. We show RVR separately when it is available. A general visibility threshold of 550 metres cannot decide whether a particular aircraft will land.",
+          ],
+        },
+        {
+          id: "improvement",
+          title: "When will the fog clear?",
+          paragraphs: [
+            "Look at the coming hours and the possible deteriorations marked on the timeline. The information icon beside the selected time shows the data source.",
+            "Sunrise does not automatically clear fog. Light winds and moist air can keep it in place. Airlines may also need time to work through delayed services after conditions improve.",
+          ],
+        },
+        {
+          id: "ils",
+          title: "What changes with the new ILS?",
+          paragraphs: [
+            "PANSA announced a plan for CAT II in the first quarter of 2027, following certification and airport requirements. Availability depends on current procedures. New equipment does not remove fog or all aircraft and crew limitations.",
+          ],
+        },
+        {
+          id: "disruption",
+          title: "If your flight is delayed or cancelled",
+          paragraphs: [
+            "Save the message explaining the change and its time. For a longer wait, ask the airline about meals and, if an overnight stay is necessary, a hotel and transport. Weather does not automatically remove care rights.",
+            "If your flight lands at another airport, ask about airline-arranged transport before booking your own journey.",
+          ],
+        },
+      ],
+      sources: [
+        { label: "Kraków Airport: flight board", href: airport },
+        {
+          label: "PANSA: Kraków ILS",
+          href: "https://www.pansa.pl/nowy-ils-w-krakowie-uzyskal-dopuszczenie-do-pracy-operacyjnej/",
+        },
+        { label: "EU passenger rights", href: eu.en },
+      ],
+      related: ["care", "cancelled", "diverted"],
+    },
+    cancelled: {
+      id: "cancelled",
+      slug: "cancelled-flight",
+      shortTitle: "Cancelled flight",
+      title: "Flight cancelled at Kraków Airport. What next?",
+      description:
+        "Choosing rerouting or a refund, getting care during the wait and keeping the documents needed for a claim.",
+      answer:
+        "Choose onward travel or reimbursement with your airline. If you are waiting for the earliest replacement journey, ask about meals and any necessary overnight stay. Check compensation separately.",
+      minutes: 5,
+      partner: true,
+      sections: [
+        {
+          id: "first-steps",
+          title: "Start with your booking",
+          steps: [
+            "Save the cancellation message, flight number and booking reference. Capture the replacement options offered.",
+            "Check the airline app. You can also contact its airport staff, chat or phone service.",
+            "Tell the airline whether you still want to travel. Before accepting a refund, understand what that means for the rest of your booking.",
+          ],
+        },
+        {
+          id: "choice",
+          title: "Rerouting or a refund?",
+          paragraphs: [
+            "For a cancellation, choose one of the available remedies. Ask for the actual route, date and conditions before confirming.",
+          ],
+          table: {
+            headers: ["Option", "When it helps"],
+            rows: [
+              [
+                "Travel at the earliest opportunity",
+                "You still want to reach your destination. Ask about rerouting under comparable transport conditions.",
+              ],
+              [
+                "Travel on a later date",
+                "You prefer another convenient date, subject to seat availability.",
+              ],
+              [
+                "Ticket reimbursement",
+                "You give up the relevant part of your journey. If the trip no longer serves its purpose, also ask about returning to your first departure point.",
+              ],
+            ],
+          },
+        },
+        {
+          id: "waiting",
+          title: "Meals and a hotel while you wait",
+          paragraphs: [
+            "If you are waiting for rerouting at the earliest opportunity, request care appropriate to the wait. This can include meals, communication facilities and a necessary hotel with transfers.",
+            "If help is not provided, keep receipts for necessary, reasonable expenses and a record of attempts to contact the airline. Check the available options before paying for an expensive hotel or a new ticket yourself.",
+          ],
+        },
+        {
+          id: "connection",
+          title: "What about a connecting flight?",
+          paragraphs: [
+            "For flights on one booking, show the airline the whole itinerary and ask to reach the final destination. If you have separate tickets, the next airline may apply its usual change or missed-flight conditions.",
+            "If the flight is part of a package holiday, also contact the organiser. Check insurance and assistance arrangements before booking something yourself.",
+          ],
+        },
+        {
+          id: "claim",
+          title: "When should you check compensation?",
+          paragraphs: [
+            "The cause, notice period and replacement itinerary matter. At least 14 days' notice usually rules out fixed compensation. With shorter notice, the times of the alternative flight also matter.",
+            "Weather preventing the flight can be an extraordinary circumstance. The airline must demonstrate its effect and the reasonable measures taken. You can submit a claim directly to the airline without an intermediary's commission.",
+          ],
+        },
+      ],
+      sources: [
+        { label: "EU: cancelled flights", href: eu.en },
+        {
+          label: "Regulation 261/2004, Articles 5, 8 and 9",
+          href: "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32004R0261",
+        },
+        { label: "Polish Civil Aviation Authority", href: authority },
+      ],
+      related: ["care", "rights", "diverted"],
+    },
+    delay: {
+      id: "delay",
+      slug: "delayed-flight",
+      shortTitle: "Delayed flight",
+      title: "Delayed flight. Meals, refunds and compensation",
+      description:
+        "What to do when a flight from Kraków is late and why departure delay and arrival delay mean different things for your rights.",
+      answer:
+        "Arrive for check-in according to your airline's instructions and the time on your ticket. Ask about care during a longer wait. For compensation, the delay at your final destination is what matters.",
+      minutes: 4,
+      partner: true,
+      sections: [
+        {
+          id: "check-in",
+          title: "Can you arrive at the airport later?",
+          paragraphs: [
+            "A later take-off time does not automatically move check-in or gate closing. Follow airline messages. Without different instructions, keep your original airport arrival plan.",
+            "After security, watch the boards and app. The estimated time can change again, including becoming earlier.",
+          ],
+        },
+        {
+          id: "care",
+          title: "When should you ask about meals?",
+          table: {
+            headers: ["Flight", "Departure delay"],
+            rows: [
+              ["Up to 1500 km", "At least 2 hours"],
+              [
+                "Within the EU over 1500 km, and other flights of 1500–3500 km",
+                "At least 3 hours",
+              ],
+              ["Other flights", "At least 4 hours"],
+            ],
+          },
+          paragraphs: [
+            "Meals and refreshments should be reasonable for the wait. If departure is expected at least the following day and an overnight stay is necessary, also ask about a hotel and transfers. Care rights apply during weather disruption too.",
+          ],
+        },
+        {
+          id: "five-hours",
+          title: "After at least 5 hours",
+          paragraphs: [
+            "You may abandon the journey and request reimbursement of the relevant ticket parts. If the completed part no longer serves the trip's purpose, a return to the first departure point can also apply.",
+            "A delay alone does not automatically give the same rerouting choice as a cancellation. If you still want to travel, agree the available options with the airline before purchasing another ticket.",
+          ],
+        },
+        {
+          id: "arrival",
+          title: "Compensation depends on arrival delay",
+          paragraphs: [
+            "Reaching your final destination at least 3 hours late can qualify for fixed compensation. Record when an aircraft door opens on arrival. For a connecting itinerary on one booking, look at the final destination.",
+            "The amount depends on the route; eligibility depends on the cause and circumstances. Not every three-hour delay qualifies. Ask the airline to give a specific reason in its response.",
+          ],
+        },
+        {
+          id: "documents",
+          title: "What should you keep?",
+          bullets: [
+            "Your booking confirmation and boarding pass.",
+            "Change notifications and staff responses.",
+            "Receipts for necessary expenses.",
+            "Scheduled and actual arrival times at your destination.",
+          ],
+        },
+      ],
+      sources: [
+        { label: "EU: delayed flights", href: eu.en },
+        {
+          label: "Regulation 261/2004, Articles 6 and 9",
+          href: "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32004R0261",
+        },
+      ],
+      related: ["care", "rights", "cancelled"],
+    },
+    diverted: {
+      id: "diverted",
+      slug: "diverted-flight",
+      shortTitle: "Diverted flight",
+      title: "Kraków flight diverted to Katowice. What next?",
+      description:
+        "Who to ask about onward travel to Kraków, what to agree before booking transport and which documents to keep.",
+      answer:
+        "After landing, check crew and airline instructions. Ask where the airline's transport goes and where it leaves from. Before booking your own journey, establish the expense reimbursement arrangements.",
+      minutes: 4,
+      sections: [
+        {
+          id: "after-landing",
+          title: "Get specific instructions first",
+          steps: [
+            "Check texts, the airline app and announcements. Record the arrival airport and time.",
+            "Ask whether transport is going to Kraków Airport, central Kraków or another agreed destination.",
+            "Confirm the meeting point, departure time and baggage arrangements. Tell staff promptly if you have a child or require assistance.",
+          ],
+        },
+        {
+          id: "transport",
+          title: "Who arranges the transfer?",
+          paragraphs: [
+            "If the airline sends you to another airport serving the same city or region, the rules provide for the cost of transport to the airport originally booked or another nearby destination agreed with you.",
+            "Kraków and Katowice airports are in different cities. Do not assume that every transfer between them follows that same rule. Ask the airline how it will complete your booked journey and request written confirmation.",
+          ],
+        },
+        {
+          id: "your-own",
+          title: "If you want to arrange transport yourself",
+          paragraphs: [
+            "Before booking a taxi, ask whether the airline will provide transport and when. Keep the reply or a record of contact attempts. Ask whether it agrees to you travelling independently and what cost it accepts.",
+            "If you must decide without a reply, choose a reasonable option and keep a receipt showing the route, date and amount. A receipt alone does not guarantee repayment of any expense.",
+          ],
+        },
+        {
+          id: "baggage",
+          title: "Baggage and the rest of your journey",
+          paragraphs: [
+            "Confirm where you collect your bags and whether they travel with you. If a bag has not arrived, speak to baggage services before leaving the reclaim area.",
+            "Notify your hotel, the person meeting you or your next transport operator. If your car is parked at Kraków Airport, mention that when agreeing the transfer destination.",
+          ],
+        },
+        {
+          id: "claim",
+          title: "What to put in a complaint",
+          bullets: [
+            "The booked and actual arrival airports.",
+            "The transport offered and your attempts to contact the airline.",
+            "Receipts and the time you reached the agreed destination.",
+            "Separate expense reimbursement from any fixed-compensation request.",
+          ],
+        },
+      ],
+      sources: [
+        { label: "EU passenger rights", href: eu.en },
+        {
+          label: "Regulation 261/2004, Article 8(3)",
+          href: "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32004R0261",
+        },
+      ],
+      related: ["care", "rights", "fog"],
+    },
+    care: {
+      id: "care",
+      slug: "hotel-and-meals",
+      shortTitle: "Hotels and meals",
+      title: "Hotels, meals and transfers during flight disruption",
+      description:
+        "When to request airline assistance, what to do without a voucher and which receipts to keep for expenses.",
+      answer:
+        "Ask the operating airline for help. During qualifying waits you are entitled to meals and refreshments; a necessary overnight stay can also include a hotel and transfers. Weather disruption does not automatically remove these rights.",
+      minutes: 4,
+      sections: [
+        {
+          id: "when",
+          title: "When does care apply?",
+          paragraphs: [
+            "For departure delays, the thresholds are 2 hours up to 1500 km, 3 hours for intra-EU flights over 1500 km and other flights of 1500–3500 km, and 4 hours for other routes. After a cancellation, ask about care while waiting for rerouting at the earliest opportunity.",
+            "A hotel applies when an overnight stay becomes necessary in a situation covered by care rights. For a delay, the expected departure must be at least the following day. The hotel arrangement includes transport between the airport and accommodation.",
+          ],
+        },
+        {
+          id: "questions",
+          title: "What should you ask staff?",
+          bullets: [
+            "Where can I get a meal or voucher, and where is it accepted?",
+            "Will the airline book a hotel, or should I find one?",
+            "Where does the transfer leave, and when will it return to the airport?",
+            "How do I claim necessary expenses if assistance is not provided?",
+          ],
+        },
+        {
+          id: "without-help",
+          title: "If the airline provides no assistance",
+          paragraphs: [
+            "Keep messages and a record of contact attempts. If you must pay for a meal or accommodation yourself, keep the costs necessary and reasonable for the wait. Save itemised receipts, not only card-payment confirmations.",
+            "Separate personal purchases from necessary expenses. Expensive meals, alcohol or accommodation far above the available standard may make full reimbursement harder.",
+          ],
+        },
+        {
+          id: "your-choice",
+          title: "Your onward choice matters",
+          paragraphs: [
+            "After accepting reimbursement or choosing to travel later at your convenience, care during the rest of your stay may end. Ask before confirming that choice.",
+            "Tell staff promptly about assistance needs, children or medication requiring storage. Raise important needs before hotel rooms are assigned.",
+          ],
+        },
+        {
+          id: "expenses",
+          title: "How to request expense reimbursement",
+          steps: [
+            "Use the operating airline's complaint form and select additional expenses.",
+            "Give the flight, booking, waiting time and the assistance you did not receive.",
+            "List each expense and attach its receipt. Keep a copy of the submitted form.",
+          ],
+        },
+      ],
+      sources: [
+        { label: "EU: care and assistance", href: eu.en },
+        {
+          label: "Regulation 261/2004, Articles 6 and 9",
+          href: "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32004R0261",
+        },
+      ],
+      related: ["delay", "cancelled", "rights"],
+    },
+    rights: {
+      id: "rights",
+      slug: "passenger-rights",
+      shortTitle: "Compensation and claims",
+      title: "Flight compensation. How to check and submit a claim",
+      description:
+        "The EUR 250, 400 and 600 amounts, weather exceptions, direct airline claims and the cost of using a claims service.",
+      answer:
+        "You can complain directly to the airline without paying an intermediary's commission. Compensation depends on the cause and the journey. Ticket reimbursement and care are separate rights.",
+      minutes: 5,
+      partner: true,
+      sections: [
+        {
+          id: "eligibility",
+          title: "When should you check eligibility?",
+          paragraphs: [
+            "After reaching your final destination at least 3 hours late, a flight cancellation or denied boarding. For a cancellation, the notice period and the replacement journey also matter.",
+            "EU rules cover departures from Kraków, including airlines based outside the EU. For a flight into the EU from a third country, the operating airline matters too. Check the complete booking for connecting journeys.",
+          ],
+        },
+        {
+          id: "amounts",
+          title: "How much is fixed compensation?",
+          table: {
+            headers: ["Route", "Basic amount"],
+            rows: [
+              ["Up to 1500 km", "EUR 250"],
+              [
+                "Within the EU over 1500 km; other flights of 1500–3500 km",
+                "EUR 400",
+              ],
+              ["Other flights over 3500 km", "EUR 600"],
+            ],
+          },
+          paragraphs: [
+            "The amount can be reduced in specified circumstances. In the last group, an arrival delay of 3–4 hours can mean EUR 300. Fixed compensation is separate from the ticket price and reimbursement of hotel receipts.",
+          ],
+        },
+        {
+          id: "weather",
+          title: "Does fog rule out compensation?",
+          paragraphs: [
+            "Weather preventing the flight can be an extraordinary circumstance. The airline must demonstrate its effect and the reasonable measures taken. A generic weather explanation or a colour on our timeline does not decide the claim.",
+            "Even when fixed compensation does not apply, meals, a necessary hotel, reimbursement or rerouting may remain available under the rules for your situation.",
+          ],
+        },
+        {
+          id: "direct",
+          title: "Complain directly to the airline",
+          steps: [
+            "Use the operating airline's official claim form. You do not need to pay a claims service to submit the complaint.",
+            "Give the booking reference, flight, date, route and actual arrival time. Explain what you are requesting.",
+            "Attach the booking, airline messages and receipts if claiming expenses.",
+            "Keep the case number and reply. If unresolved, check the relevant dispute-resolution body or enforcement authority.",
+          ],
+        },
+        {
+          id: "template",
+          title: "A short message template",
+          paragraphs: [
+            "Fill in the brackets and remove anything that does not apply. Enter payment details only in the airline's own form when required.",
+          ],
+          template:
+            "Hello,\n\nMy complaint concerns flight [number] on [date], from [origin] to [destination], booking [reference]. The flight was [delayed / cancelled]. I reached my final destination at [actual time], instead of [scheduled time].\n\nPlease explain the specific cause of the disruption and consider my request for [compensation under Regulation 261/2004 / reimbursement of documented expenses totalling ...].\n\nAttached: [booking, airline messages, receipts].\nPlease provide a response and a case reference.",
+        },
+      ],
+      sources: [
+        { label: "EU air passenger rights", href: eu.en },
+        {
+          label: "Regulation 261/2004",
+          href: "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32004R0261",
+        },
+        { label: "Polish Civil Aviation Authority", href: authority },
+      ],
+      related: ["care", "delay", "cancelled"],
+    },
+  },
+};
+
+export function guideBySlug(locale: Locale, slug: string) {
+  return guideIds
+    .map((id) => guides[locale][id])
+    .find((guide) => guide.slug === slug);
+}

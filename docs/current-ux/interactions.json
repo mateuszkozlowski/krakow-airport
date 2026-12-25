@@ -1,0 +1,66 @@
+{
+  "at": "2026-12-25T18:38:07.482Z",
+  "origin": "http://127.0.0.1:3040",
+  "browser": "159.0.8154.112",
+  "fixtureOnlyInBrowser": true,
+  "semanticColors": true,
+  "arrivalDeparture": true,
+  "unknownAndGaps": true,
+  "dst": true,
+  "empty": true,
+  "share": true,
+  "calendarDownload": true,
+  "templateCopy": true,
+  "sourcePopoverEscape": true,
+  "results": [
+    {
+      "locale": "pl",
+      "width": 320,
+      "overflow": false,
+      "hoverDelta": 0
+    },
+    {
+      "locale": "pl",
+      "width": 390,
+      "overflow": false,
+      "hoverDelta": 0
+    },
+    {
+      "locale": "pl",
+      "width": 768,
+      "overflow": false,
+      "hoverDelta": 0
+    },
+    {
+      "locale": "pl",
+      "width": 1440,
+      "overflow": false,
+      "hoverDelta": 0
+    },
+    {
+      "locale": "en",
+      "width": 320,
+      "overflow": false,
+      "hoverDelta": 0
+    },
+    {
+      "locale": "en",
+      "width": 390,
+      "overflow": false,
+      "hoverDelta": 0
+    },
+    {
+      "locale": "en",
+      "width": 768,
+      "overflow": false,
+      "hoverDelta": 0
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "overflow": false,
+      "hoverDelta": 0
+    }
+  ],
+  "errors": []
+}

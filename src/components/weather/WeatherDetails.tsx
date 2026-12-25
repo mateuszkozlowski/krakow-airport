@@ -5,54 +5,78 @@ import {
   runwayVisibility,
   windDescription,
   windSpeed,
+  visibilityText,
 } from "@/lib/weather/presentation";
 import { Icon } from "./Icon";
+
+function Value({ value, compact }: { value: string; compact: boolean }) {
+  const parts = compact ? /^(.*) (km\/h|km|m)$/.exec(value) : null;
+  return parts ? (
+    <>
+      <span className="metric-number">{parts[1]}</span>{" "}
+      <span className="metric-unit">{parts[2]}</span>
+    </>
+  ) : (
+    value
+  );
+}
 
 export function WeatherDetails({
   conditions: c,
   locale,
+  compact = false,
 }: {
   conditions: Conditions;
   locale: Locale;
+  compact?: boolean;
 }) {
   const t = text[locale];
   return (
-    <dl className="weather-values">
+    <dl className={`weather-values${compact ? " weather-values-compact" : ""}`}>
       <div>
-        <dt>
+        <dt title={t.visibility}>
           <Icon name="visibility" />
-          {t.visibility}
+          <span className={compact ? "sr-only" : undefined}>
+            {t.visibility}
+          </span>
         </dt>
         <dd>
-          {c.visibility === null
-            ? "—"
-            : c.visibility >= 9999
-              ? "≥ 10 km"
-              : `${Math.round(c.visibility)} m`}
+          <Value
+            value={visibilityText(c.visibility, locale)}
+            compact={compact}
+          />
         </dd>
       </div>
       <div>
-        <dt>
+        <dt title={t.ceiling}>
           <Icon name="cloud" />
-          {t.ceiling}
+          <span className={compact ? "sr-only" : undefined}>{t.ceiling}</span>
         </dt>
         <dd
           className={
-            c.ceiling === null && c.cavok ? "weather-description" : undefined
+            !compact && c.ceiling === null && c.cavok
+              ? "weather-description"
+              : undefined
           }
+          title={c.ceiling === null && c.cavok ? t.noLowCloud : undefined}
         >
-          {c.ceiling === null
-            ? c.cavok
-              ? t.noLowCloud
-              : "—"
-            : `${Math.round(c.ceiling * 0.3048)} m`}
+          <Value
+            compact={compact}
+            value={
+              c.ceiling === null
+                ? c.cavok && !compact
+                  ? t.noLowCloud
+                  : "—"
+                : `${Math.round(c.ceiling * 0.3048)} m`
+            }
+          />
         </dd>
         <span className="metric-note">
           {c.ceiling === null ? (c.cavok ? "" : t.notReported) : t.aboveGround}
         </span>
       </div>
       <div>
-        <dt>
+        <dt title={t.wind}>
           <Icon
             name={
               c.wind?.variable ||
@@ -62,9 +86,14 @@ export function WeatherDetails({
                 : "wind"
             }
           />
-          {t.wind}
+          <span className={compact ? "sr-only" : undefined}>{t.wind}</span>
         </dt>
-        <dd>{c.wind ? windSpeed(c.wind.speed) : "—"}</dd>
+        <dd>
+          <Value
+            value={c.wind ? windSpeed(c.wind.speed) : "—"}
+            compact={compact}
+          />
+        </dd>
         <span className="metric-note">
           {windDescription(c.wind, locale)}
           {c.wind?.gust ? ` · ${t.gusts} ${windSpeed(c.wind.gust)}` : ""}

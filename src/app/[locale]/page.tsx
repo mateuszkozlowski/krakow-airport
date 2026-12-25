@@ -3,6 +3,10 @@ import { getWeather } from "@/lib/weather/service";
 import { Dashboard } from "@/components/weather/Dashboard";
 import { seo } from "@/lib/seo";
 import { text } from "@/lib/weather/copy";
+import { GuideList } from "@/components/guides/GuideList";
+import { guidePath } from "@/lib/guides";
+import Link from "next/link";
+import { warsawToUtc } from "@/lib/weather/time";
 export async function generateMetadata({
   params,
 }: {
@@ -30,7 +34,7 @@ export default async function WeatherPage({
   if (locale !== "pl" && locale !== "en") notFound();
   const snapshot = await getWeather();
   const query = await searchParams;
-  const at =
+  let at =
     typeof query.at === "string" &&
     /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?Z$/.test(
       query.at,
@@ -38,6 +42,17 @@ export default async function WeatherPage({
     Number.isFinite(Date.parse(query.at))
       ? new Date(query.at).toISOString()
       : null;
+  if (
+    !at &&
+    typeof query.at === "string" &&
+    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(query.at)
+  ) {
+    try {
+      at = warsawToUtc(query.at);
+    } catch {
+      /* A missing or repeated local time cannot select a forecast. */
+    }
+  }
   const operation = query.operation === "arrival" ? "arrival" : "departure";
   return (
     <>
@@ -50,6 +65,21 @@ export default async function WeatherPage({
         locale={locale}
         initialTrip={{ at, operation }}
       />
+      <section className="home-guides" aria-labelledby="home-guides-title">
+        <div className="home-guides-heading">
+          <h2 id="home-guides-title">
+            {locale === "pl" ? "Zmiana planów?" : "Plans changed?"}
+          </h2>
+          <Link href={guidePath(locale)}>
+            {locale === "pl" ? "Wszystkie poradniki" : "All guides"} ↗
+          </Link>
+        </div>
+        <GuideList
+          locale={locale}
+          ids={["cancelled", "care", "rights"]}
+          compact
+        />
+      </section>
     </>
   );
 }

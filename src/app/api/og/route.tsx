@@ -6,7 +6,7 @@ export const runtime = "nodejs";
 export async function GET(request: Request) {
   const locale =
     new URL(request.url).searchParams.get("lang") === "en" ? "en" : "pl";
-  if (new URL(request.url).searchParams.get("topic") === "transport") {
+  if (new URL(request.url).searchParams.get("topic") === "guides") {
     const pl = locale === "pl";
     return new ImageResponse(
       <div
@@ -25,17 +25,19 @@ export async function GET(request: Request) {
           KRK.flights · KRAKÓW BALICE
         </div>
         <div style={{ display: "flex", fontSize: 64, fontWeight: 700 }}>
-          {pl ? "Dojazd do i z lotniska" : "Kraków Airport transport"}
+          {pl
+            ? "Przed lotem i po zmianie planów"
+            : "Before flying and when plans change"}
         </div>
         <div style={{ display: "flex", fontSize: 29 }}>
           {pl
-            ? "Pociągi · autobusy · dalsza podróż"
-            : "Trains · buses · onward connections"}
+            ? "Mgła · opóźnienie · odwołanie lotu"
+            : "Fog · delays · cancelled flights"}
         </div>
         <div style={{ display: "flex", fontSize: 24, color: "#c4d6e5" }}>
           {pl
-            ? "Przylot w nocy? Odlot o 6 rano?"
-            : "Landing late? Flying at 6 am?"}
+            ? "Poradniki dla pasażerów z Balic"
+            : "Guides for Kraków Airport passengers"}
         </div>
       </div>,
       {

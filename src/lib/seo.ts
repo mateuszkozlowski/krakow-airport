@@ -6,7 +6,7 @@ export function seo(
   title: string,
   description: string,
   paths: { pl: string; en: string },
-  imageTopic?: "transport",
+  imageTopic?: "guides",
 ): Metadata {
   return {
     title,

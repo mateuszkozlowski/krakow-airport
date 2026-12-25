@@ -14,13 +14,13 @@ Node 20.9+ (zalecany Node 22/24), `npm ci`, `npm run dev`. Do produkcji: `npm ru
 - Redis jest opcjonalny dla wyświetlania pogody: `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, wyłącznie prywatne nazwy. Bez Redis działa pamięć podręczna procesu; historia i push wymagają trwałego magazynu. Błędy zapisu cache nie kasują świeżych danych.
 - Minima ostrzegawcze są konfigurowalne: `AIRPORT_ARRIVAL_RVR_ADVISORY_M` (domyślnie 550), `AIRPORT_DEPARTURE_RVR_ADVISORY_M` (300), `AIRPORT_CEILING_ADVISORY_FT` (200), `AIRPORT_RUNWAY_TRUE_HEADING` (78). To wskazówki pogodowe, nie zatwierdzone minima lotu. Nie przełączać CAT II przed potwierdzeniem bieżących procedur i certyfikacji.
 
-## Dojazd do i z lotniska
+## Poradniki i afiliacja
 
-Rozkłady KMŁ, ZTP i FlixBusa nie wymagają kluczy. Build pobiera bieżące GTFS; po wdrożeniu nowe wersje zapisują się w istniejącym Redis, a osobny dzienny cron `/api/transport/refresh` o 05:15 UTC wymaga `CRON_SECRET`. Brak konfiguracji Redis nie blokuje datowanego zestawu z builda, lecz utrudnia trwałe aktualizacje między instancjami. Nie oferujemy rozkładów niesprawdzonych od ponad siedmiu dni.
+Indeks: `/pl/poradniki`, `/en/guides`. Dane redakcyjne są w `src/lib/guides.ts`, lekkie mapowanie ścieżek w `guide-paths.ts`, link AirHelp w `partners.ts`. Umowy i naliczanie prowizji trzeba potwierdzić w panelu partnera; odpowiedź HTTP nie potwierdza konwersji. Kliknięcie może wywołać zdarzenie GA4 `affiliate_click` z partnerem, miejscem linku i językiem, bez godziny lotu lub danych pasażera. Nie dodano kodu AdSense ani identyfikatora reklamowego.
 
-Opcjonalny prywatny `PLK_API_KEY` uzupełnia pociągi o opóźnienia po aktywacji u PLK. Nie używać nazwy `NEXT_PUBLIC_*`. Błąd aktywacji zachowuje godzinę z rozkładu i nie staje się opóźnieniem zero. Globalna blokada ogranicza odświeżanie do jednej próby na trzy minuty. Nie trzeba ponownie wdrażać kodu po przyjęciu już ustawionego klucza przez PLK.
+Moduł dojazdu, API GTFS i jego cron usunięto. Stare adresy kierują do odpowiedniego poradnika lub indeksu. Build nie pobiera już rozkładów i nie potrzebuje `PLK_API_KEY`.
 
-Reguły połączeń, licencje, ograniczenia danych i zapas zależny od pogody opisano w [dokumentacji dojazdu](docs/airport-transport.md).
+Właściciel zlecił publikację linków przy zachowaniu obecnych planów i konfiguracji dostawców. Nie zmieniano ich automatycznie. Warunki komercyjnego korzystania z Open-Meteo i hostingu nadal wymagają osobnego rozstrzygnięcia zgodnie z sekcją o danych pogodowych. Nie traktować tego wdrożenia jako potwierdzenia zgodności planów z afiliacją.
 
 ## Historia i powiadomienia
 

@@ -3,10 +3,6 @@
     {
       "path": "/api/weather/collect",
       "schedule": "0 18 * * *"
-    },
-    {
-      "path": "/api/transport/refresh",
-      "schedule": "15 5 * * *"
     }
   ]
 }

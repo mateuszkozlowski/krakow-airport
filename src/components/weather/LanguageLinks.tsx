@@ -6,7 +6,10 @@ export function LanguageLinks() {
   const { language, setLanguage } = useLanguage();
   const pathname = usePathname() ?? `/${language}`;
   return (
-    <nav aria-label={language === "pl" ? "Język" : "Language"}>
+    <nav
+      className="language-links"
+      aria-label={language === "pl" ? "Język" : "Language"}
+    >
       {(["pl", "en"] as const).map((locale) => (
         <a
           key={locale}

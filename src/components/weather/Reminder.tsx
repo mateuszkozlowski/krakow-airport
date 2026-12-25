@@ -146,7 +146,7 @@ export function Reminder({
   return (
     <details className="reminder">
       <summary>
-        <Icon name="calendar" />
+        <Icon name={compact ? "bell" : "calendar"} />
         {compact ? (locale === "pl" ? "Przypomnij mi" : "Remind me") : t.remind}
       </summary>
       <button
