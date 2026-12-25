@@ -34,7 +34,7 @@ Kontakt i prywatność zawierają zweryfikowany `hi@mateuszkozlowski.xyz`, opró
 
 ## Weryfikacja
 
-107 testów obejmuje dotychczasowy model, parser, czas, źródła, poradniki sześć przypadków współdzielonej blokady przewijania i 17 przypadków doboru poradnika przy utrudnieniach. ESLint, TypeScript i produkcyjny build przechodzą.
+107 testów obejmuje dotychczasowy model, parser, czas, źródła, poradniki, sześć przypadków współdzielonej blokady przewijania i 17 przypadków doboru poradnika przy utrudnieniach. ESLint, TypeScript i produkcyjny build przechodzą.
 
 Chrome 159 sprawdził wszystkie 24 adresy sitemap przy 320, 390 i 1440 px: status 200, jedno H1, tytuł, canonical, wzajemne języki, działające cele popoverów, brak akordeonów i poziomego przepełnienia. Osobna macierz łączy wszystkie pięć ocen z czterema bieżącymi scenami w dwóch rozmiarach. Pomiar rzeczywistych pikseli pod tekstem dał minimum 3,78:1 dla dużego komunikatu i 5,08:1 dla małej nawigacji. Wiersz lokalizacji ma zerową różnicę środka i lewej krawędzi względem wspólnych prowadnic. Kontrole dotyku objęły anulowanie i zamykanie gestem, fokus, Escape, przewijanie, formularz czasu bez JavaScriptu, rzeczywisty plik ICS i schowek. Nie wykonywano zapisów powiadomień.
 

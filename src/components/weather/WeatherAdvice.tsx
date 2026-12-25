@@ -35,8 +35,8 @@ export function WeatherAdvice({
             ? `Możliwe utrudnienia od ${formatTime(advice.at, locale, true)}.`
             : `Disruption possible from ${formatTime(advice.at, locale, true)}.`
         : locale === "pl"
-          ? `Możliwe utrudnienia o ${formatTime(advice.at, locale, true)}.`
-          : `Disruption possible at ${formatTime(advice.at, locale, true)}.`;
+          ? `Możliwe utrudnienia: ${formatTime(advice.at, locale, true)}.`
+          : `Possible disruption: ${formatTime(advice.at, locale, true)}.`;
 
   const linkLabel =
     advice.guide === "fog"
