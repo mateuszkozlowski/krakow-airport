@@ -80,9 +80,14 @@ const config: NextConfig = {
         ],
       },
       {
-        // Same names after an update, so keep these short and refresh them
-        // in the background.
-        source: "/claude-preview/:file(.*\\.(?:js|css|webp|jpg))",
+        // Revalidate scripts after ten minutes; versioned scene URLs load updates immediately.
+        source: "/claude-preview/:file(.*\\.js)",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=600, must-revalidate" },
+        ],
+      },
+      {
+        source: "/claude-preview/:file(.*\\.(?:css|webp|jpg))",
         headers: [
           {
             key: "Cache-Control",

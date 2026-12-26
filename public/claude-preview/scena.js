@@ -82,7 +82,7 @@ const LF=`precision highp float;varying vec3 vc;varying float vb,vh,vm;void main
  float r=length(p),k=vh;float core=smoothstep(k*1.25,k*.55,r),g=exp(-r*r*7.)*.34+exp(-r*3.4)*.10*(1.-r);vec3 c=vc*g+mix(vc,vec3(1.,.95,.82),vc.g>.9&&vc.r<.5?.28:.55)*core;gl_FragColor=vec4(c*vb*step(r,1.),0.);}`;
 // obróbka obrazu: bufor -> dwie poświaty -> krzywa filmowa, miękkość, winieta, nieruchome ziarno
 const BL=`precision highp float;uniform sampler2D S;uniform vec2 d,r;uniform float th;void main(){vec2 u=gl_FragCoord.xy*r;vec3 c=vec3(0.);float s=0.;for(int i=-4;i<=4;i++){float f=float(i),w=exp(-f*f*.13);vec3 k=texture2D(S,u+d*f).rgb;if(th>0.)k*=smoothstep(th,1.02,max(k.r,max(k.g,k.b)));c+=k*w;s+=w;}gl_FragColor=vec4(c/s,1.);}`;
-const CP=`precision highp float;uniform sampler2D S,P,Q;uniform vec2 r;uniform float px,day,fog,Y,afog,arain,asnow,acloud,astrength,atravel,atime;
+const CP=`precision highp float;uniform sampler2D S,P,Q;uniform vec2 r;uniform float px,day,fog,Y,afog,arain,asnow,acloud,astorm,astrength,atravel,atime;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float v(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
 void main(){vec2 u=gl_FragCoord.xy*r,o=u-.5;float e=dot(o,o),far=exp(-abs((1.-u.y)-Y)*13.);vec2 a=r*px*(.42+1.1*e+.40*far);
@@ -90,14 +90,20 @@ void main(){vec2 u=gl_FragCoord.xy*r,o=u-.5;float e=dot(o,o),far=exp(-abs((1.-u.
  c=mix(c,b,.52);vec3 p=texture2D(P,u).rgb,q=texture2D(Q,u).rgb;float n=1.-day;c+=p*mix(.10,.42,n)+q*vec3(1.,.86,.70)*mix(.05,.55+.35*fog,n);
  vec3 f=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);c=mix(c,f,.36);c=c/(1.+max(c-.88,0.)*.25);
  // A soft passing bank illustrates the selected alternative, not a local measurement.
- float top=1.-u.y,bank=smoothstep(-.14,.20,u.x-(1.14-atravel*1.65)+(v(vec2(u.x*4.,top*5.))-.5)*.12);
- float horizon=exp(-abs(top-Y)*3.2),sky=1.-smoothstep(Y-.18,Y+.08,top);
- float fxalpha=astrength*bank;c=mix(c,c*vec3(.76,.80,.85),fxalpha*acloud*sky);
- vec3 mist=mix(vec3(.18,.22,.28),vec3(.71,.75,.77),day);
- c=mix(c,mist,fxalpha*afog*horizon*.92);
- vec2 pix=gl_FragCoord.xy/max(px,1.);vec2 rainuv=vec2((pix.x+pix.y*.11)/18.,(pix.y+atime*140.)/110.);
- vec2 rc=floor(rainuv),rf=fract(rainuv);float drop=step(.73,h(rc))*(1.-smoothstep(.0,.06,abs(rf.x-.5)))*smoothstep(.0,.3,rf.y)*(1.-smoothstep(.55,.75,rf.y));
- c+=vec3(.48,.57,.65)*drop*fxalpha*arain*.22;
+ float top=1.-u.y;
+ vec2 vap=vec2(u.x*5.-atravel*1.2,top*6.);
+ float billow=.55*v(vap)+.45*v(vap*2.1+3.);
+ float bank=smoothstep(-.20,.16,u.x-(1.16-atravel*1.72)+(billow-.5)*.34);
+ float horizon=exp(-abs(top-Y)*2.7),sky=1.-smoothstep(Y-.18,Y+.08,top);
+ float fxalpha=astrength*bank;c=mix(c,c*vec3(.70,.75,.81),fxalpha*acloud*sky*(.55+billow*.65));
+ vec3 mist=mix(vec3(.18,.22,.28),vec3(.71,.75,.77),day)*(.84+.32*billow);
+ c=mix(c,mist,clamp(fxalpha*afog*horizon*1.45,0.,.82));
+ // One brief glow suggests a forecast thunderstorm, never a measured strike.
+ float flashAlt=max(0.,1.-abs(atime-4.4)*7.);
+ c+=vec3(.18,.20,.25)*flashAlt*fxalpha*astorm*sky;
+ vec2 pix=gl_FragCoord.xy/max(px,1.);vec2 rainuv=vec2((pix.x+pix.y*.27)/14.,(pix.y+atime*220.)/110.);
+ vec2 rc=floor(rainuv),rf=fract(rainuv);float drop=step(.58,h(rc))*(1.-smoothstep(.0,.10,abs(rf.x-.5)))*smoothstep(.0,.3,rf.y)*(1.-smoothstep(.55,.75,rf.y));
+ c+=vec3(.48,.57,.65)*drop*fxalpha*arain*.48;
  vec2 snuv=(pix+vec2(atime*3.,atime*22.))/31.;vec2 snc=floor(snuv),snf=fract(snuv)-vec2(h(snc+3.),h(snc+9.));
  float flake=step(.75,h(snc+7.))*(1.-smoothstep(.015,.065,length(snf)));c+=vec3(.85,.90,.96)*flake*fxalpha*asnow*.34;
  float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,.89);c+=vec3(-.004,.001,.010)*(1.-smoothstep(0.,.35,l))+vec3(.012,.004,-.010)*smoothstep(.55,1.,l)*day;c=c*.982+.008;
@@ -157,7 +163,7 @@ class Scena{constructor(cv,base=''){this.cv=cv;const g=this.g=cv.getContext('web
   const d=(v)=>Math.max(1,Math.round(v)),w1=d(w/2),h1=d(h/2),w2=d(w/9),h2=d(h/9),A=this.rtg(1,w1,h1),B=this.rtg(2,w1,h1),C=this.rtg(3,w2,h2),E=this.rtg(4,w2,h2);
   pass(this.bl,A.f,w1,h1,[['S',s0.t]],{d:[1.3/w1,0],r:[1/w1,1/h1],th:.52+.36*s.day});pass(this.bl,B.f,w1,h1,[['S',A.t]],{d:[0,1.3/h1],r:[1/w1,1/h1],th:0});
   pass(this.bl,C.f,w2,h2,[['S',B.t]],{d:[1.5/w2,0],r:[1/w2,1/h2],th:0});pass(this.bl,E.f,w2,h2,[['S',C.t]],{d:[0,1.5/h2],r:[1/w2,1/h2],th:0});
-  const fx=alt&&alt.mode!=='becmg'?alt:null;pass(this.cp,null,W,Hh,[['S',s0.t],['P',B.t],['Q',E.t]],{r:[1/W,1/Hh],px,day:s.day,fog:Math.min(1,780/V),Y:G.y,afog:fx?.fog||0,arain:fx?.rain||0,asnow:fx?.snow||0,acloud:fx?.cloud||0,astrength:(progress?.strength||0)*(fx?.mode==='prob'?.72:1),atravel:progress?.travel||0,atime:alt?.age||0});g.activeTexture(g.TEXTURE0)}
+  const fx=alt&&alt.mode!=='becmg'?alt:null;pass(this.cp,null,W,Hh,[['S',s0.t],['P',B.t],['Q',E.t]],{r:[1/W,1/Hh],px,day:s.day,fog:Math.min(1,780/V),Y:G.y,afog:fx?.fog||0,arain:fx?.rain||0,asnow:fx?.snow||0,acloud:fx?.cloud||0,astorm:fx?.storm||0,astrength:(progress?.strength||0)*(fx?.mode==='prob'?.72:1),atravel:progress?.travel||0,atime:alt?.age||0});g.activeTexture(g.TEXTURE0)}
  at(D){const g=this.gt||this.geo;return g.y*this.cv.clientHeight+g.h*g.f/D}}
 window.Scena=Scena;window.slonce=sun;
 })();
