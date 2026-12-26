@@ -33,7 +33,6 @@ export function Timeline({
   operation,
   selected,
   selectedLevel,
-  initialView,
   onOperation,
   onSelect,
   controls,
@@ -47,7 +46,6 @@ export function Timeline({
   operation: Operation;
   selected: string | null;
   selectedLevel?: Level | null;
-  initialView?: string | null;
   onOperation: (operation: Operation) => void;
   onSelect: (at: string) => void;
   controls?: ReactNode;
@@ -74,7 +72,6 @@ export function Timeline({
   const [keyboardAt, setKeyboardAt] = useState<string | null>(null);
   const duration = Math.max(end - start, 1);
   const scroll = useRef<HTMLDivElement>(null);
-  const overviewPositioned = useRef<Operation | null>(null);
   const [edges, setEdges] = useState<{
     left: boolean;
     right: boolean;
@@ -118,6 +115,10 @@ export function Timeline({
   }, [updateEdges]);
   useEffect(() => {
     const node = scroll.current;
+    if (node && !selected) {
+      node.scrollLeft = 0;
+      return;
+    }
     const chosen = node?.querySelector<HTMLButtonElement>(
       "button[aria-pressed=true]",
     );
@@ -133,23 +134,6 @@ export function Timeline({
         behavior: "auto",
       });
   }, [selected, start]);
-  useEffect(() => {
-    const node = scroll.current;
-    if (!node || !initialView || overviewPositioned.current === operation)
-      return;
-    overviewPositioned.current = operation;
-    if (selected) return;
-    const width =
-      (node.firstElementChild as HTMLElement | null)?.offsetWidth ?? 0;
-    node.scrollTo({
-      left: Math.max(
-        0,
-        ((Date.parse(initialView) - start) / duration) * width -
-          node.clientWidth / 3,
-      ),
-      behavior: "auto",
-    });
-  }, [initialView, operation, selected, start, duration]);
   const move = (direction: number) => {
     const node = scroll.current;
     if (node)
@@ -187,6 +171,12 @@ export function Timeline({
     firstVisibleDate === lastVisibleDate
       ? firstVisibleDate
       : `${firstVisibleDate} – ${lastVisibleDate}`;
+  const modelVisible = periods.some(
+    (period) =>
+      period.source === "model" &&
+      Date.parse(period.start) < (edges.until ?? start) &&
+      Date.parse(period.end) > (edges.at ?? start),
+  );
   const timeWithZone = new Intl.DateTimeFormat(
     locale === "pl" ? "pl-PL" : "en-GB",
     {
@@ -699,7 +689,7 @@ export function Timeline({
                 </div>
               </div>
             </div>
-            {sourceChange && (
+            {sourceChange && modelVisible && (
               <p className="timeline-source-note">
                 {locale === "pl"
                   ? "Prognoza lotniskowa do"
@@ -707,8 +697,8 @@ export function Timeline({
                 <strong>{formatTime(sourceChange.start, locale, true)}</strong>
                 {". "}
                 {locale === "pl"
-                  ? "Dalej: model dla okolicy, bez wysokości chmur. Zmiana źródła nie oznacza poprawy pogody."
-                  : "Beyond this: an area model without cloud-base data. A change of source does not establish improving weather."}
+                  ? "Dalej: model dla okolicy, bez danych o chmurach."
+                  : "Beyond this: area model, cloud base unavailable."}
               </p>
             )}
             {segments.some((s) => s.period === null) && (

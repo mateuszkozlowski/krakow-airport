@@ -1,8 +1,8 @@
 {
   "date": "2026-12-26",
-  "candidate": "Selected forecast synthesis, removed calendar/share controls, shared freshness guard",
+  "candidate": "Current airport weather by default, explicit selected forecast and return to Now",
   "browser": "Chrome159",
-  "unitTests": 168,
+  "unitTests": 193,
   "lint": "pass",
   "productionBuildAndTypes": "pass",
   "sizes": [
@@ -13,8 +13,8 @@
   ],
   "weatherScenes": 8,
   "syntheticWeatherOnlyInIsolatedBrowser": true,
-  "screenshots": "Current scenario-summary candidate, mobile375 and desktop1440, browser-only synthetic forecast",
-  "publicReleaseProof": "/workspace/output/krk-context-review/implementation/release.json",
+  "screenshots": "Final local production build: PL375 and1440 current mode; browser-only controlled weather",
+  "publicReleaseProof": "/workspace/output/krk-current-mode/release.json",
   "fullReports": [
     "/workspace/output/krk-final-audit/",
     "/workspace/output/krk-lines/",
@@ -24,5 +24,8 @@
   "physicalIPhoneTested": false,
   "humanPassengerStudy": false,
   "providerPlansChanged": false,
-  "adsenseSubmissionMade": false
+  "adsenseSubmissionMade": false,
+  "currentModeLocaleViewportCases": 4,
+  "currentForecastReturnTransitions": 8,
+  "finalClosureCases": 2
 }

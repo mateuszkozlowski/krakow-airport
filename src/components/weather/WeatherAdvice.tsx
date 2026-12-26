@@ -2,6 +2,7 @@ import { TripLink } from "@/components/site/TripLink";
 import { guidePath } from "@/lib/guide-paths";
 import { weatherAdvice } from "@/lib/weather/advice";
 import type {
+  Conditions,
   Level,
   Locale,
   Operation,
@@ -18,6 +19,7 @@ export function WeatherAdvice({
   locale,
   period,
   level,
+  currentConditions,
 }: {
   snapshot: Snapshot;
   operation: Operation;
@@ -26,15 +28,23 @@ export function WeatherAdvice({
   locale: Locale;
   period: Period | null;
   level: Level | null;
+  currentConditions?: Conditions | null;
 }) {
-  if (!period || level === null || level < 2) return null;
+  if ((!period && !currentConditions) || level === null || level < 2)
+    return null;
   const advice = weatherAdvice(snapshot, operation, selected, now);
   const guide =
     advice?.timing === "selected"
       ? advice.guide
-      : [period.conditions, ...period.scenarios.map((s) => s.conditions)].some(
-            (c) => c.weather.some((code) => /FG|BR/.test(code)),
-          )
+      : [
+            ...(period
+              ? [
+                  period.conditions,
+                  ...period.scenarios.map((s) => s.conditions),
+                ]
+              : []),
+            ...(currentConditions ? [currentConditions] : []),
+          ].some((c) => c.weather.some((code) => /FG|BR/.test(code)))
         ? "fog"
         : "delay";
 

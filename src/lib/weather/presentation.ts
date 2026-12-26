@@ -1,4 +1,5 @@
 import type {
+  Assessment,
   Conditions,
   Locale,
   Operation,
@@ -36,6 +37,36 @@ export function timelineVisibilityLabels(periods: Period[], locale: Locale) {
   return labels;
 }
 
+export function assessmentOutlook(
+  assessment: Pick<Assessment, "level"> | null | undefined,
+  locale: Locale,
+) {
+  const level = assessment?.level ?? null;
+  if (level === null)
+    return {
+      level: null,
+      message:
+        locale === "pl"
+          ? "Za mało danych do oceny."
+          : "Not enough weather data.",
+    };
+  const messages =
+    locale === "pl"
+      ? [
+          "Pogoda nie powinna utrudnić lotu.",
+          "Możliwe opóźnienia.",
+          "Możliwe poważne utrudnienia.",
+          "Pogoda może uniemożliwić lot.",
+        ]
+      : [
+          "Weather should not disrupt your flight.",
+          "Delays are possible.",
+          "Major disruption is possible.",
+          "Weather may prevent flights.",
+        ];
+  return { level, message: messages[level - 1] };
+}
+
 // A weather outlook is not the operational status of an individual flight.
 // A worse alternative must not leave the headline reassuringly green.
 export function flightOutlook(
@@ -60,22 +91,10 @@ export function flightOutlook(
           ? "Za mało danych do oceny."
           : "Not enough forecast data.",
     };
-  const level = typeof worse === "number" ? worse : base;
-  const messages =
-    locale === "pl"
-      ? [
-          "Pogoda nie powinna utrudnić lotu.",
-          "Możliwe opóźnienia.",
-          "Możliwe poważne utrudnienia.",
-          "Pogoda może uniemożliwić lot.",
-        ]
-      : [
-          "Weather should not disrupt your flight.",
-          "Delays are possible.",
-          "Major disruption is possible.",
-          "Weather may prevent flights.",
-        ];
-  return { level, message: messages[level - 1] };
+  return assessmentOutlook(
+    { level: typeof worse === "number" ? worse : base },
+    locale,
+  );
 }
 
 export function windDescription(wind: Conditions["wind"], locale: Locale) {

@@ -17,12 +17,14 @@ export function CurrentWeather({
   now,
   onRefresh,
   loading,
+  onReturn,
 }: {
   snapshot: Snapshot;
   locale: Locale;
   now: number;
   onRefresh: () => void;
   loading: boolean;
+  onReturn?: () => void;
 }) {
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -40,7 +42,17 @@ export function CurrentWeather({
   }, [hasObservation, restoreScroll]);
 
   const observed = snapshot.observed;
-  if (!observed) return null;
+  if (!observed)
+    return onReturn ? (
+      <button
+        type="button"
+        className="airport-now airport-now-return"
+        onClick={onReturn}
+      >
+        <Icon name="return" />
+        {locale === "pl" ? "Teraz" : "Now"}
+      </button>
+    ) : null;
 
   const t = text[locale];
   const symbol = weatherSymbol(observed.conditions);
@@ -86,22 +98,24 @@ export function CurrentWeather({
         ref={trigger}
         type="button"
         className="airport-now"
-        aria-label={label}
-        title={label}
-        aria-haspopup="dialog"
-        aria-controls={id}
-        onClick={show}
-      >
-        <Icon name={symbol.icon} weather />
-        <span>
-          {isFresh
+        aria-label={
+          onReturn
             ? locale === "pl"
-              ? "Teraz"
-              : "Now"
-            : locale === "pl"
-              ? "Pomiar"
-              : "Report"}
-        </span>
+              ? "Wróć do bieżących warunków"
+              : "Return to current conditions"
+            : label
+        }
+        title={onReturn ? (locale === "pl" ? "Teraz" : "Now") : label}
+        aria-haspopup={onReturn ? undefined : "dialog"}
+        aria-controls={onReturn ? undefined : id}
+        onClick={onReturn ?? show}
+      >
+        <Icon name={onReturn ? "return" : symbol.icon} weather={!onReturn} />
+        {onReturn ? (
+          <span>{locale === "pl" ? "Teraz" : "Now"}</span>
+        ) : !isFresh || !temperatureText ? (
+          <span>{locale === "pl" ? "Pomiar" : "Report"}</span>
+        ) : null}
         {isFresh && temperatureText && <span>{temperatureText}</span>}
       </button>
       <dialog

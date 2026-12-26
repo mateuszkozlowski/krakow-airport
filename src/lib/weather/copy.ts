@@ -1,7 +1,7 @@
 import type { Locale, Level } from "./model";
 export const text = {
   pl: {
-    timeline: "Ryzyko utrudnień",
+    timeline: "Prognoza ryzyka",
     timelineHint: "Wybierz godzinę na osi.",
     timelineOverview: "Ryzyko w całej prognozie",
     possibleChanges: "Możliwe zmiany",
@@ -134,7 +134,7 @@ export const text = {
       "Ocena dotyczy pogody. Możliwość startu i lądowania zależy też od samolotu, załogi oraz warunków na lotnisku.",
   },
   en: {
-    timeline: "Weather disruption risk",
+    timeline: "Forecast risk",
     timelineHint: "Choose a time on the timeline.",
     timelineOverview: "Risk across the forecast",
     possibleChanges: "Possible changes",

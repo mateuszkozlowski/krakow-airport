@@ -2571,3 +2571,64 @@ body:has(footer [data-cookie-control="ready"]) .cky-btn-revisit-wrapper {
   font-size: 18px;
   letter-spacing: 0;
 }
+
+/* The main clock is either current time or a deliberately selected forecast. */
+.outlook-scope {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  padding: 1px 8px;
+  margin-bottom: 12px;
+  border-radius: 6px;
+  background: #0c1727cc;
+  color: #e3eef8;
+  font-size: 14px;
+  line-height: 22px;
+}
+.outlook-scope > span {
+  font-weight: 500;
+}
+.outlook-scope time {
+  font-variant-numeric: tabular-nums;
+  color: #b9d0e2;
+}
+.outlook-scope.is-forecast > span {
+  color: #ffe3a3;
+}
+.outlook-scope.is-current > span {
+  color: #b6eee1;
+}
+.airport-now-return {
+  cursor: pointer;
+}
+.airport-now-return .icon {
+  width: 18px;
+  height: 18px;
+}
+.current-result-label {
+  display: none;
+}
+.current-refresh {
+  grid-column: 3;
+  grid-row: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  color: #b5cfe1;
+}
+.current-missing {
+  grid-column: 2;
+  margin: 0;
+  font-size: 14px;
+  color: #c4d5e3;
+}
+@media (max-width: 899px) {
+  .current-missing {
+    margin-top: 20px;
+  }
+  .outlook-scope {
+    font-size: 13px;
+  }
+}

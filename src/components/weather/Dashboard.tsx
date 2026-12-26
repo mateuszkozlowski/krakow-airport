@@ -23,6 +23,7 @@ import { WeatherAdvice } from "./WeatherAdvice";
 import { hardestWindow, outlookReason } from "@/lib/weather/outlook";
 import { shareForecastPeriod, displayForecast } from "@/lib/weather/forecast";
 import { ScenarioSummary } from "./ScenarioSummary";
+import { currentView } from "@/lib/weather/current-view";
 
 function ReasonList({
   assessment,
@@ -195,6 +196,13 @@ export function Dashboard({
     url.searchParams.set("operation", op);
     window.history.replaceState(null, "", url);
   }
+  function returnToNow() {
+    setSelected(null);
+    setError("");
+    const url = new URL(window.location.href);
+    url.searchParams.delete("at");
+    window.history.replaceState(null, "", url);
+  }
   function chooseTimelineTime(at: string) {
     setSelected(at);
     setInput(localInput(at));
@@ -225,20 +233,18 @@ export function Dashboard({
         now,
       ) === period,
   );
-  const daily = hardestWindow(freshPeriods, operation, now);
   const hardest = hardestWindow(freshPeriods, operation, now, 48);
-  const outlookPeriod = selected
-    ? slot
-    : daily?.level === 1 && !daily.complete
-      ? null
-      : daily?.period;
+  const outlookPeriod = slot;
+  const current = currentView(snapshot, operation, locale, now);
   const visibleForecast = displayForecast(snapshot, now);
   const better = improvement(
     { ...snapshot, forecast: visibleForecast },
     operation,
     selected,
   );
-  const outlook = flightOutlook(outlookPeriod, operation, locale);
+  const outlook = selected
+    ? flightOutlook(outlookPeriod, operation, locale)
+    : current;
   const cause = outlookReason(outlookPeriod, operation, locale);
   const missingClouds =
     outlookPeriod?.source === "model" &&
@@ -250,8 +256,15 @@ export function Dashboard({
         ? "Model dla okolicy"
         : "Area model"
       : null;
+  const currentCause = current.assessment.reasons.find(
+    (code) => code !== "missing" && code !== "missingCeiling",
+  );
   const causeText = [
-    cause?.text,
+    selected
+      ? cause?.text
+      : current.fresh && currentCause
+        ? reasons[locale][currentCause]
+        : null,
     sourceNotice,
     missingClouds
       ? locale === "pl"
@@ -281,19 +294,11 @@ export function Dashboard({
         operation={operation}
         selected={selected}
         selectedLevel={selected ? outlook.level : undefined}
-        initialView={
-          !selected && daily && daily.level >= 3 ? daily.start : null
-        }
         onOperation={chooseOperation}
         onSelect={chooseTimelineTime}
         atmosphere={currentAtmosphere(snapshot, now)}
         summary={
-          <div
-            id="flight-outlook"
-            className="flight-outlook"
-            aria-live="polite"
-            tabIndex={-1}
-          >
+          <div id="flight-outlook" className="flight-outlook" tabIndex={-1}>
             <div className="outlook-context">
               <h1>
                 <span className="sr-only">
@@ -307,16 +312,33 @@ export function Dashboard({
                 now={now}
                 onRefresh={refresh}
                 loading={loading}
+                onReturn={selected ? returnToNow : undefined}
               />
             </div>
-            <p className="outlook-scope">
-              {selected
-                ? `${locale === "pl" ? "Prognoza" : "Forecast"} · ${t[operation]} · ${formatTime(selected, locale, true)}`
-                : locale === "pl"
-                  ? "Najtrudniejszy okres w ciągu 24 h"
-                  : "Most difficult period in the next 24 h"}
+            <p
+              className={`outlook-scope ${selected ? "is-forecast" : "is-current"}`}
+            >
+              <span>
+                {selected
+                  ? locale === "pl"
+                    ? "Prognoza"
+                    : "Forecast"
+                  : locale === "pl"
+                    ? "Teraz"
+                    : "Now"}
+              </span>
+              <time dateTime={selected ?? new Date(now).toISOString()}>
+                {formatTime(
+                  selected ?? new Date(now).toISOString(),
+                  locale,
+                  Boolean(selected),
+                )}
+              </time>
             </p>
-            <p className={`flight-answer signal-${outlook.level ?? "unknown"}`}>
+            <p
+              className={`flight-answer signal-${outlook.level ?? "unknown"}`}
+              aria-live="polite"
+            >
               <Icon
                 name={
                   outlook.level === 1
@@ -335,11 +357,12 @@ export function Dashboard({
               <WeatherAdvice
                 snapshot={snapshot}
                 operation={operation}
-                selected={selected ?? daily?.start ?? null}
+                selected={selected}
                 now={now}
                 locale={locale}
                 period={outlookPeriod ?? null}
                 level={outlook.level}
+                currentConditions={!selected ? current.conditions : null}
               />
             </div>
           </div>
@@ -350,20 +373,26 @@ export function Dashboard({
               <button className="hardest-window" onClick={handleHardestClick}>
                 <span>
                   {locale === "pl"
-                    ? "Najtrudniej w 48 h:"
-                    : "Most difficult in 48 h:"}{" "}
+                    ? "Możliwe utrudnienia"
+                    : "Possible disruption"}{" "}
                   <strong>
-                    {formatTime(hardest.start, locale, true)} –{" "}
                     {hardest.rightCensored
                       ? locale === "pl"
-                        ? "koniec prognozy lotniskowej "
-                        : "airport forecast ends "
-                      : null}
-                    {formatTime(
-                      hardest.end,
-                      locale,
-                      localInput(hardest.start).slice(0, 10) !==
-                        localInput(hardest.end).slice(0, 10),
+                        ? "od "
+                        : "from "
+                      : ""}
+                    {formatTime(hardest.start, locale, true)}
+                    {!hardest.rightCensored && (
+                      <>
+                        {" "}
+                        –{" "}
+                        {formatTime(
+                          hardest.end,
+                          locale,
+                          localInput(hardest.start).slice(0, 10) !==
+                            localInput(hardest.end).slice(0, 10),
+                        )}
+                      </>
                     )}
                   </strong>
                 </span>
@@ -674,18 +703,53 @@ export function Dashboard({
               <Icon name="up-right" />
             </a>
           </section>
-        ) : !snapshot.forecast.length ? (
-          <div className="empty-forecast">
-            <p>{t.unavailable}</p>
-            <button
-              className="text-button"
-              onClick={refresh}
-              disabled={loading}
-            >
-              {loading ? t.refreshing : t.refresh}
-            </button>
-          </div>
-        ) : null}
+        ) : (
+          <section
+            className="trip-result current-result"
+            aria-labelledby="current-result-title"
+          >
+            <div className="trip-heading">
+              <h3 id="current-result-title">
+                <span className="current-result-label">
+                  {locale === "pl" ? "Teraz" : "Now"}
+                </span>
+                <time dateTime={new Date(now).toISOString()}>
+                  <strong>
+                    {formatTime(new Date(now).toISOString(), locale)}
+                  </strong>
+                  <span className="selected-date">
+                    {current.observedAt
+                      ? `${locale === "pl" ? "Pomiar z" : "Report at"} ${formatTime(current.observedAt, locale)}`
+                      : locale === "pl"
+                        ? "Lotnisko Kraków-Balice"
+                        : "Kraków Airport"}
+                  </span>
+                </time>
+              </h3>
+              <button
+                className="current-refresh text-button"
+                onClick={refresh}
+                disabled={loading}
+                aria-label={loading ? t.refreshing : t.refresh}
+              >
+                <Icon name="refresh" />
+              </button>
+            </div>
+            {current.conditions ? (
+              <Details
+                conditions={current.conditions}
+                locale={locale}
+                compact
+              />
+            ) : (
+              <p className="current-missing">
+                {locale === "pl"
+                  ? "Sprawdź ostatni pomiar lub odśwież dane."
+                  : "Check the latest report or refresh the data."}
+              </p>
+            )}
+          </section>
+        )}
       </Timeline>
       {refreshError && (
         <div className="refresh-notice" role="status">

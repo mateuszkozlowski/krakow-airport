@@ -1,5 +1,7 @@
 # Wybrana godzina, bieżący pomiar i warianty
 
+Aktualny domyślny widok opisuje bieżące warunki: [Teraz i wybrana godzina](current-and-selected-weather.md). Poniższy opis podsumowania doby dotyczy poprzedniej iteracji.
+
 26 grudnia 2026. Uzupełnienie po ponownym przeglądzie z właścicielem.
 
 ## Decyzje
