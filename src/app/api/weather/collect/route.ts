@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { getWeather } from "@/lib/weather/service";
 import { collect } from "@/lib/weather/history";
+import { collectFogV2 } from "@/lib/weather/fog-v2";
 import { sendNotifications } from "@/lib/weather/notifications";
 import { publishWeather } from "@/lib/twitter";
 export const runtime = "nodejs";
@@ -28,10 +29,17 @@ export async function GET(request: Request) {
         { status: 503 },
       );
     await collect(snapshot);
+    // Runs alongside reminders; its failure must not stop them.
+    const research = collectFogV2(snapshot).catch(() => ({
+      predictions: 0,
+      missing: [],
+      failed: ["fog-v2"],
+    }));
     const notifications = await sendNotifications(snapshot, deadline);
     const publication = await publishWeather(snapshot);
+    const fogV2 = await research;
     return Response.json(
-      { collected: true, notifications, publication },
+      { collected: true, notifications, publication, fogV2 },
       {
         status: notifications.failed ? 503 : 200,
         headers: { "Cache-Control": "no-store" },

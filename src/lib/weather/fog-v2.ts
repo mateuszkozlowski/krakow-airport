@@ -1,0 +1,310 @@
+import "server-only";
+import { hasStorage, storage } from "@/lib/cache";
+import artifact2h from "./artifacts/fog-2h-v2.json";
+import artifact6h from "./artifacts/fog-6h-v2.json";
+import { shadowPrediction } from "./fog-shadow";
+import { extraFeatures } from "./fog-v2-features";
+import { fetchFogInputs, type FogInputs } from "./fog-v2-inputs";
+import type { Observation, Snapshot } from "./model";
+import { visibilityProbability } from "./quality";
+import { researchFeatures } from "./research-features";
+import { verificationIndex } from "./verification";
+
+interface Artifact {
+  id: string;
+  leadHours: number;
+  thresholdMetres: number;
+  features: string[];
+  linear: {
+    mean: number[];
+    scale: number[];
+    coefficients: number[];
+    intercept: number;
+  } | null;
+  boosting: { base: number; trees: number[][] };
+  sigmoid: { coefficient: number; intercept: number };
+}
+export const fogV2Models: Artifact[] = [artifact2h, artifact6h];
+const hour = 3600000;
+const day = 24 * hour;
+const inputsKey = "krk:v2:fog-inputs";
+const predictionsKey = "krk:v2:fog-v2-predictions";
+const localKey = "krk:v2:fog-local";
+// METAR and SYNOP have public archives. The 10-minute stations do not, so they
+// are kept for more than one winter as training data for the next model.
+const inputsRetention = 10 * day;
+const localRetention = 550 * day;
+const predictionsRetention = 400 * day;
+// METAR history is kept for 90 days, so older forecasts cannot be scored here.
+const scoredPeriod = 90 * day;
+
+const sigmoid = (z: number) =>
+  1 / (1 + Math.exp(-Math.max(-700, Math.min(700, z))));
+const clippedLogit = (z: number) => {
+  const p = Math.max(1e-6, Math.min(1 - 1e-6, sigmoid(z)));
+  return Math.log(p / (1 - p));
+};
+/** Four numbers per node: feature, threshold, left, right. Feature -1 is a leaf. */
+function treeValue(tree: number[], x: number[]): number {
+  let node = 0;
+  while (tree[node] >= 0)
+    node = 4 * (x[tree[node]] <= tree[node + 1] ? tree[node + 2] : tree[node + 3]);
+  return tree[node + 1];
+}
+export function fogV2Probability(
+  model: Artifact,
+  features: Record<string, number>,
+): number | null {
+  if (Object.keys(features).length !== model.features.length) return null;
+  const x = model.features.map((name) => features[name]);
+  if (!x.every(Number.isFinite)) return null;
+  let boosted = model.boosting.base;
+  for (const tree of model.boosting.trees) boosted += treeValue(tree, x);
+  let score = clippedLogit(boosted);
+  if (model.linear) {
+    const { mean, scale, coefficients, intercept } = model.linear;
+    let z = intercept;
+    for (let i = 0; i < x.length; i++)
+      z += ((x[i] - mean[i]) / scale[i]) * coefficients[i];
+    score = (score + clippedLogit(z)) / 2;
+  }
+  return sigmoid(model.sigmoid.coefficient * score + model.sigmoid.intercept);
+}
+export interface FogV2Prediction {
+  id: string;
+  modelId: string;
+  leadHours: number;
+  recordedAt: string;
+  observedAt: string;
+  target: string;
+  modelProbability: number;
+  v1Probability: number | null;
+  tafProbability: number | null;
+  tafIssueAt: string | null;
+  persistenceProbability: 0 | 1;
+}
+/** Research forecasts. They never change the public weather assessment. */
+export function fogV2Predictions(
+  snapshot: Snapshot,
+  inputs: Pick<FogInputs, "near" | "synop">,
+  recordedAt: string,
+): { predictions: FogV2Prediction[]; missing: string[] } {
+  // v1 already checks that METAR is fresh and its 24 h history is complete.
+  const v1 = shadowPrediction(snapshot, recordedAt);
+  const o = snapshot.observed;
+  if (!v1 || !o) return { predictions: [], missing: ["EPKK"] };
+  const observed = Date.parse(o.at);
+  const recorded = Date.parse(recordedAt);
+  const unique = new Map<string, Observation>();
+  for (const past of snapshot.history)
+    if (Date.parse(past.at) < observed && !unique.has(past.at))
+      unique.set(past.at, past);
+  const history = [...unique.values()]
+    .sort((a, b) => Date.parse(a.at) - Date.parse(b.at))
+    .slice(-100);
+  const predictions: FogV2Prediction[] = [];
+  let missing: string[] = [];
+  for (const model of fogV2Models) {
+    const base = researchFeatures(o, history, model.leadHours, true);
+    if (!base) return { predictions: [], missing: ["EPKK"] };
+    const extra = extraFeatures(
+      base,
+      observed,
+      model.leadHours,
+      inputs.near,
+      inputs.synop,
+    );
+    missing = extra.missing;
+    // Training had almost no gaps, so a guess with missing stations is unverified.
+    if (missing.length) return { predictions: [], missing };
+    const probability = fogV2Probability(model, { ...base, ...extra.features });
+    if (probability === null) return { predictions: [], missing: ["schema"] };
+    const target = observed + model.leadHours * hour;
+    const taf =
+      snapshot.sources.taf.state === "fresh" &&
+      snapshot.taf &&
+      Date.parse(snapshot.taf.issued) <= recorded &&
+      Date.parse(snapshot.taf.end) > target
+        ? snapshot.taf
+        : null;
+    const period = taf
+      ? snapshot.forecast.find(
+          (p) =>
+            p.source === "TAF" &&
+            Date.parse(p.start) <= target &&
+            Date.parse(p.end) > target,
+        )
+      : null;
+    predictions.push({
+      id: `${model.id}:${Math.floor(recorded / hour)}`,
+      modelId: model.id,
+      leadHours: model.leadHours,
+      recordedAt,
+      observedAt: o.at,
+      target: new Date(target).toISOString(),
+      modelProbability: probability,
+      v1Probability: model.leadHours === 2 ? v1.modelProbability : null,
+      tafProbability: period
+        ? visibilityProbability(period, model.thresholdMetres)
+        : null,
+      tafIssueAt: taf?.issued ?? null,
+      persistenceProbability: v1.persistenceProbability,
+    });
+  }
+  return { predictions, missing };
+}
+/** Saves raw inputs first, then freezes at most one forecast per model and hour. */
+export async function collectFogV2(snapshot: Snapshot) {
+  if (!hasStorage()) throw new Error("History storage unavailable");
+  const inputs = await fetchFogInputs();
+  const now = Date.parse(inputs.recordedAt);
+  const { local, ...known } = inputs;
+  await storage("ZADD", inputsKey, now, JSON.stringify(known));
+  if (local.length)
+    await storage(
+      "ZADD",
+      localKey,
+      now,
+      JSON.stringify({ recordedAt: inputs.recordedAt, local }),
+    );
+  const saved = await storage<string[]>(
+    "ZRANGEBYSCORE",
+    inputsKey,
+    now - 7 * hour,
+    now,
+  );
+  // Later downloads win, so a corrected SYNOP replaces the earlier value.
+  const synop = new Map<string, FogInputs["synop"][number]>();
+  for (const entry of saved.map((s) => JSON.parse(s) as Pick<FogInputs, "synop">))
+    for (const report of entry.synop)
+      synop.set(`${report.station} ${report.at}`, report);
+  const { predictions, missing } = fogV2Predictions(
+    snapshot,
+    { near: inputs.near, synop: [...synop.values()] },
+    inputs.recordedAt,
+  );
+  for (const p of predictions)
+    await storage(
+      "EVAL",
+      "if redis.call('EXISTS',KEYS[1]) == 0 then redis.call('ZADD',KEYS[2],ARGV[1],ARGV[2]); redis.call('SET',KEYS[1],'1','EX',ARGV[3]); return 1 end return 0",
+      2,
+      `krk:v2:fog-v2-prediction:${p.id}`,
+      predictionsKey,
+      Date.parse(p.recordedAt),
+      JSON.stringify(p),
+      2 * 86400,
+    );
+  await Promise.all([
+    storage("ZREMRANGEBYSCORE", inputsKey, "-inf", now - inputsRetention),
+    storage("ZREMRANGEBYSCORE", localKey, "-inf", now - localRetention),
+    storage("ZREMRANGEBYSCORE", predictionsKey, "-inf", now - predictionsRetention),
+  ]);
+  return { predictions: predictions.length, missing, failed: inputs.failed };
+}
+
+const emptyScore = () => ({
+  samples: 0,
+  fogReadings: 0,
+  brier: null as number | null,
+  hits: 0,
+  misses: 0,
+  falseAlarms: 0,
+});
+type Score = ReturnType<typeof emptyScore>;
+function add(score: Score, p: number, outcome: 0 | 1) {
+  const sum = (score.brier ?? 0) * score.samples + (p - outcome) ** 2;
+  score.samples++;
+  score.fogReadings += outcome;
+  score.brier = sum / score.samples;
+  if (outcome) {
+    if (p >= 0.3) score.hits++;
+    else score.misses++;
+  } else if (p >= 0.3) score.falseAlarms++;
+}
+const sources = ["model", "v1", "taf", "persistence"] as const;
+/** Every source is scored on the same hours; a missing TAF number is not zero. */
+export function evaluateFogV2(
+  predictions: FogV2Prediction[],
+  observations: Observation[],
+  now = Date.now(),
+) {
+  const verify = verificationIndex(observations, now);
+  return fogV2Models.map((model) => {
+    const scores = () =>
+      Object.fromEntries(sources.map((s) => [s, emptyScore()])) as Record<
+        (typeof sources)[number],
+        Score
+      >;
+    const result = {
+      modelId: model.id,
+      leadHours: model.leadHours,
+      thresholdMetres: model.thresholdMetres,
+      alarmThreshold: 0.3,
+      matched: 0,
+      paired: scores(),
+      currentlyClear: scores(),
+    };
+    const seen = new Set<string>();
+    const ordered = predictions
+      .filter((p) => p.modelId === model.id)
+      .sort((a, b) => Date.parse(a.recordedAt) - Date.parse(b.recordedAt));
+    for (const p of ordered) {
+      const target = Date.parse(p.target);
+      const observed = Date.parse(p.observedAt);
+      const recorded = Date.parse(p.recordedAt);
+      if (
+        seen.has(p.id) ||
+        target !== observed + model.leadHours * hour ||
+        recorded < observed ||
+        recorded - observed > 45 * 60000 ||
+        target > now - 20 * 60000
+      )
+        continue;
+      seen.add(p.id);
+      const verifying = verify(target);
+      if (!verifying) continue;
+      result.matched++;
+      const outcome =
+        verifying.conditions.visibility! < model.thresholdMetres ? 1 : 0;
+      const values = {
+        model: p.modelProbability,
+        v1: p.v1Probability,
+        taf: p.tafProbability,
+        persistence: p.persistenceProbability,
+      };
+      if (values.taf === null || (model.leadHours === 2 && values.v1 === null))
+        continue;
+      for (const source of sources) {
+        const value = values[source];
+        if (value === null) continue;
+        add(result.paired[source], value, outcome);
+        if (!p.persistenceProbability)
+          add(result.currentlyClear[source], value, outcome);
+      }
+    }
+    return result;
+  });
+}
+export async function getFogV2Quality() {
+  if (!hasStorage()) return { available: false, models: evaluateFogV2([], []) };
+  try {
+    const [predictions, observations] = await Promise.all([
+      storage<string[]>(
+        "ZRANGEBYSCORE",
+        predictionsKey,
+        Date.now() - scoredPeriod,
+        "+inf",
+      ),
+      storage<string[]>("ZRANGEBYSCORE", "krk:v2:observations", "-inf", "+inf"),
+    ]);
+    return {
+      available: true,
+      models: evaluateFogV2(
+        predictions.map((s) => JSON.parse(s) as FogV2Prediction),
+        observations.map((s) => JSON.parse(s) as Observation),
+      ),
+    };
+  } catch {
+    return { available: false, models: evaluateFogV2([], []) };
+  }
+}
