@@ -225,6 +225,17 @@ test("missing or unknown selected data stays unknown instead of falling back to 
   assert.equal(preview(data).message, "Prognoza niedostępna");
 });
 
+test("sharing good visibility also states that the cloud height is missing", () => {
+  const p = period();
+  p.source = "model";
+  p.conditions = { ...conditions, visibility: 7200, ceiling: null, cavok: false };
+  const data = snapshot(p);
+  const result = weatherSharePreview(data, weatherShareSelection({ at: at(1.5 * hour), operation: "arrival" }), "pl", now);
+  assert.equal(result.kind, "unknown");
+  assert.equal(result.level, null);
+  assert.equal(result.message, "Dobra widoczność. Brak danych o wysokości chmur.");
+});
+
 test("TAF sharing requires current source state and nonfuture fetch/issue timestamps", () => {
   const boundary = snapshot(period(3));
   boundary.sources.taf.fetchedAt = at(-30 * minute);

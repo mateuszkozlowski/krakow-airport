@@ -228,6 +228,29 @@ test("runway scene uses the selected forecast and exact time in both languages",
   }
 });
 
+test("good visibility headline remains distinct from an unknown cloud ceiling", () => {
+  const data = snapshot();
+  const period = data.forecast[0];
+  period.source = "model";
+  period.conditions = { ...period.conditions, visibility: 7200, ceiling: null, cavok: false, weather: [], rvr: [] };
+  period.scenarios = [];
+  period.arrival = assess(period.conditions, "arrival");
+  period.departure = assess(period.conditions, "departure");
+  for (const [locale, filename, headline, warning] of [
+    ["pl", "nowa", "Dobra widoczność", "Brak danych o wysokości chmur."],
+    ["en", "home", "Good visibility", "Cloud height unavailable."],
+  ] as const) {
+    const source = readFileSync(`prototypes/claude/${filename}.html`, "utf8");
+    const html = renderClaudePreview(data, now, locale, source, { initialAt: iso(now + 3600000), operation: "arrival" });
+    assert.ok(html.includes(`<p class="hd" id="h" style="--t:var(--t1)">${headline}</p>`));
+    assert.ok(html.includes(warning));
+    assert.ok(html.includes("x.model[op].tone==='visibility'?1:r.l??0"));
+    const results = JSON.parse(html.match(/const KRK_RESULTS=(.*);\n/)![1]);
+    assert.equal(results[1].arr.level, null);
+    assert.equal(results[1].arr.tone, "visibility");
+  }
+});
+
 test("historical and ILS guides publish only the verified scope in both languages", () => {
   for (const [file, locale, path] of [
     ["kiedy-mgla-balice.html", "pl", "/pl/kiedy-mgla-balice"],

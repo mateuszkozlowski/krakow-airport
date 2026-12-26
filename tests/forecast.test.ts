@@ -7,7 +7,7 @@ import {
   shareForecastPeriod,
 } from "../src/lib/weather/forecast";
 import { shareForecastPeriod as sharedGate } from "../src/lib/weather/share";
-import { flightOutlook } from "../src/lib/weather/presentation";
+import { flightOutlook, passengerOutlook } from "../src/lib/weather/presentation";
 import { timelineRiskLines } from "../src/lib/weather/timeline-lines";
 
 const now = Date.parse("2027-06-25T10:00:00Z");
@@ -256,6 +256,27 @@ test("area-model arrivals cannot look favourable without cloud-base data, while 
   p.conditions.cavok = false;
   p.source = "TAF";
   assert.equal(flightOutlook(p, "arrival", "pl").level, 1);
+});
+
+test("good visibility is described separately from unknown arrival risk", () => {
+  const p = fixture().forecast[0];
+  p.source = "model";
+  p.conditions = { ...missingConditions, visibility: 7200, wind: { direction: 250, speed: 4, gust: null, variable: false } };
+  p.scenarios = [];
+  p.arrival = { level: 1, reasons: [], crosswind: 1, basis: "visibility" };
+  p.departure = { ...p.arrival };
+  assert.deepEqual(passengerOutlook(p, "arrival", "pl"), { level: null, message: "Dobra widoczność", tone: "visibility" });
+  assert.deepEqual(passengerOutlook(p, "arrival", "en"), { level: null, message: "Good visibility", tone: "visibility" });
+  assert.equal(passengerOutlook(p, "departure", "pl").level, 1);
+  p.conditions.visibility = 3000;
+  assert.equal(passengerOutlook(p, "arrival", "pl").tone, undefined);
+  p.conditions.visibility = 7200;
+  p.arrival = { level: 3, reasons: ["thunderstorm"], crosswind: 1, basis: "visibility" };
+  assert.equal(passengerOutlook(p, "arrival", "pl").level, 3);
+  p.arrival = { level: 1, reasons: [], crosswind: 1, basis: "visibility" };
+  p.scenarios = [{ kind: "TEMPO", probability: null, conditions: p.conditions, arrival: { level: 4, reasons: ["veryLowVisibility"], crosswind: null, basis: "visibility" }, departure: p.departure }];
+  assert.equal(passengerOutlook(p, "arrival", "pl").tone, undefined);
+  assert.equal(passengerOutlook(null, "arrival", "pl").tone, undefined);
 });
 
 test("model fills only genuine TAF coverage gaps", () => {

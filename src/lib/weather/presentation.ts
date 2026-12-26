@@ -1,6 +1,7 @@
 import type {
   Assessment,
   Conditions,
+  Level,
   Locale,
   Operation,
   Period,
@@ -97,16 +98,28 @@ export function flightOutlook(
   );
 }
 
-// Show a known measurement when the overall risk cannot be assessed. The
-// null level is preserved, so an incomplete forecast never becomes green.
+// A positive description here applies only to visibility, not flight risk.
+// Keep the assessment unknown when the area forecast lacks a cloud ceiling.
 export function passengerOutlook(
   period: Period | null | undefined,
   operation: Operation,
   locale: Locale,
-) {
+): { level: Level | null; message: string; tone?: "visibility" } {
   const outlook = flightOutlook(period, operation, locale);
   if (outlook.level !== null) return outlook;
   const visibility = period?.conditions.visibility;
+  if (
+    period?.source === "model" && operation === "arrival" &&
+    period.conditions.ceiling === null && !period.conditions.cavok &&
+    period.arrival.level === 1 && period.scenarios.length === 0 &&
+    visibility != null && Number.isFinite(visibility) && visibility >= 5000
+  ) {
+    return {
+      level: null,
+      message: locale === "pl" ? "Dobra widoczność" : "Good visibility",
+      tone: "visibility",
+    };
+  }
   if (visibility != null && Number.isFinite(visibility))
     return {
       level: null,

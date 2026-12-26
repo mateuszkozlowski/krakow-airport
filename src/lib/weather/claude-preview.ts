@@ -62,7 +62,7 @@ export function renderClaudePreview(
       [],
     ],
   ];
-  const results = [
+  const results: { dep: ReturnType<typeof passengerOutlook>; arr: ReturnType<typeof passengerOutlook> }[] = [
     {
       dep: { level: dep.level, message: dep.message },
       arr: { level: arr.level, message: arr.message },
@@ -147,7 +147,8 @@ export function renderClaudePreview(
   );
   const initial = initialIndex > 0 ? initialIndex : 0;
   const initialOp = options.operation === "arrival" ? "arr" : "dep";
-  const initialMessage = results[initial][initialOp].message;
+  const initialOutlook = results[initial][initialOp];
+  const initialMessage = initialOutlook.message;
   const initialConditions = initial
     ? shareForecastPeriod(snapshot, new Date(selectedMs).toISOString(), now)
         ?.conditions
@@ -185,7 +186,13 @@ export function renderClaudePreview(
   html = html
     .replace(
       '<p class="hd" id="h"></p>',
-      `<p class="hd" id="h">${initialMessage}</p>`,
+      `<p class="hd" id="h"${initialOutlook.tone === "visibility" ? ' style="--t:var(--t1)"' : ""}>${initialMessage}</p>`,
+    )
+    .replace(
+      '<p class="why" id="why"></p>',
+      initialOutlook.tone === "visibility"
+        ? `<p class="why" id="why"><b>${locale === "pl" ? "Wstępna prognoza" : "Early forecast"}</b> ${locale === "pl" ? "Brak danych o wysokości chmur." : "Cloud height unavailable."}</p>`
+        : '<p class="why" id="why"></p>',
     )
     .replace(
       '<dl class="dt" id="dt"></dl>',
@@ -255,6 +262,10 @@ export function renderClaudePreview(
     "function rate(x){const r=rawRate(x),model=x.model[op];if(r.l!==model.level){r.m=null;r.s=null}return {...r,l:model.level}}\nconst RT=",
   );
   html = html.replace("hd=HEAD(r.l)", "hd=x.model[op].message");
+  html = html.replace(
+    "$('h').style.setProperty('--t',`var(--t${r.l??0})`)",
+    "$('h').style.setProperty('--t',`var(--t${x.model[op].tone==='visibility'?1:r.l??0})`)",
+  );
   // Keep the text and timeline usable if WebGL is unavailable or lost.
   html = html.replace(
     "try{sc=new Scena($('c'))}catch(e){console.error(e);sc=null}",
