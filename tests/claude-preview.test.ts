@@ -231,3 +231,38 @@ test("historical and ILS guides publish only the verified scope in both language
     }
   }
 });
+
+test("fog guide offers accessible months and keeps historical hourly values in HTML", () => {
+  for (const [locale, file, path] of [
+    ["pl", "kiedy-mgla-balice.html", "/pl/kiedy-mgla-balice"],
+    ["en", "fog-season-krakow-airport.html", "/en/fog-season-krakow-airport"],
+  ] as const) {
+    const html = decorateClaudeDocument(readFileSync(`prototypes/claude/${file}`, "utf8"), locale, { path });
+    assert.equal((html.match(/class="fog-month"/g) || []).length, 12);
+    assert.match(html, /id="fog-hours"/);
+    assert.match(html, /00:00–05:59/);
+    assert.match(html, /aria-live="polite"/);
+    assert.ok(html.includes(locale === "pl" ? "nie znaczy" : "not the chance"));
+    assert.ok(html.includes(locale === "pl" ? "/pl/mgla-balice" : "/en/fog-at-krakow-airport"));
+  }
+});
+
+test("quality chart uses paired scores and explains the TAF approximation", async () => {
+  const { applyLiveQuality } = await import("../src/lib/weather/claude-quality");
+  const { evaluate } = await import("../src/lib/weather/quality");
+  const { evaluateShadow } = await import("../src/lib/weather/shadow-quality");
+  const shadow = evaluateShadow([], [], "test");
+  for (const row of Object.values(shadow.paired)) {
+    row.samples = 40;
+    row.positiveReadings = 1;
+    row.brier = 0.02;
+  }
+  const quality = { available: true, ...evaluate([], []), shadow: { available: true, ...shadow } };
+  for (const [locale, name] of [["pl", "jakosc-prognozy"], ["en", "forecast-quality"]] as const) {
+    const html = applyLiveQuality(readFileSync(`prototypes/claude/${name}.html`, "utf8"), locale, quality, now);
+    assert.match(html, /class="quality-chart"/);
+    assert.match(html, /class="quality-track" aria-hidden="true"/);
+    assert.ok(html.includes(locale === "pl" ? "TAF (przybliżenie)" : "TAF (approximation)"));
+    assert.ok(html.includes(locale === "pl" ? "nie są niezależne" : "not independent"));
+  }
+});
