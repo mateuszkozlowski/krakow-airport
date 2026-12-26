@@ -2624,11 +2624,73 @@ body:has(footer [data-cookie-control="ready"]) .cky-btn-revisit-wrapper {
   font-size: 14px;
   color: #c4d5e3;
 }
+
+/* The message and runway share one time scope. The hourly axis stays primary. */
+.timeline-toolbar {
+  min-height: 400px;
+  padding: 76px 0 28px;
+  gap: 16px;
+}
+.outlook-readout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 32px;
+}
+.outlook-message {
+  min-width: 0;
+}
+.outlook-readout:not(:has(figure)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.outlook-message .flight-answer {
+  font-size: clamp(40px, 4vw, 56px);
+}
+.outlook-message .outlook-support {
+  margin-bottom: 0;
+}
+.timeline-toolbar .flight-controls {
+  margin-top: 0;
+}
+@media (min-width: 900px) and (max-height: 780px) {
+  .timeline-toolbar {
+    min-height: 340px;
+    padding-top: 60px;
+  }
+}
 @media (max-width: 899px) {
   .current-missing {
     margin-top: 20px;
   }
   .outlook-scope {
     font-size: 13px;
+  }
+  .timeline-toolbar {
+    min-height: 0;
+    padding: 72px 0 16px;
+    gap: 12px;
+  }
+  .outlook-readout {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    align-items: stretch;
+  }
+  .outlook-message .flight-answer {
+    font-size: 32px;
+  }
+  .outlook-message .outlook-support {
+    height: 36px;
+    margin-top: 4px;
+  }
+  .timeline-toolbar .flight-controls {
+    width: 100%;
+    margin-top: 0;
+  }
+}
+@media (max-width: 899px) and (max-height: 780px) {
+  .timeline-toolbar {
+    padding-top: 68px;
+    padding-bottom: 16px;
   }
 }

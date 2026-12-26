@@ -24,6 +24,8 @@ import { hardestWindow, outlookReason } from "@/lib/weather/outlook";
 import { shareForecastPeriod, displayForecast } from "@/lib/weather/forecast";
 import { ScenarioSummary } from "./ScenarioSummary";
 import { currentView } from "@/lib/weather/current-view";
+import { selectScenario } from "@/lib/weather/scenario-summary";
+import { Runway } from "./Runway";
 
 function ReasonList({
   assessment,
@@ -315,54 +317,70 @@ export function Dashboard({
                 onReturn={selected ? returnToNow : undefined}
               />
             </div>
-            <p
-              className={`outlook-scope ${selected ? "is-forecast" : "is-current"}`}
-            >
-              <span>
-                {selected
-                  ? locale === "pl"
-                    ? "Prognoza"
-                    : "Forecast"
-                  : locale === "pl"
-                    ? "Teraz"
-                    : "Now"}
-              </span>
-              <time dateTime={selected ?? new Date(now).toISOString()}>
-                {formatTime(
-                  selected ?? new Date(now).toISOString(),
-                  locale,
-                  Boolean(selected),
-                )}
-              </time>
-            </p>
-            <p
-              className={`flight-answer signal-${outlook.level ?? "unknown"}`}
-              aria-live="polite"
-            >
-              <Icon
-                name={
-                  outlook.level === 1
-                    ? "check"
-                    : outlook.level === null
-                      ? "info"
-                      : "warning"
+            <div className="outlook-readout">
+              <div className="outlook-message">
+                <p
+                  id="outlook-scope"
+                  className={`outlook-scope ${selected ? "is-forecast" : "is-current"}`}
+                >
+                  <span>
+                    {selected
+                      ? locale === "pl"
+                        ? "Prognoza"
+                        : "Forecast"
+                      : locale === "pl"
+                        ? "Teraz"
+                        : "Now"}
+                  </span>
+                  <time dateTime={selected ?? new Date(now).toISOString()}>
+                    {formatTime(
+                      selected ?? new Date(now).toISOString(),
+                      locale,
+                      Boolean(selected),
+                    )}
+                  </time>
+                </p>
+                <p
+                  className={`flight-answer signal-${outlook.level ?? "unknown"}`}
+                  aria-live="polite"
+                >
+                  <Icon
+                    name={
+                      outlook.level === 1
+                        ? "check"
+                        : outlook.level === null
+                          ? "info"
+                          : "warning"
+                    }
+                  />
+                  <span className="flight-answer-copy">{outlook.message}</span>
+                </p>
+                <div className="outlook-support">
+                  <p className="outlook-cause" title={causeText}>
+                    {causeText}
+                  </p>
+                  <WeatherAdvice
+                    snapshot={snapshot}
+                    operation={operation}
+                    selected={selected}
+                    now={now}
+                    locale={locale}
+                    period={outlookPeriod ?? null}
+                    level={outlook.level}
+                    currentConditions={!selected ? current.conditions : null}
+                  />
+                </div>
+              </div>
+              <Runway
+                conditions={
+                  selected ? (slot?.conditions ?? null) : current.conditions
                 }
-              />
-              <span className="flight-answer-copy">{outlook.message}</span>
-            </p>
-            <div className="outlook-support">
-              <p className="outlook-cause" title={causeText}>
-                {causeText}
-              </p>
-              <WeatherAdvice
-                snapshot={snapshot}
-                operation={operation}
-                selected={selected}
-                now={now}
+                alternative={
+                  slot ? selectScenario(slot, operation).primary : null
+                }
+                at={selected ?? new Date(now).toISOString()}
                 locale={locale}
-                period={outlookPeriod ?? null}
-                level={outlook.level}
-                currentConditions={!selected ? current.conditions : null}
+                scopeId="outlook-scope"
               />
             </div>
           </div>

@@ -117,6 +117,7 @@ export function Timeline({
     const node = scroll.current;
     if (node && !selected) {
       node.scrollLeft = 0;
+      updateEdges();
       return;
     }
     const chosen = node?.querySelector<HTMLButtonElement>(
@@ -133,7 +134,8 @@ export function Timeline({
         left: Math.max(0, chosen.offsetLeft - node.clientWidth / 3),
         behavior: "auto",
       });
-  }, [selected, start]);
+    updateEdges();
+  }, [selected, start, updateEdges]);
   const move = (direction: number) => {
     const node = scroll.current;
     if (node)
