@@ -372,9 +372,7 @@ export function Dashboard({
             {hardest && hardest.level >= 3 && (
               <button className="hardest-window" onClick={handleHardestClick}>
                 <span>
-                  {locale === "pl"
-                    ? "Najtrudniej"
-                    : "Worst conditions"}{" "}
+                  {locale === "pl" ? "Najtrudniej" : "Worst conditions"}{" "}
                   <strong>
                     {hardest.rightCensored
                       ? locale === "pl"
