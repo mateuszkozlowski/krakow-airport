@@ -41,6 +41,7 @@ export function timelineVisibilityLabels(periods: Period[], locale: Locale) {
 export function assessmentOutlook(
   assessment: Pick<Assessment, "level"> | null | undefined,
   locale: Locale,
+  operation?: Operation,
 ) {
   const level = assessment?.level ?? null;
   if (level === null)
@@ -51,7 +52,15 @@ export function assessmentOutlook(
           ? "Za mało danych do oceny."
           : "Not enough weather data.",
     };
-  const messages =
+  const messages = operation
+    ? locale === "pl"
+      ? operation === "arrival"
+        ? ["Pogoda nie powinna utrudnić lądowania.", "Możliwe opóźnienia przylotów.", "Możliwe poważne utrudnienia przy lądowaniu.", "Pogoda może uniemożliwić lądowanie."]
+        : ["Pogoda nie powinna utrudnić startu.", "Możliwe opóźnienia odlotów.", "Możliwe poważne utrudnienia przy starcie.", "Pogoda może uniemożliwić start."]
+      : operation === "arrival"
+        ? ["Weather should not disrupt landings.", "Arrivals may be delayed.", "Major disruption to landings is possible.", "Weather may prevent landings."]
+        : ["Weather should not disrupt take-offs.", "Departures may be delayed.", "Major disruption to take-offs is possible.", "Weather may prevent take-offs."]
+    :
     locale === "pl"
       ? [
           "Pogoda nie powinna utrudnić lotu.",
@@ -95,6 +104,7 @@ export function flightOutlook(
   return assessmentOutlook(
     { level: typeof worse === "number" ? worse : base },
     locale,
+    operation,
   );
 }
 
@@ -144,9 +154,9 @@ function likelyHeadline(
     message:
       likely === 1
         ? locale === "pl"
-          ? "Pogoda raczej nie przeszkodzi."
-          : "Weather probably won’t get in the way."
-        : assessmentOutlook({ level: likely }, locale).message,
+          ? operation === "arrival" ? "Pogoda raczej nie utrudni lądowania." : "Pogoda raczej nie utrudni startu."
+          : operation === "arrival" ? "Weather is unlikely to disrupt landings." : "Weather is unlikely to disrupt take-offs."
+        : assessmentOutlook({ level: likely }, locale, operation).message,
     ...(chance ? { chance } : {}),
     ...(chance && likely === 1 ? { tone: "chance" as const } : {}),
   };

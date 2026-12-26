@@ -58,11 +58,7 @@ test("fresh current weather preserves all advisory bands and the original measur
       assert.strictEqual(view.conditions, data.observed!.conditions);
       assert.equal(
         view.message,
-        level === 1
-          ? locale === "pl"
-            ? "Dobre warunki do lotu."
-            : "Good flying conditions."
-          : assessmentOutlook(data.current.arrival, locale).message,
+        assessmentOutlook(data.current.arrival, locale, "arrival").message,
       );
     }
     assert.deepEqual(data, before);

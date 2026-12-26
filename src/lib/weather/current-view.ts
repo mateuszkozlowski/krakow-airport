@@ -54,14 +54,10 @@ export function currentView(
         crosswind: null,
         basis: "missing",
       };
-  const outlook = assessmentOutlook(assessment, locale);
+  const outlook = assessmentOutlook(assessment, locale, operation);
   const message = fresh
     ? outlook.level === null && observed?.conditions.visibility != null
       ? `${locale === "pl" ? "Widzialność" : "Visibility"}: ${visibilityText(observed.conditions.visibility, locale)}`
-      : outlook.level === 1
-      ? locale === "pl"
-        ? "Dobre warunki do lotu."
-        : "Good flying conditions."
       : outlook.message
     : state === "stale"
       ? locale === "pl"

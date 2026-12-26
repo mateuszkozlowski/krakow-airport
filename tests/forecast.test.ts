@@ -292,16 +292,16 @@ test("a PROB scenario stays out of the headline but keeps its level on the timel
   p.arrival = { ...calm, reasons: [] };
   p.departure = { ...calm, reasons: [] };
   p.scenarios = [scenario("PROB", 30)];
-  assert.deepEqual(passengerOutlook(p, "departure", "pl"), { level: 4, headline: 1, message: "Pogoda raczej nie przeszkodzi.", chance: 30, tone: "chance" });
+  assert.deepEqual(passengerOutlook(p, "departure", "pl"), { level: 4, headline: 1, message: "Pogoda raczej nie utrudni startu.", chance: 30, tone: "chance" });
   assert.equal(flightOutlook(p, "departure", "pl").level, 4);
   p.departure.level = 2;
-  assert.deepEqual(passengerOutlook(p, "departure", "pl"), { level: 4, headline: 2, message: "Możliwe opóźnienia.", chance: 30 });
+  assert.deepEqual(passengerOutlook(p, "departure", "pl"), { level: 4, headline: 2, message: "Możliwe opóźnienia odlotów.", chance: 30 });
   p.departure.level = 4;
-  assert.equal(passengerOutlook(p, "departure", "pl").message, "Pogoda może uniemożliwić lot.");
+  assert.equal(passengerOutlook(p, "departure", "pl").message, "Pogoda może uniemożliwić start.");
   p.scenarios = [scenario("TEMPO", null)];
-  assert.deepEqual(passengerOutlook(p, "arrival", "en"), { level: 4, headline: 3, message: "Major disruption is possible." });
+  assert.deepEqual(passengerOutlook(p, "arrival", "en"), { level: 4, headline: 3, message: "Major disruption to landings is possible." });
   p.scenarios = [scenario("BECMG", null)];
-  assert.deepEqual(passengerOutlook(p, "arrival", "en"), { level: 4, message: "Weather may prevent flights." });
+  assert.deepEqual(passengerOutlook(p, "arrival", "en"), { level: 4, message: "Weather may prevent landings." });
 });
 
 test("model fills only genuine TAF coverage gaps", () => {

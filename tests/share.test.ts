@@ -200,7 +200,7 @@ test("selected forecast names the chance of worse weather for the same operation
   );
   assert.equal(arrival.kind, "forecast");
   assert.equal(arrival.level, null);
-  assert.equal(arrival.message, "Weather probably won’t get in the way. 30% chance of worse conditions.");
+  assert.equal(arrival.message, "Weather is unlikely to disrupt landings. 30% chance of worse conditions.");
   assert.match(arrival.heading, /Arrival/);
   assert.equal(data.forecast[0].arrival.level, 1);
   assert.equal(data.current.arrival.level, 1);
@@ -231,7 +231,7 @@ test("sharing good visibility also states that the cloud height is missing", () 
   const result = weatherSharePreview(data, weatherShareSelection({ at: at(1.5 * hour), operation: "arrival" }), "pl", now);
   assert.equal(result.kind, "unknown");
   assert.equal(result.level, null);
-  assert.equal(result.message, "Na razie nie widać utrudnień. Wysokość chmur poznamy bliżej lotu.");
+  assert.equal(result.message, "Na razie nie widać utrudnień. Brak danych o wysokości chmur.");
 });
 
 test("TAF sharing requires current source state and nonfuture fetch/issue timestamps", () => {
