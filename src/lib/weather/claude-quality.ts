@@ -33,7 +33,7 @@ export function applyLiveQuality(
         ? `Porównałem ${model.samples} ${forecastWord(model.samples)} z późniejszymi pomiarami. Widzialność poniżej 550 m wystąpiła ${model.positiveReadings} ${model.positiveReadings === 1 ? "raz" : "razy"}.`
         : `I compared ${model.samples} forecasts with later measurements. Visibility was below 550 m on ${model.positiveReadings} occasions.`;
   const caution = pl
-    ? "Wynik jest wstępny: kolejne pomiary tego samego epizodu nie są niezależne. Do oceny potrzeba wielu różnych przypadków i pór roku."
+    ? "Z tych liczb nie da się jeszcze wskazać najlepszej prognozy. Kilka kolejnych pomiarów może opisywać tę samą mgłę. Potrzeba więcej różnych sytuacji, również z innych pór roku."
     : "These results are preliminary: consecutive readings from the same episode are not independent. Evaluation requires many distinct events across different seasons.";
   const table =
     shadow.available && model.samples >= 30
@@ -84,13 +84,13 @@ export function applyLiveQuality(
       ? '<h1>Model widzialności w Balicach. Co już o nim wiadomo?</h1>'
       : '<h1>Kraków Airport visibility model. What do we know so far?</h1>')
     .replace(/<p class="lead">[\s\S]*?<\/p>/, pl
-      ? '<p class="lead">Sprawdzam model, który przewiduje spadek widzialności poniżej 550 m. Słaba widzialność może mieć różne przyczyny. Model nie wpływa jeszcze na ocenę pogody na osi.</p>'
+      ? '<p class="lead">W ciągu dwóch godzin widzialność na lotnisku może się zmienić. Czy da się to przewidzieć na podstawie wcześniejszych pomiarów? Sprawdzam model dla Balic. Na razie jego wyników nie zobaczysz na osi pogody.</p>'
       : '<p class="lead">I am testing a model that predicts visibility below 550 m. Poor visibility can have different causes. The model does not yet affect the weather assessment on the timeline.</p>')
     .replace(/<section id="s0">[\s\S]*?<\/section>/, pl
-      ? '<section id="s0"><h2>Co przewiduje?</h2><p>Czy dwie godziny po pomiarze widzialność będzie niższa niż 550 m. Bierze pod uwagę m.in. temperaturę, punkt rosy, wiatr, wcześniejsze pomiary widzialności, zjawiska pogodowe i porę roku.</p></section>'
+      ? '<section id="s0"><h2>Co przewiduje?</h2><p>Model próbuje odpowiedzieć na jedno pytanie: czy dwie godziny po pomiarze widzialność spadnie poniżej 550 metrów? Przygląda się między innymi temperaturze, punktowi rosy, wiatrowi i wcześniejszym pomiarom z lotniska. Bierze też pod uwagę zjawiska pogodowe i porę roku.</p><p>Słaba widzialność nie zawsze oznacza mgłę. Model bada samą widzialność, a nie przyczynę jej pogorszenia ani to, czy konkretny lot się odbędzie.</p></section>'
       : '<section id="s0"><h2>What does it predict?</h2><p>Whether visibility will fall below 550 m two hours after an observation. It uses temperature, dew point, wind, earlier visibility readings, reported weather and the time of year.</p></section>')
     .replace(/<section id="s1">[\s\S]*?<\/section>/, pl
-      ? '<section id="s1"><h2>Na czym się uczył?</h2><p>Na 105 029 przykładach z pomiarów w Balicach z lat 2018–2023. Dane z 2024 roku posłużyły do kalibracji przewidywanego prawdopodobieństwa niskiej widzialności.</p><p>Pomiary z samego lotniska pomagają uwzględnić lokalne warunki, które mogą różnić się od warunków w centrum Krakowa.</p></section>'
+      ? '<section id="s1"><h2>Na czym się uczył?</h2><p>Podstawą było 105 029 przykładów z pomiarów w Balicach z lat 2018–2023. Dane z kolejnego roku posłużyły do kalibracji: sprawdzenia i dostosowania prawdopodobieństw podawanych przez model.</p><p>To pomiary z samego lotniska. Warunki w Balicach mogą się różnić od tych w centrum Krakowa.</p></section>'
       : '<section id="s1"><h2>What was it trained on?</h2><p>On 105,029 examples from airport observations in 2018–2023. Data from 2024 was used to calibrate the predicted probability of low visibility.</p><p>Airport observations capture local conditions that may differ from central Kraków.</p></section>');
   html = html.replace("</head>", '<style>@media(min-width:900px){.gd .hero>:not(.cv){width:min(100%,680px);max-width:680px;margin-left:auto;margin-right:auto}.gd .cols{display:block}.gd .cols .toc{position:static;max-width:680px;margin:0 auto}.gd .cols article{max-width:680px;margin-inline:auto}}</style></head>');
   if (chart) html = html.replace("</head>", '<style>article .quality-chart{margin:22px 0;padding:20px 0;border-top:1px solid #d5e8f525;border-bottom:1px solid #d5e8f525}article .quality-chart figcaption{font-size:14px;color:#c4d3e3;margin-bottom:16px}article .quality-row{display:grid;grid-template-columns:180px 1fr auto;align-items:center;gap:14px;margin:12px 0;font-size:15px}article .quality-row strong{font-weight:500;min-width:52px;text-align:right;font-variant-numeric:tabular-nums}article .quality-track{height:6px;border-radius:4px;background:#d5e8f520;overflow:hidden}article .quality-track i{display:block;height:100%;border-radius:4px;background:#7de7d4}@media(max-width:599px){article .quality-row{grid-template-columns:1fr auto;gap:6px 12px}article .quality-track{grid-column:1/-1;grid-row:auto}article .quality-row strong{grid-column:2;grid-row:1}}</style></head>');
@@ -103,11 +103,14 @@ export function applyLiveQuality(
       ? "Historia tej oceny jest chwilowo niedostępna."
       : "Evaluation history is temporarily unavailable."
     : pl
-      ? `Osobno sprawdzam prognozę widzialności poniżej 1000 m. Porównałem ${quality.matched} ${forecastWord(quality.matched)} z pomiarami. W ${quality.scored} ${quality.scored === 1 ? "przypadku" : "przypadkach"} podano liczbowe prawdopodobieństwo.`
+      ? `Osobno porównuję prognozę lotniskową z pomiarami dla progu 1000 metrów. Takich porównań jest ${quality.matched}. W ${quality.scored} z nich udało się przypisać liczbowe prawdopodobieństwo według przyjętej metody.`
       : `I separately evaluate visibility below 1,000 m. ${quality.matched} forecasts were compared with observations; ${quality.scored} included a numeric probability.`;
   html = html.replace(
     new RegExp(`<section id="${forecasterId}">[\\s\\S]*?<\\/section>`),
     `<section id="${forecasterId}"><h2>${forecasterTitle}</h2><p>${forecaster}</p></section>`,
   );
+  html = html.replace(/<section id="s4">[\s\S]*?<\/section>/, pl
+    ? '<section id="s4"><h2>Kiedy model trafi na oś?</h2><p>Najpierw musi się sprawdzić w różnych warunkach i porach roku. Porównuję go z prognozą lotniskową oraz z prostym założeniem, że widzialność się nie zmieni. Potrzeba wielu osobnych przypadków słabej widzialności, nie tylko kolejnych pomiarów z jednej nocy.</p></section>'
+    : '<section id="s4"><h2>When will the model appear on the timeline?</h2><p>First it needs to be tested in different conditions and seasons. I compare it with the airport forecast and with the simple assumption that visibility will not change. That requires many separate low-visibility events, not just consecutive readings from one night.</p></section>');
   return html;
 }

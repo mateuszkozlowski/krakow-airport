@@ -259,7 +259,7 @@ test("fog guide offers accessible months and keeps historical hourly values in H
     assert.match(html, /id="fog-hours"/);
     assert.match(html, /00:00–05:59/);
     assert.match(html, /aria-live="polite"/);
-    assert.ok(html.includes(locale === "pl" ? "nie znaczy" : "not the chance"));
+    assert.ok(html.includes(locale === "pl" ? "nie powie" : "not the chance"));
     assert.ok(html.includes(locale === "pl" ? "/pl/mgla-balice" : "/en/fog-at-krakow-airport"));
   }
 });
@@ -280,6 +280,18 @@ test("quality chart uses paired scores and explains the TAF approximation", asyn
     assert.match(html, /class="quality-chart"/);
     assert.match(html, /class="quality-track" aria-hidden="true"/);
     assert.ok(html.includes(locale === "pl" ? "TAF (przybliżenie)" : "TAF (approximation)"));
-    assert.ok(html.includes(locale === "pl" ? "nie są niezależne" : "not independent"));
+    assert.ok(html.includes(locale === "pl" ? "tę samą mgłę" : "not independent"));
+  }
+});
+
+test("fog guidance does not claim a fixed clearing time or universal landing minimum", () => {
+  for (const [locale, file, path] of [
+    ["pl", "mgla-balice.html", "/pl/mgla-balice"],
+    ["en", "fog-at-krakow-airport.html", "/en/fog-at-krakow-airport"],
+  ] as const) {
+    const html = decorateClaudeDocument(readFileSync(`prototypes/claude/${file}`, "utf8"), locale, { path, production: true });
+    assert.doesNotMatch(html, /10:30|550&nbsp;m|21 stycznia 2027|21 January 2027/);
+    assert.match(html, /RVR/);
+    assert.match(html, locale === "pl" ? /nie jest pewna/ : /timing is uncertain/);
   }
 });
