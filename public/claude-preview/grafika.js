@@ -43,10 +43,37 @@ function scene(c){const wx=(c.weather||[]).map(parse).filter(Boolean),near=wx.fi
   dust:near.some(w=>w.ph.some(p=>['SS','DS'].includes(p)))?mx(['SS','DS'])>.9?1:.8:near.some(w=>w.ph.some(p=>['DU','SA','PO','VA'].includes(p)))?.9:near.some(w=>w.ph.includes('FU'))?.55:near.some(w=>w.ph.includes('HZ'))?.25:0,
   shallow:part?(part.d=='MI'?1:.6):0,patch:part&&part.d!='MI'?1:0,squall:near.some(w=>w.ph.some(p=>p=='SQ'||p=='FC'))?1:0,funnel:wx.some(w=>w.ph.includes('FC'))?1:0,
   cloud:ts?1:c.ceiling!=null?(c.ceiling<2000?1:c.ceiling<3000?.8:.5):(rain||snow)?.9:full?.6:.5,ceil:c.ceiling,wind:Math.min(1,g/50)}}
+// Only animate phenomena explicitly present in the selected TAF alternative.
+// A visibility number alone does not establish fog, nor does VC/RE mean local weather.
+function scenarioEffect(base,alternative){
+ if(!base||!alternative||!alternative.c||!Number.isFinite(base.visibility)||!Number.isFinite(alternative.c.visibility))return null;
+ const next=alternative.c,kind=String(alternative.k||''),mode=alternative.p!=null?'prob':kind==='BECMG'?'becmg':kind==='TEMPO'?'tempo':null;
+ if(!mode)return null;
+ const codes=c=>(c.weather||[]).map(parse).filter(w=>w&&w.i!=='VC'&&w.i!=='RE');
+ const intensity=(c,types)=>Math.max(0,...codes(c).filter(w=>w.ph.some(p=>types.includes(p))).map(w=>w.i==='+'?1:w.i==='-'?.35:.7));
+ const fog0=intensity(base,['FG','BR']),fog1=intensity(next,['FG','BR']);
+ const rain0=intensity(base,['RA','DZ']),rain1=intensity(next,['RA','DZ']);
+ const snow0=intensity(base,['SN','SG']),snow1=intensity(next,['SN','SG']);
+ const fog=fog1&&(fog1>fog0||next.visibility<base.visibility)?(codes(next).some(w=>w.ph.includes('FG'))?.75:.32):0;
+ const rain=rain1>rain0?rain1:0,snow=snow1>snow0?snow1:0;
+ const cloud=Number.isFinite(base.ceiling)&&Number.isFinite(next.ceiling)&&next.ceiling<base.ceiling?.32:0;
+ const clearing=mode==='becmg'&&(fog1<fog0||rain1<rain0||snow1<snow0||Number.isFinite(base.ceiling)&&Number.isFinite(next.ceiling)&&next.ceiling>base.ceiling);
+ if(!fog&&!rain&&!snow&&!cloud&&!clearing)return null;
+ return{mode,fog,rain,snow,cloud};
+}
+// The duration is artistic, never a forecast of the event's duration or probability.
+function scenarioProgress(seconds,mode,reduced){
+ if(reduced)return{strength:.22,travel:.72,active:false};
+ const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+ const enter=mode==='becmg'?5:3.5,hold=mode==='becmg'?2:2.5,leave=2.5,age=Math.max(0,seconds-1);
+ if(age>=enter+hold+leave)return{strength:0,travel:1,active:false};
+ const strength=smooth(age/enter)*(1-smooth((age-enter-hold)/leave));
+ return{strength,travel:smooth(age/enter),active:true};
+}
 const parseLine=s=>{const o={visibility:null,rvr:null,ceiling:null,weather:[],wind:{direction:null,speed:0,gust:null},temperature:null},bad=[];for(const t of s.toUpperCase().trim().split(/\s+/).filter(Boolean)){let m;
  if(m=/^(\d{3}|VRB)(\d{2,3})(?:G(\d{2,3}))?(KT|MPS)$/.exec(t)){const f=m[4]=='MPS'?1.944:1;o.wind={direction:m[1]=='VRB'?null:+m[1],variable:m[1]=='VRB',speed:m[2]*f,gust:m[3]?m[3]*f:null}}
  else if(/^\d{4}$/.test(t))o.visibility=+t;else if(m=/^R\d\d[LCR]?\/[PM]?(\d{4})/.exec(t))o.rvr=Math.min(o.rvr??1e9,+m[1]);else if(t=='CAVOK')o.visibility=9999;else if(m=/^(BKN|OVC|VV)(\d{3})(CB|TCU)?$/.exec(t))o.ceiling=Math.min(o.ceiling??1e9,m[2]*100);
  else if(/^(FEW|SCT)\d{3}(CB|TCU)?$|^(NSC|NSW|NCD|SKC)$/.test(t));else if(m=/^(M?\d{2})\/(M?\d{2})?$/.exec(t))o.temperature=+m[1].replace('M','-');
  else if(parse(t))o.weather.push(t);else if(/^(METAR|SPECI|TAF|EPKK|AUTO|COR|NOSIG|\d{6}Z|Q\d{4}|\d{4}\/\d{4}|R\d\d.*)$/.test(t));else bad.push(t)}return{c:o,bad}};
-root.Grafika={parse,name,nameEn,scene,km,kmEn,met,metEn,kmh,OM,parseLine};
+root.Grafika={parse,name,nameEn,scene,scenarioEffect,scenarioProgress,km,kmEn,met,metEn,kmh,OM,parseLine};
 })(typeof window=='undefined'?globalThis:window);

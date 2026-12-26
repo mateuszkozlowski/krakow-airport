@@ -247,13 +247,14 @@ test("good visibility headline remains distinct from an unknown cloud ceiling", 
   period.arrival = assess(period.conditions, "arrival");
   period.departure = assess(period.conditions, "departure");
   for (const [locale, filename, headline, warning] of [
-    ["pl", "nowa", "Na razie nie widać utrudnień", "Wysokość chmur poznamy bliżej lotu."],
-    ["en", "home", "No sign of disruption so far", "Cloud height will be known closer to the flight."],
+    ["pl", "nowa", "Na razie nie widać utrudnień", "Dobra widoczność."],
+    ["en", "home", "No sign of disruption so far", "Good visibility."],
   ] as const) {
     const source = readFileSync(`prototypes/claude/${filename}.html`, "utf8");
     const html = renderClaudePreview(data, now, locale, source, { initialAt: iso(now + 3600000), operation: "arrival" });
     assert.ok(html.includes(`<p class="hd" id="h" style="--t:var(--t1)">${headline}</p>`));
     assert.ok(html.includes(warning));
+    assert.doesNotMatch(html, /Wstępna prognoza|Early forecast|poznamy bliżej lotu|known closer to the flight/);
     assert.ok(html.includes("({visibility:1,chance:0})[x.model[op].tone]??x.model[op].headline??r.l??0"));
     const results = JSON.parse(html.match(/const KRK_RESULTS=(.*);\n/)![1]);
     assert.equal(results[1].arr.level, null);

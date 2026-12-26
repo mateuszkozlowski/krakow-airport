@@ -172,6 +172,24 @@ export function renderClaudePreview(
   const initialConditions = initial
     ? initialPeriod?.conditions
     : dep.conditions;
+  const initialSummary = (() => {
+    if (initialOutlook.tone !== "visibility" || !initialConditions) return "";
+    const { visibility, weather } = initialConditions;
+    const precipitation = weather.some((code) => /RA|DZ/.test(code))
+      ? locale === "pl" ? "deszcz" : "rain"
+      : weather.some((code) => /SN|SG|PL/.test(code))
+        ? locale === "pl" ? "śnieg" : "snow"
+        : "";
+    const visible = visibility !== null && visibility >= 5000
+      ? locale === "pl" ? "dobra widoczność" : "good visibility"
+      : visibility !== null && visibility >= 1500
+        ? weather.includes("BR")
+          ? locale === "pl" ? "lekkie zamglenie" : "light mist"
+          : locale === "pl" ? "nieco słabsza widoczność" : "slightly reduced visibility"
+        : "";
+    const summary = [precipitation, visible].filter(Boolean).join(", ");
+    return summary ? `${summary[0].toLocaleUpperCase(locale)}${summary.slice(1)}.` : "";
+  })();
   const cloudsKnown = Boolean((data[initial][5] as unknown[]).at(-1));
   const v = visibilityText(initialConditions?.visibility ?? null, locale);
   const ceiling =
@@ -214,13 +232,11 @@ export function renderClaudePreview(
   html = html
     .replace(
       '<p class="hd" id="h"></p>',
-      `<p class="hd" id="h"${initialOutlook.tone === "visibility" ? ' style="--t:var(--t1)"' : ""}>${initialMessage}</p>`,
+      `<p class="hd${initialMessage.length > 31 ? " long" : ""}" id="h"${initialOutlook.tone === "visibility" ? ' style="--t:var(--t1)"' : ""}>${initialMessage}</p>`,
     )
     .replace(
       '<p class="why" id="why"></p>',
-      initialOutlook.tone === "visibility"
-        ? `<p class="why" id="why"><b>${locale === "pl" ? "Wstępna prognoza" : "Early forecast"}</b> ${locale === "pl" ? "Wysokość chmur poznamy bliżej lotu." : "Cloud height will be known closer to the flight."}</p>`
-        : '<p class="why" id="why"></p>',
+      `<p class="why" id="why">${initialSummary}</p>`,
     )
     .replace(
       '<dl class="dt" id="dt"></dl>',

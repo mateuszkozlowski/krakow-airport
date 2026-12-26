@@ -7,6 +7,7 @@ import {
   windDescription,
   windSpeed,
   weatherSymbol,
+  assessmentOutlook,
   flightOutlook,
   visibilityText,
 } from "../src/lib/weather/presentation";
@@ -18,6 +19,15 @@ import {
   timelineReadings,
 } from "../src/lib/weather/timeline";
 import type { Period } from "../src/lib/weather/model";
+
+test("headlines distinguish departure from arrival without asserting a flight status", () => {
+  assert.equal(assessmentOutlook({ level: 4 }, "pl", "arrival").message, "Pogoda może uniemożliwić lądowanie.");
+  assert.equal(assessmentOutlook({ level: 4 }, "pl", "departure").message, "Pogoda może uniemożliwić start.");
+  assert.equal(assessmentOutlook({ level: 4 }, "en", "arrival").message, "Weather may prevent landings.");
+  assert.equal(assessmentOutlook({ level: 4 }, "en", "departure").message, "Weather may prevent take-offs.");
+  assert.equal(assessmentOutlook({ level: 2 }, "pl", "arrival").message, "Możliwe opóźnienia przylotów.");
+  assert.equal(assessmentOutlook({ level: 2 }, "pl", "departure").message, "Możliwe opóźnienia odlotów.");
+});
 
 test("passenger wind units convert knots once and describe the direction the wind comes from", () => {
   assert.equal(windSpeed(10), "19 km/h");
