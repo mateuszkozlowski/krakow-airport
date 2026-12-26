@@ -26,6 +26,6 @@ import "./runway-appearance.test";
 import "./claude-preview.test";
 
 import "./grafika-source.test";
-import "./scenario-effects.test";
+import "./precipitation-descriptions.test";
 
 import "./history-schedule.test";

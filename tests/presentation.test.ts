@@ -213,6 +213,7 @@ test("hour readings preserve partial hours, missing data, and repeated local hou
     readings.length,
   );
   assert.equal(visibilityText(null, "pl"), "—");
+  assert.equal(visibilityText(0, "pl"), "<50 m");
   assert.equal(visibilityText(300, "pl"), "300 m");
   assert.equal(visibilityText(1500, "pl"), "1,5 km");
   assert.equal(visibilityText(9999, "en"), "≥10 km");
