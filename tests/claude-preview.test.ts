@@ -295,3 +295,20 @@ test("fog guidance does not claim a fixed clearing time or universal landing min
     assert.match(html, locale === "pl" ? /nie jest pewna/ : /timing is uncertain/);
   }
 });
+
+test("about pages explain the data and link to independently checked forecast quality", () => {
+  for (const [locale, file, path, quality, methodology] of [
+    ["pl", "o-stronie.html", "/pl/o-stronie", "/pl/jakosc-prognozy", "/pl/metodologia"],
+    ["en", "about.html", "/en/about", "/en/forecast-quality", "/en/methodology"],
+  ] as const) {
+    const html = decorateClaudeDocument(readFileSync(`prototypes/claude/${file}`, "utf8"), locale, { path, production: true });
+    assert.match(html, /METAR/);
+    assert.match(html, /TAF/);
+    assert.match(html, /Open-Meteo/);
+    assert.ok(html.includes(`href="${quality}"`));
+    assert.ok(html.includes(`href="${methodology}"`));
+    assert.ok(html.includes("mailto:hi@mateuszkozlowski.xyz"));
+    assert.ok(html.includes(locale === "pl" ? "nie obraz z kamery" : "not a live camera image"));
+    assert.ok(html.includes(locale === "pl" ? "nie wpływa obecnie" : "does not currently affect"));
+  }
+});

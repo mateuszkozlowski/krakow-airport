@@ -1,6 +1,7 @@
 import { claudeRoutes } from "../claude-routes";
 import { currentView } from "./current-view";
 import { verifiedGuideContent } from "./verified-guides";
+import { productAboutContent } from "./product-about";
 import { shareForecastPeriod } from "./forecast";
 import { passengerOutlook, visibilityText } from "./presentation";
 import type { Assessment, Conditions, Locale, Snapshot } from "./model";
@@ -349,7 +350,7 @@ export function decorateClaudeDocument(
   locale: Locale,
   options: ClaudeDocumentOptions = {},
 ) {
-  let html = verifiedGuideContent(template, options.path, locale);
+  let html = productAboutContent(verifiedGuideContent(template, options.path, locale), options.path, locale);
   if (options.kind === "home") {
     const title = locale === "pl"
       ? "Mgła i pogoda na lotnisku Kraków-Balice | KRK.flights"
