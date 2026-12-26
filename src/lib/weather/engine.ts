@@ -109,3 +109,23 @@ export function assess(
     basis,
   };
 }
+
+// Area-model visibility alone cannot establish favourable arrival conditions.
+export function qualifyForecastAssessment(
+  assessment: Assessment,
+  conditions: Conditions,
+  operation: Operation,
+  source: "TAF" | "model",
+): Assessment {
+  return source === "model" &&
+    operation === "arrival" &&
+    conditions.ceiling === null &&
+    !conditions.cavok &&
+    assessment.level === 1
+    ? {
+        ...assessment,
+        level: null,
+        reasons: [...assessment.reasons, "missingCeiling"],
+      }
+    : assessment;
+}

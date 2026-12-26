@@ -36,6 +36,7 @@ function ReasonList({
   conditions?: Conditions;
 }) {
   const visibleCodes = codes.filter((code) => {
+    if (code === "missingCeiling") return false;
     if (!conditions) return true;
     if (
       [
@@ -239,6 +240,27 @@ export function Dashboard({
   );
   const outlook = flightOutlook(outlookPeriod, operation, locale);
   const cause = outlookReason(outlookPeriod, operation, locale);
+  const missingClouds =
+    outlookPeriod?.source === "model" &&
+    operation === "arrival" &&
+    outlookPeriod.conditions.ceiling === null;
+  const sourceNotice =
+    selected && outlookPeriod?.source === "model"
+      ? locale === "pl"
+        ? "Model dla okolicy"
+        : "Area model"
+      : null;
+  const causeText = [
+    cause?.text,
+    sourceNotice,
+    missingClouds
+      ? locale === "pl"
+        ? "brak wysokości chmur"
+        : "cloud base unavailable"
+      : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
   function handleHardestClick(event: React.MouseEvent<HTMLButtonElement>) {
     if (!hardest) return;
     const clickedAt =
@@ -307,8 +329,8 @@ export function Dashboard({
               <span className="flight-answer-copy">{outlook.message}</span>
             </p>
             <div className="outlook-support">
-              <p className="outlook-cause" title={cause?.text}>
-                {cause?.text}
+              <p className="outlook-cause" title={causeText}>
+                {causeText}
               </p>
               <WeatherAdvice
                 snapshot={snapshot}
@@ -332,6 +354,11 @@ export function Dashboard({
                     : "Most difficult in 48 h:"}{" "}
                   <strong>
                     {formatTime(hardest.start, locale, true)} –{" "}
+                    {hardest.rightCensored
+                      ? locale === "pl"
+                        ? "koniec prognozy lotniskowej "
+                        : "airport forecast ends "
+                      : null}
                     {formatTime(
                       hardest.end,
                       locale,
@@ -580,7 +607,12 @@ export function Dashboard({
 
             {slot ? (
               <>
-                <Details conditions={slot.conditions} locale={locale} compact />
+                <Details
+                  conditions={slot.conditions}
+                  locale={locale}
+                  compact
+                  showMissingCeiling={operation === "arrival"}
+                />
                 <ReasonList
                   assessment={slot[operation]}
                   conditions={slot.conditions}

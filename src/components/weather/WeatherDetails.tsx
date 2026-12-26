@@ -55,6 +55,7 @@ export function WeatherDetails({
   inline = false,
   labelsVisible = false,
   shortLabels = false,
+  showMissingCeiling = false,
 }: {
   conditions: Conditions;
   locale: Locale;
@@ -63,11 +64,14 @@ export function WeatherDetails({
   inline?: boolean;
   labelsVisible?: boolean;
   shortLabels?: boolean;
+  showMissingCeiling?: boolean;
 }) {
   const t = text[locale];
   const showVisibility = !comparedTo || c.visibility !== comparedTo.visibility;
   const showCeiling =
-    (!compact || (c.ceiling !== null && c.ceiling <= 1000)) &&
+    (!compact ||
+      (c.ceiling !== null && c.ceiling <= 1000) ||
+      (showMissingCeiling && c.ceiling === null && !c.cavok)) &&
     (!comparedTo ||
       c.ceiling !== comparedTo.ceiling ||
       c.cavok !== comparedTo.cavok);
@@ -123,9 +127,11 @@ export function WeatherDetails({
           </dt>
           <dd
             className={
-              !compact && c.ceiling === null && c.cavok
-                ? "weather-description"
-                : undefined
+              showMissingCeiling && c.ceiling === null && !c.cavok
+                ? "weather-missing-value"
+                : !compact && c.ceiling === null && c.cavok
+                  ? "weather-description"
+                  : undefined
             }
             title={c.ceiling === null && c.cavok ? t.noLowCloud : undefined}
           >
@@ -135,7 +141,11 @@ export function WeatherDetails({
                 c.ceiling === null
                   ? c.cavok && !compact
                     ? t.noLowCloud
-                    : "—"
+                    : showMissingCeiling
+                      ? locale === "pl"
+                        ? "Brak danych"
+                        : "No data"
+                      : "—"
                   : `${Math.round(c.ceiling * 0.3048)} m`
               }
             />

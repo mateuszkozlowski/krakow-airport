@@ -2550,3 +2550,24 @@ body:has(footer [data-cookie-control="ready"]) .cky-btn-revisit-wrapper {
   font-weight: 400;
   line-height: 1.6;
 }
+
+.timeline-source-boundary {
+  position: absolute;
+  z-index: 1;
+  inset-block: 0;
+  width: 0;
+  border-left: 1px dashed #bfd1e17d;
+  pointer-events: none;
+}
+.timeline-source-note {
+  margin: 8px 0 16px;
+  max-width: 780px;
+  color: #b7cddd;
+  font-size: 12px;
+  line-height: 1.65;
+}
+.trip-result .weather-values dd.weather-missing-value {
+  font-family: inherit;
+  font-size: 18px;
+  letter-spacing: 0;
+}

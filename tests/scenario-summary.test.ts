@@ -8,6 +8,7 @@ import type {
   Scenario,
 } from "../src/lib/weather/model";
 import { selectScenario } from "../src/lib/weather/scenario-summary";
+import { assess } from "../src/lib/weather/engine";
 
 const conditions: Conditions = {
   visibility: 7000,
@@ -172,4 +173,186 @@ test("selection neither mutates source order nor changes scenario objects, bound
   assert.equal(result.primary.conditions.rvr[0].minQualifier, "M");
   assert.deepEqual(result.others, [first, severe]);
   assert.notEqual(result.others, input.scenarios);
+});
+
+function assessedPeriod(base: Conditions, alternatives: Scenario[]): Period {
+  return {
+    ...period(alternatives),
+    conditions: base,
+    arrival: assess(base, "arrival"),
+    departure: assess(base, "departure"),
+  };
+}
+
+function assessedScenario(
+  value: Conditions,
+  overrides: Partial<Scenario> = {},
+): Scenario {
+  return scenario(1, {
+    conditions: value,
+    arrival: assess(value, "arrival"),
+    departure: assess(value, "departure"),
+    ...overrides,
+  });
+}
+
+test("arrival4 at500m and100ft still reveals TEMPO100m and0ft with identical risk reasons", () => {
+  const base = {
+    ...conditions,
+    visibility: 500,
+    ceiling: 100,
+    weather: ["FZFG"],
+  };
+  const temporary = assessedScenario({ ...base, visibility: 100, ceiling: 0 });
+  const input = assessedPeriod(base, [temporary]);
+  assert.equal(input.arrival.level, 4);
+  assert.equal(temporary.arrival.level, 4);
+  assert.deepEqual(temporary.arrival.reasons, input.arrival.reasons);
+  assert.equal(selectScenario(input, "arrival").primary, temporary);
+  assert.equal(temporary.conditions.visibility, 100);
+  assert.equal(temporary.conditions.ceiling, 0);
+  assert.equal(temporary.kind, "TEMPO");
+});
+
+test("same-band numeric selection preserves a PROB scenario and stable ties without weighting chance", () => {
+  const base = { ...conditions, visibility: 500, ceiling: 100 };
+  const possible = assessedScenario(
+    { ...base, visibility: 100, ceiling: 0 },
+    { kind: "PROB30 TEMPO", probability: 30 },
+  );
+  const later = assessedScenario({ ...base, visibility: 50, ceiling: 0 });
+  const input = assessedPeriod(base, [possible, later]);
+  const before = structuredClone(input);
+  const result = selectScenario(input, "arrival");
+  assert.equal(result.primary, possible);
+  assert.equal(result.primary.probability, 30);
+  assert.equal(result.primary.kind, "PROB30 TEMPO");
+  assert.equal(result.primary.conditions.visibility, 100);
+  assert.deepEqual(result.others, [later]);
+  assert.deepEqual(input, before);
+});
+
+test("an improving visibility code in the same severe cloud band is not a new hazard", () => {
+  const base = { ...conditions, visibility: 700, ceiling: 100 };
+  const improving = assessedScenario({
+    ...base,
+    visibility: 1200,
+    ceiling: 150,
+  });
+  const input = assessedPeriod(base, [improving]);
+  assert.equal(input.arrival.level, 4);
+  assert.equal(improving.arrival.level, 4);
+  assert.notDeepEqual(input.arrival.reasons, improving.arrival.reasons);
+  assert.equal(selectScenario(input, "arrival").primary, null);
+});
+
+test("equal-band lower cloud or stronger reported wind and gust can each expose an intact alternative", () => {
+  const base = { ...conditions, visibility: 100, ceiling: 100 };
+  for (const changed of [
+    { ...base, ceiling: 0 },
+    { ...base, wind: { ...base.wind!, speed: 10 } },
+    { ...base, wind: { ...base.wind!, gust: 12 } },
+  ]) {
+    const alternative = assessedScenario(changed);
+    assert.equal(
+      selectScenario(assessedPeriod(base, [alternative]), "arrival").primary,
+      alternative,
+    );
+  }
+  const strongerGust = { ...base, wind: { ...base.wind!, gust: 20 } };
+  const improving = assessedScenario({
+    ...strongerGust,
+    visibility: 200,
+    ceiling: 150,
+    wind: { ...base.wind!, speed: 3, gust: 15 },
+  });
+  assert.equal(
+    selectScenario(assessedPeriod(strongerGust, [improving]), "arrival")
+      .primary,
+    null,
+  );
+});
+
+test("same-runway RVR minima, ranges and qualified bounds remain distinct", () => {
+  const reading = {
+    runway: "25",
+    min: 500,
+    max: null,
+    minQualifier: null,
+    maxQualifier: null,
+    trend: null,
+  } as const;
+  const base = { ...conditions, visibility: 100, ceiling: 100, rvr: [reading] };
+  for (const rvr of [
+    [{ ...reading, min: 100 }],
+    [{ ...reading, minQualifier: "M" as const }],
+  ]) {
+    const alternative = assessedScenario({ ...base, rvr });
+    const result = selectScenario(
+      assessedPeriod(base, [alternative]),
+      "arrival",
+    );
+    assert.equal(result.primary, alternative);
+    assert.equal(result.primary.conditions.rvr, rvr);
+  }
+  const ranged = { ...base, rvr: [{ ...reading, max: 1000 }] };
+  const reducedRange = assessedScenario({
+    ...ranged,
+    rvr: [{ ...reading, max: 700 }],
+  });
+  assert.equal(
+    selectScenario(assessedPeriod(ranged, [reducedRange]), "arrival").primary,
+    reducedRange,
+  );
+  const above = { ...base, rvr: [{ ...reading, minQualifier: "P" as const }] };
+  const exact = assessedScenario(base);
+  assert.equal(
+    selectScenario(assessedPeriod(above, [exact]), "arrival").primary,
+    exact,
+  );
+});
+
+test("RVR improvement, an incomparable bound or another runway does not establish worse readings", () => {
+  const reading = {
+    runway: "25",
+    min: 500,
+    max: null,
+    minQualifier: null,
+    maxQualifier: null,
+    trend: null,
+  } as const;
+  const base = { ...conditions, visibility: 100, ceiling: 100, rvr: [reading] };
+  for (const changed of [
+    { ...reading, min: 600 },
+    { ...reading, minQualifier: "P" as const },
+    { ...reading, min: 400, minQualifier: "P" as const },
+    { ...reading, runway: "07", min: 100 },
+  ]) {
+    const alternative = assessedScenario({ ...base, rvr: [changed] });
+    assert.equal(
+      selectScenario(assessedPeriod(base, [alternative]), "arrival").primary,
+      null,
+    );
+  }
+});
+
+test("missing baseline fields and differences hidden by existing display rounding do not imply deterioration", () => {
+  const base = { ...conditions, visibility: 10000, ceiling: 100 };
+  const alternative = assessedScenario({
+    ...base,
+    visibility: 9999,
+    ceiling: 99.9,
+    wind: { ...base.wind!, speed: 4.01 },
+  });
+  assert.equal(
+    selectScenario(assessedPeriod(base, [alternative]), "arrival").primary,
+    null,
+  );
+  const missing = { ...base, visibility: null, ceiling: null, wind: null };
+  const input = period(
+    [scenario(4, { conditions: { ...base, visibility: 100 } })],
+    4,
+  );
+  input.conditions = missing;
+  assert.equal(selectScenario(input, "arrival").primary, null);
 });

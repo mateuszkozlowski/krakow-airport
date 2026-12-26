@@ -26,6 +26,27 @@ function period(start: number, end: number, level: Level | null): Period {
   };
 }
 
+function possible(
+  start: number,
+  end: number,
+  base: Level,
+  level: Level,
+  probability: number | null,
+): Period {
+  return {
+    ...period(start, end, base),
+    scenarios: [
+      {
+        kind: probability === null ? "TEMPO" : "PROB TEMPO",
+        probability,
+        conditions,
+        arrival: assessment(level),
+        departure: assessment(level),
+      },
+    ],
+  };
+}
+
 test("the daily outlook selects the worst weather window instead of assuming a flight time", () => {
   const data = [
     period(0, 19, 1),
@@ -95,6 +116,149 @@ test("a break between equally severe periods produces separate actionable window
   );
   assert.equal(result?.start, at(0));
   assert.equal(result?.end, at(1));
+});
+
+test("a later prevailing maximum outranks an earlier low-probability maximum", () => {
+  const early = possible(1, 2, 1, 4, 30);
+  const later = period(6, 7, 4);
+  const data = [
+    period(0, 1, 1),
+    early,
+    period(2, 6, 1),
+    later,
+    period(7, 8, 4),
+    period(8, 24, 1),
+  ];
+  const before = structuredClone(data);
+  const result = hardestWindow(data, "departure", now);
+  assert.strictEqual(result?.period, later);
+  assert.equal(result?.level, 4);
+  assert.equal(result?.start, at(6));
+  assert.equal(result?.end, at(8));
+  assert.equal(result?.complete, true);
+  assert.deepEqual(data, before);
+});
+
+test("equal effective severity prefers higher base risk before quantified likelihood", () => {
+  const early = possible(1, 2, 1, 4, 40);
+  const later = possible(4, 5, 3, 4, 30);
+  const result = hardestWindow([early, later], "arrival", now);
+  assert.strictEqual(result?.period, later);
+  assert.equal(result?.level, 4);
+  assert.equal(result?.start, at(4));
+});
+
+test("quantified alternatives with equal base and effective severity prefer the higher stated probability", () => {
+  const early = possible(1, 2, 1, 4, 30);
+  const later = possible(4, 5, 1, 4, 40);
+  assert.strictEqual(
+    hardestWindow([later, early], "arrival", now)?.period,
+    later,
+  );
+  later.scenarios[0].probability = 30;
+  assert.strictEqual(
+    hardestWindow([later, early], "arrival", now)?.period,
+    early,
+  );
+});
+
+test("unquantified temporary changes keep time order instead of becoming 100 percent", () => {
+  for (const [earlierProbability, laterProbability] of [
+    [null, 40],
+    [30, null],
+    [null, null],
+  ] as const) {
+    const early = possible(1, 2, 1, 4, earlierProbability);
+    const later = possible(4, 5, 1, 4, laterProbability);
+    assert.strictEqual(
+      hardestWindow([later, early], "departure", now)?.period,
+      early,
+    );
+  }
+  const mixed = possible(1, 2, 1, 4, 30);
+  mixed.scenarios.push({ ...mixed.scenarios[0], probability: null });
+  assert.strictEqual(
+    hardestWindow([mixed, possible(4, 5, 1, 4, 40)], "arrival", now)?.period,
+    mixed,
+  );
+});
+
+test("effective severity still outranks prevailing severity and window duration", () => {
+  const prevailing = period(0, 20, 3);
+  const possibleMaximum = possible(20, 21, 1, 4, 30);
+  const result = hardestWindow([prevailing, possibleMaximum], "departure", now);
+  assert.strictEqual(result?.period, possibleMaximum);
+  assert.equal(result?.level, 4);
+});
+
+test("the chosen anchor extends through following equal maxima without rewinding into earlier possible risk", () => {
+  const early = possible(1, 2, 1, 4, 30);
+  const anchor = period(2, 3, 4);
+  const later = possible(3, 4, 1, 4, 30);
+  const result = hardestWindow(
+    [early, anchor, later, period(4, 5, 2)],
+    "arrival",
+    now,
+  );
+  assert.strictEqual(result?.period, anchor);
+  assert.equal(result?.start, at(2));
+  assert.equal(result?.end, at(4));
+});
+
+test("anchor preference uses the chosen operation rather than another operation's prevailing risk", () => {
+  const early = possible(1, 2, 1, 4, 30);
+  const later = possible(4, 5, 1, 4, 30);
+  early.arrival = assessment(4);
+  later.departure = assessment(4);
+  assert.strictEqual(
+    hardestWindow([early, later], "arrival", now)?.period,
+    early,
+  );
+  assert.strictEqual(
+    hardestWindow([early, later], "departure", now)?.period,
+    later,
+  );
+});
+
+test("a worst TAF window ending exactly where model coverage starts is right-censored", () => {
+  const airport = period(0, 2, 4);
+  const model = { ...period(2, 24, 1), source: "model" as const };
+  const result = hardestWindow([model, airport], "arrival", now);
+  assert.equal(result?.end, at(2));
+  assert.equal(result?.rightCensored, true);
+  model.arrival = assessment(null);
+  assert.equal(
+    hardestWindow([airport, model], "arrival", now)?.rightCensored,
+    true,
+  );
+});
+
+test("right censoring does not manufacture persistence or a recovery at another boundary", () => {
+  const airport = period(0, 2, 4);
+  assert.equal(
+    hardestWindow([airport, period(2, 24, 1)], "arrival", now)?.rightCensored,
+    false,
+  );
+  assert.equal(
+    hardestWindow(
+      [airport, { ...period(3, 24, 1), source: "model" }],
+      "arrival",
+      now,
+    )?.rightCensored,
+    false,
+  );
+  const continuingModel = { ...period(2, 3, 4), source: "model" as const };
+  const continued = hardestWindow(
+    [airport, continuingModel, { ...period(3, 24, 1), source: "model" }],
+    "arrival",
+    now,
+  );
+  assert.equal(continued?.end, at(3));
+  assert.equal(continued?.rightCensored, false);
+  assert.equal(
+    hardestWindow([period(0, 25, 4)], "arrival", now)?.rightCensored,
+    false,
+  );
 });
 
 test("expired periods and the exclusive horizon end cannot become an upcoming warning", () => {

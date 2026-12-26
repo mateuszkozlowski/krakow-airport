@@ -1,6 +1,11 @@
 import "server-only";
 import { cached } from "@/lib/cache";
-import { assess, defaultConfig, type RiskConfig } from "./engine";
+import {
+  assess,
+  defaultConfig,
+  qualifyForecastAssessment,
+  type RiskConfig,
+} from "./engine";
 import { observation, parseTaf, forecastPeriods } from "./parse";
 import type {
   Conditions,
@@ -249,7 +254,12 @@ function modelPeriods(
         ).toISOString(),
         source: "model" as const,
         conditions: c,
-        arrival: assess(c, "arrival", config),
+        arrival: qualifyForecastAssessment(
+          assess(c, "arrival", config),
+          c,
+          "arrival",
+          "model",
+        ),
         departure: assess(c, "departure", config),
         scenarios: [],
       },

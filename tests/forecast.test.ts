@@ -226,3 +226,33 @@ test("sanitizing one source preserves fresh periods and real UTC gaps without mu
   assert.notEqual(shown[0].end, shown[1].start);
   assert.deepEqual(data, original);
 });
+
+test("area-model arrivals cannot look favourable without cloud-base data, while known hazards remain", () => {
+  const data = fixture();
+  const p = data.forecast[0];
+  p.source = "model";
+  p.conditions = {
+    ...missingConditions,
+    visibility: 10000,
+    wind: { direction: 250, speed: 4, gust: null, variable: false },
+  };
+  p.scenarios = [];
+  p.arrival = { level: 1, reasons: [], crosswind: 1, basis: "visibility" };
+  p.departure = { ...p.arrival };
+  const before = structuredClone(p);
+  assert.equal(flightOutlook(p, "arrival", "pl").level, null);
+  assert.equal(flightOutlook(p, "departure", "en").level, 1);
+  const shown = displayForecast(data, now)[0];
+  assert.equal(shown.arrival.level, null);
+  assert.ok(shown.arrival.reasons.includes("missingCeiling"));
+  assert.equal(shown.conditions.visibility, 10000);
+  assert.deepEqual(p, before);
+  p.arrival = { ...p.arrival, level: 3, reasons: ["crosswind"] };
+  assert.equal(flightOutlook(p, "arrival", "pl").level, 3);
+  p.arrival = { ...p.arrival, level: 1, reasons: [] };
+  p.conditions.cavok = true;
+  assert.equal(flightOutlook(p, "arrival", "pl").level, 1);
+  p.conditions.cavok = false;
+  p.source = "TAF";
+  assert.equal(flightOutlook(p, "arrival", "pl").level, 1);
+});

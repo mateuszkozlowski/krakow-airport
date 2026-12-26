@@ -1,3 +1,4 @@
+import { qualifyForecastAssessment } from "./engine";
 import type { Assessment, Conditions, Period, Snapshot } from "./model";
 
 type ForecastSnapshot = Pick<Snapshot, "forecast" | "sources" | "taf">;
@@ -91,8 +92,15 @@ export function displayForecast(
     if (
       Number.isFinite(at.getTime()) &&
       shareForecastPeriod(snapshot, at.toISOString(), now) === period
-    )
-      return period;
+    ) {
+      const arrival = qualifyForecastAssessment(
+        period.arrival,
+        period.conditions,
+        "arrival",
+        period.source,
+      );
+      return arrival === period.arrival ? period : { ...period, arrival };
+    }
     return {
       ...period,
       conditions: missingConditions(),

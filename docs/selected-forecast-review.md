@@ -25,3 +25,17 @@ Publiczna ocena nadal wynika z reguł pogodowych dla TAF-u i uzupełnienia Open-
 168 testów obejmuje wcześniejsze zachowanie oraz wybór jednego scenariusza i starzenie źródeł. Niezależny przegląd odtworzył 166 publicznych ocen bez różnicy wobec reguł oraz 310 kombinacji zgodności prezentacji. To dowód zgodności implementacji, nie skuteczności prognoz lotniczych. Przegląd interakcji opiera się na świeżych zrzutach z Chrome i testach zadaniowych, bez badania z pasażerami. Dowody przed zmianą: `/workspace/output/krk-context-review/` i `/workspace/output/krk-model-audit/`. Wyniki poprawionej wersji i publikacji: `/workspace/output/krk-context-review/implementation/`.
 
 Pozostaje drobny błąd walidacji ręcznie zmienionego adresu: nieistniejący dzień w zapisie UTC może zostać znormalizowany przez Date.parse. Zwykły formularz czasu lokalnego odrzuca błędne daty. Nie deklarujemy idealnego UI ani pełnej poprawności na podstawie tych kontroli.
+
+## Uzupełnienie po drugim audycie Claude’a
+
+Załączony prototyp oceniono osobno od uwag o działającej stronie. Potwierdzone problemy otrzymały wąskie poprawki:
+
+- Wariant o tej samej ocenie, ale istotnie gorszej widzialności, pułapie, składowych wiatru lub porównywalnym RVR, nadal może być głównym wariantem. Dzięki temu 100 m nie znika tylko dlatego, że 500 m ma już najwyższy poziom przylotu.
+- Przy remisie najwyższych ocen okno z gorszą prognozą podstawową ma pierwszeństwo. Podane prawdopodobieństwa rozstrzygają dopiero porównywalne warianty; niepodane wartości nie stają się 100%.
+- Oś oznacza przejście z TAF-u na model i wprost podaje zasięg prognozy lotniskowej. Koniec ostrzeżenia na tej granicy nie jest ogłaszany jako poprawa. Przycisk poprawy nadal wymaga dwóch godzin TAF-u.
+- Przy przylocie brak pułapu z modelu nie pozwala wydać korzystnej oceny. Znane zagrożenia pozostają ostrzeżeniami, a pole chmur mówi „Brak danych”. To kwalifikacja brakujących informacji, bez nowych progów opartych na ensemble.
+- Angielski korzystny komunikat odpowiada polskiemu znaczeniu.
+
+Nie włączono progu 40/51, symulacji długości widocznego pasa, nowego sposobu ważenia PROB30 ani prognoz odwołania/przekierowania. Widzialność ogólna nie jest RVR. Źródłowe BR nie jest usuwane automatycznie tylko dlatego, że inna grupa podaje 9999; niejednoznaczność źródła wymaga odrębnego rozwiązania.
+
+185 testów obejmuje oba uzupełnienia. Załączony audyt i jego cztery stany prototypu sprawdzono lokalnie bez zewnętrznych żądań. Dowody i końcowa publikacja: `/workspace/output/krk-claude-audit/`.

@@ -1,6 +1,32 @@
 import type { Level, Locale, Operation, Period } from "./model";
 import { flightOutlook } from "./presentation";
 
+function quantifiedLikelihood(
+  period: Period,
+  operation: Operation,
+  level: Level,
+) {
+  if (period[operation].level === level) return null;
+  const alternatives = period.scenarios.filter(
+    (scenario) => scenario[operation].level === level,
+  );
+  if (
+    !alternatives.length ||
+    period.scenarios.some((scenario) => scenario[operation].level === null) ||
+    alternatives.some(
+      ({ probability }) =>
+        probability === null ||
+        !Number.isFinite(probability) ||
+        probability < 0 ||
+        probability > 100,
+    )
+  )
+    return null;
+  // Compare stated alternatives; never add their probabilities or turn an
+  // unquantified TEMPO/BECMG into a probability for the whole interval.
+  return Math.max(...alternatives.map((scenario) => scenario.probability!));
+}
+
 // A window describes forecast weather, not the status of any booked flight.
 export function hardestWindow(
   periods: Period[],
@@ -9,7 +35,10 @@ export function hardestWindow(
   hours = 24,
 ) {
   const until = now + hours * 3600000;
-  const candidates = periods
+  const chronological = [...periods].sort(
+    (a, b) => Date.parse(a.start) - Date.parse(b.start),
+  );
+  const candidates = chronological
     .filter((p) => Date.parse(p.end) > now && Date.parse(p.start) < until)
     .map((period) => ({
       period,
@@ -18,8 +47,7 @@ export function hardestWindow(
     .filter(
       (entry): entry is { period: Period; level: Level } =>
         entry.level !== null,
-    )
-    .sort((a, b) => Date.parse(a.period.start) - Date.parse(b.period.start));
+    );
   if (!candidates.length) return null;
   let coveredUntil = now;
   for (const entry of candidates) {
@@ -27,10 +55,32 @@ export function hardestWindow(
     coveredUntil = Math.max(coveredUntil, Date.parse(entry.period.end));
   }
   const level = Math.max(...candidates.map((p) => p.level)) as Level;
-  const first = candidates.findIndex((p) => p.level === level);
+  let first = candidates.findIndex((p) => p.level === level);
+  for (let i = first + 1; i < candidates.length; i++) {
+    const candidate = candidates[i];
+    if (candidate.level !== level) continue;
+    const anchor = candidates[first];
+    const base = candidate.period[operation].level ?? 0;
+    const anchorBase = anchor.period[operation].level ?? 0;
+    const likelihood = quantifiedLikelihood(candidate.period, operation, level);
+    const anchorLikelihood = quantifiedLikelihood(
+      anchor.period,
+      operation,
+      level,
+    );
+    if (
+      base > anchorBase ||
+      (base === anchorBase &&
+        likelihood !== null &&
+        anchorLikelihood !== null &&
+        likelihood > anchorLikelihood)
+    )
+      first = i;
+  }
   const period = candidates[first].period;
   const start = Math.max(now, Date.parse(period.start));
   let end = Math.min(until, Date.parse(period.end));
+  let last = first;
   for (let i = first + 1; i < candidates.length; i++) {
     if (
       candidates[i].level !== level ||
@@ -38,11 +88,19 @@ export function hardestWindow(
     )
       break;
     end = Math.min(until, Date.parse(candidates[i].period.end));
+    last = i;
   }
+  const finalPeriod = candidates[last].period;
+  const following = chronological[chronological.indexOf(finalPeriod) + 1];
   return {
     period,
     level,
     complete: coveredUntil >= until,
+    rightCensored:
+      finalPeriod.source === "TAF" &&
+      Date.parse(finalPeriod.end) === end &&
+      following?.source === "model" &&
+      Date.parse(following.start) === end,
     start: new Date(start).toISOString(),
     end: new Date(end).toISOString(),
   };

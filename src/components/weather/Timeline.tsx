@@ -64,6 +64,12 @@ export function Timeline({
   const end = periods.length
     ? Math.max(...periods.map((p) => Date.parse(p.end)))
     : 0;
+  const sourceChange = periods.find(
+    (period, index) =>
+      index > 0 &&
+      period.source === "model" &&
+      periods[index - 1].source === "TAF",
+  );
   const [preview, setPreview] = useState<string | null>(null);
   const [keyboardAt, setKeyboardAt] = useState<string | null>(null);
   const duration = Math.max(end - start, 1);
@@ -556,6 +562,13 @@ export function Timeline({
                       );
                     })}
                   </div>
+                  {sourceChange && (
+                    <span
+                      className="timeline-source-boundary"
+                      style={{ left: `${percent(sourceChange.start)}%` }}
+                      aria-hidden="true"
+                    />
+                  )}
                   {segments.map((segment) => {
                     const p = segment.period;
                     const position = {
@@ -686,6 +699,18 @@ export function Timeline({
                 </div>
               </div>
             </div>
+            {sourceChange && (
+              <p className="timeline-source-note">
+                {locale === "pl"
+                  ? "Prognoza lotniskowa do"
+                  : "Airport forecast until"}{" "}
+                <strong>{formatTime(sourceChange.start, locale, true)}</strong>
+                {". "}
+                {locale === "pl"
+                  ? "Dalej: model dla okolicy, bez wysokości chmur. Zmiana źródła nie oznacza poprawy pogody."
+                  : "Beyond this: an area model without cloud-base data. A change of source does not establish improving weather."}
+              </p>
+            )}
             {segments.some((s) => s.period === null) && (
               <p className="muted small">
                 {locale === "pl" ? "Brak prognozy: " : "No forecast: "}

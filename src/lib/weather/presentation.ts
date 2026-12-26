@@ -6,6 +6,7 @@ import type {
   Rvr,
   Scenario,
 } from "./model";
+import { qualifyForecastAssessment } from "./engine";
 import { possibleWorsening, timelineSegments } from "./timeline";
 
 export function visibilityText(value: number | null, locale: Locale) {
@@ -42,7 +43,14 @@ export function flightOutlook(
   operation: Operation,
   locale: Locale,
 ) {
-  const base = period?.[operation].level ?? null;
+  const base = period
+    ? qualifyForecastAssessment(
+        period[operation],
+        period.conditions,
+        operation,
+        period.source,
+      ).level
+    : null;
   const worse = period ? possibleWorsening(period, operation) : undefined;
   if (base === null || (base === 1 && worse === null))
     return {
@@ -62,7 +70,7 @@ export function flightOutlook(
           "Pogoda może uniemożliwić lot.",
         ]
       : [
-          "Good flying conditions.",
+          "Weather should not disrupt your flight.",
           "Delays are possible.",
           "Major disruption is possible.",
           "Weather may prevent flights.",
