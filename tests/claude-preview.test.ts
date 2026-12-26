@@ -125,6 +125,23 @@ test("original guide templates retain their content, real links, and indexing me
   }
 });
 
+test("rendered prototype links resolve to the intended registered pages", async () => {
+  const { claudeRoutes } = await import("../src/lib/claude-routes");
+  const paths = new Set(claudeRoutes.map((route) => route.path));
+  for (const route of claudeRoutes) {
+    const original = readFileSync(`prototypes/claude/${route.filename}`, "utf8");
+    const html = decorateClaudeDocument(original, route.locale, { ...route, production: true });
+    for (const match of html.matchAll(/\bhref=["']([^"']+)["']/g)) {
+      const href = match[1];
+      if (href.startsWith("#") || /^https?:/.test(href) || href.startsWith("mailto:") || href.startsWith("/claude-preview/") || href.includes("${")) continue;
+      const pathname = new URL(href, "https://www.krk.flights/claude-preview/").pathname;
+      assert(paths.has(pathname) || pathname === "/icon.svg" || pathname === "/manifest.webmanifest", `${route.path}: ${href}`);
+    }
+    if (route.path === "/pl") assert.match(html, /href="\/pl\/kiedy-mgla-balice"/);
+    if (route.path === "/en") assert.match(html, /href="\/en\/fog-season-krakow-airport"/);
+  }
+});
+
 test("shared links retain exact minutes and use the requested model assessment", () => {
   const data = snapshot(),
     at = iso(now + 90 * 60000);

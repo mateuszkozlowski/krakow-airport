@@ -149,13 +149,20 @@ test("the sitemap lists guides once, with language alternates, and omits the ret
 test("sitemap review dates describe reviewed guides rather than every site page", () => {
   assert.match(reviewedAt, /^\d{4}-\d{2}-\d{2}$/);
   assert(new Date(reviewedAt).getTime() <= Date.now());
+  const updated = new Set([
+    "/pl/mgla-balice", "/en/fog-at-krakow-airport",
+    "/pl/kiedy-mgla-balice", "/en/fog-season-krakow-airport",
+    "/pl/ils-balice", "/en/ils-krakow-airport",
+    "/pl/poradniki", "/en/guides",
+    "/pl/jakosc-prognozy", "/en/forecast-quality",
+  ]);
   for (const entry of sitemap()) {
     const path = new URL(entry.url).pathname;
     const locale = path.startsWith("/pl") ? "pl" : "en";
     const isReviewed =
       path === guidePath(locale) ||
       guideIds.some((id) => path === guidePath(locale, id));
-    assert.equal(entry.lastModified, isReviewed ? reviewedAt : undefined);
+    assert.equal(entry.lastModified, updated.has(path) ? "2026-12-26" : isReviewed ? reviewedAt : undefined);
   }
 });
 

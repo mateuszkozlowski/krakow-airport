@@ -400,8 +400,16 @@ export function decorateClaudeDocument(
   };
   for (const route of claudeRoutes)
     if (route.kind !== "home") links[route.filename] = route.path;
-  for (const [from, to] of Object.entries(links))
-    html = html.replaceAll(from, to);
+  // Match complete filenames in one pass. Replacing short names first would
+  // turn e.g. kiedy-mgla-balice.html into kiedy-/pl/mgla-balice.
+  const filenamePattern = new RegExp(
+    Object.keys(links)
+      .sort((a, b) => b.length - a.length)
+      .map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+      .join("|"),
+    "g",
+  );
+  html = html.replace(filenamePattern, (filename) => links[filename]);
   const privacy =
     options.path === "/pl/prywatnosc" || options.path === "/en/privacy";
   html = html.replace(

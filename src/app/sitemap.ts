@@ -6,6 +6,20 @@ import { guideIds, guidePath, reviewedAt } from "@/lib/guides";
 import { informationSlugs } from "@/lib/site-pages";
 import { translatedPath } from "@/lib/routes";
 
+// Dates record significant content changes, not deployment or weather refreshes.
+const updatedPages: Record<string, string> = {
+  "/pl/mgla-balice": "2026-12-26",
+  "/en/fog-at-krakow-airport": "2026-12-26",
+  "/pl/kiedy-mgla-balice": "2026-12-26",
+  "/en/fog-season-krakow-airport": "2026-12-26",
+  "/pl/ils-balice": "2026-12-26",
+  "/en/ils-krakow-airport": "2026-12-26",
+  "/pl/poradniki": "2026-12-26",
+  "/en/guides": "2026-12-26",
+  "/pl/jakosc-prognozy": "2026-12-26",
+  "/en/forecast-quality": "2026-12-26",
+};
+
 export default function sitemap(): MetadataRoute.Sitemap {
   return (["pl", "en"] as const).flatMap((locale) => {
     const reviewedPaths = new Set([
@@ -28,7 +42,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${site}${path}`,
       changeFrequency:
         path === `/${locale}` ? ("hourly" as const) : ("monthly" as const),
-      ...(reviewedPaths.has(path) ? { lastModified: reviewedAt } : {}),
+      ...(updatedPages[path] || reviewedPaths.has(path)
+        ? { lastModified: updatedPages[path] ?? reviewedAt }
+        : {}),
       alternates: {
         languages: {
           "pl-PL": `${site}${translatedPath(path, locale, "pl")}`,
