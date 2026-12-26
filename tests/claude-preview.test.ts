@@ -230,7 +230,8 @@ test("runway scene uses the selected forecast and exact time in both languages",
     assert.ok(html.includes("z=W.scene(x.c)"));
     assert.ok(html.includes("sc?.set(x.c,x.t)"));
     assert.ok(!html.includes("sc?.set(H[0].c,H[0].t)"));
-    assert.doesNotMatch(html, /marks\(|id="m1"/);
+    assert.ok(html.includes('id="vis-base"'));
+    assert.ok(html.includes('id="vis-alt"'));
     assert.ok(
       html.includes("forecast for ${day(x)} ${hh}") ||
         html.includes("prognoza na ${day(x)} ${hh}"),
@@ -343,6 +344,10 @@ test("every live-data patch applies to the home templates and leaves no sample d
     assert.ok(html.includes("c.cloudsKnown?"));
     // Switching the language keeps the chosen hour and direction.
     assert.ok(html.includes(`href="${other}?at=${encodeURIComponent(at)}&amp;operation=arrival" lang=`));
+    const departure = renderClaudePreview(snapshot(), now, locale, source, {
+      production: true, kind: "home", path: `/${locale}`, alternate: other, operation: "departure",
+    });
+    assert.ok(departure.includes(`href="${other}?operation=departure" lang=`));
   }
   renderClaudePreview(snapshot(), now, "pl", "<html><head></head><body></body></html>");
   assert.ok(errors.mock.callCount() > 0);
@@ -390,5 +395,24 @@ test("about pages explain the data and link to independently checked forecast qu
     assert.ok(html.includes("mailto:hi@mateuszkozlowski.xyz"));
     assert.ok(html.includes(locale === "pl" ? "nie obraz z kamery" : "not a live camera image"));
     assert.ok(html.includes(locale === "pl" ? "nie wpływa obecnie" : "does not currently affect"));
+  }
+});
+
+
+test("arrivals are shown first by default, while explicit departures remain selected", () => {
+  for (const [locale, filename] of [["pl", "nowa"], ["en", "home"]] as const) {
+    const source = readFileSync(`prototypes/claude/${filename}.html`, "utf8");
+    const data = snapshot();
+    for (const operation of [undefined, "arrival", "departure"] as const) {
+      const html = renderClaudePreview(data, now, locale, source, { operation });
+      const expected = operation === "departure" ? "dep" : "arr";
+      const init = JSON.parse(html.match(/const KRK_INITIAL=(.*);\n/)![1]);
+      assert.equal(init.op, expected);
+      assert.ok(html.indexOf('id="arr"') < html.indexOf('id="dep"'));
+      assert.ok(html.includes(`<button id="${expected}" aria-pressed="true">`));
+      assert.ok(html.includes(`<button id="${expected === "arr" ? "dep" : "arr"}" aria-pressed="false">`));
+      const outcome = currentView(data, operation === "departure" ? "departure" : "arrival", locale, now);
+      assert.ok(html.includes(outcome.message));
+    }
   }
 });
