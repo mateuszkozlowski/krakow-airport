@@ -66,10 +66,12 @@ function scenarioEffect(base,alternative){
 function scenarioProgress(seconds,mode,reduced){
  if(reduced)return{strength:.22,travel:.72,active:false};
  const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
- const enter=5,hold=mode==='becmg'?2:2.5,leave=2.5,age=Math.max(0,seconds-1);
- if(age>=enter+hold+leave)return{strength:0,travel:1,active:false};
- const strength=smooth(age/enter)*(1-smooth((age-enter-hold)/leave));
- return{strength,travel:smooth(age/enter),active:true};
+ const age=Math.max(0,seconds-.2),duration=mode==='becmg'?9.5:10;
+ if(age>=duration)return{strength:0,travel:1,active:false};
+ // BECMG retains a gradual change of conditions; temporary weather is a
+ // bounded cloud travelling across the full scene, not a screen-wide fade.
+ const strength=mode==='becmg'?smooth(age/5)*(1-smooth((age-7)/2.5)):smooth(age/.7)*(1-smooth((age-9.3)/.7));
+ return{strength,travel:smooth(age/duration),active:true};
 }
 const parseLine=s=>{const o={visibility:null,rvr:null,ceiling:null,weather:[],wind:{direction:null,speed:0,gust:null},temperature:null},bad=[];for(const t of s.toUpperCase().trim().split(/\s+/).filter(Boolean)){let m;
  if(m=/^(\d{3}|VRB)(\d{2,3})(?:G(\d{2,3}))?(KT|MPS)$/.exec(t)){const f=m[4]=='MPS'?1.944:1;o.wind={direction:m[1]=='VRB'?null:+m[1],variable:m[1]=='VRB',speed:m[2]*f,gust:m[3]?m[3]*f:null}}
