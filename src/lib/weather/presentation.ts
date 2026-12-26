@@ -164,7 +164,11 @@ export function passengerOutlook(
   if (
     period?.source === "model" && operation === "arrival" &&
     period.conditions.ceiling === null && !period.conditions.cavok &&
-    period.arrival.level === 1 && period.scenarios.length === 0 &&
+    // The service has already turned an unknown ceiling into "missingCeiling".
+    (period.arrival.level === 1 ||
+      (period.arrival.level === null &&
+        period.arrival.reasons.includes("missingCeiling"))) &&
+    period.scenarios.length === 0 &&
     visibility != null && Number.isFinite(visibility)
   ) {
     return {

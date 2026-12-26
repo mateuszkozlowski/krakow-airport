@@ -271,6 +271,9 @@ test("good visibility is described separately from unknown arrival risk", () => 
   p.conditions.visibility = 3000;
   assert.deepEqual(passengerOutlook(p, "arrival", "pl"), { level: null, message: "Na razie nie widać utrudnień", tone: "visibility" });
   assert.deepEqual(passengerOutlook(p, "arrival", "en"), { level: null, message: "No sign of disruption so far", tone: "visibility" });
+  // Live periods arrive with the ceiling already marked as missing.
+  p.arrival = { level: null, reasons: ["missingCeiling"], crosswind: 1, basis: "visibility" };
+  assert.equal(passengerOutlook(p, "arrival", "pl").tone, "visibility");
   p.conditions.visibility = 7200;
   p.arrival = { level: 3, reasons: ["thunderstorm"], crosswind: 1, basis: "visibility" };
   assert.equal(passengerOutlook(p, "arrival", "pl").level, 3);

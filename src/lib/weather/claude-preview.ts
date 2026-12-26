@@ -293,7 +293,7 @@ export function renderClaudePreview(
   html = patch(
     html,
     "try{sc=new Scena($('c'))}catch(e){console.error(e);sc=null}",
-    "try{sc=new Scena($('c'))}catch(e){console.error(e);sc=null}if(!sc?.ok)$('c').style.visibility='hidden';$('c').addEventListener('webglcontextlost',()=>{if(sc)sc.ok=false;$('c').style.visibility='hidden';$('m1').hidden=true});",
+    "try{sc=new Scena($('c'))}catch(e){console.error(e);sc=null}if(!sc?.ok)$('c').style.visibility='hidden';$('c').addEventListener('webglcontextlost',()=>{if(sc)sc.ok=false;$('c').style.visibility='hidden'});",
   );
   // Refresh only the prototype's data; the supplied DOM, CSS and scene stay intact.
   html = patch(
@@ -346,12 +346,6 @@ window.krkRefreshWeather=krkRefreshWeather;setInterval(krkRefreshWeather,300000)
   // The scene follows the selected period, just as in the supplied prototype.
   // Use the exact selected instant (including minutes from an existing link).
   html = patch(html, "sc?.set(x.c,x.t+(n?0:18e5))", "sc?.set(x.c,x.t)");
-  // The line is a general-visibility marker, not a runway visual-range reading.
-  html = patch(
-    html,
-    "marks(x.c);",
-    "if(x.c.rvr==null||x.c.visibility!=null&&x.c.rvr>=x.c.visibility)marks(x.c);else $('m1').hidden=true;",
-  );
   html = patch(
     html,
     /\$\('c'\)\.setAttribute\('aria-label',`[^`]*`\);/,
