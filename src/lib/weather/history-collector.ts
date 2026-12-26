@@ -4,11 +4,22 @@ import { collect } from "./history";
 import { getWeather } from "./service";
 import { verifyHistoryWorkflow } from "./history-auth";
 
+export const historyDependencies = {
+  verify: verifyHistoryWorkflow as (
+    authorization: string | null,
+  ) => Promise<{ runId: string } | null>,
+  hasStorage,
+  storage,
+  getWeather,
+  collect,
+  now: Date.now,
+};
+
 // Explicit dependencies allow real token verification and storage to be tested
 // without any request to the live airport providers or subscriber systems.
 export async function collectScheduledHistory(
   request: Request,
-  deps = { verify: verifyHistoryWorkflow, hasStorage, storage, getWeather, collect, now: Date.now },
+  deps = historyDependencies,
 ) {
   const principal = await deps.verify(request.headers.get("authorization"));
   if (!principal) return new Response(null, { status: 401 });

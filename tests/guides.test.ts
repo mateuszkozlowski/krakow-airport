@@ -12,6 +12,7 @@ import { translatedPath } from "../src/lib/routes";
 import { airHelpUrl } from "../src/lib/partners";
 import { slugs as weatherSlugs } from "../src/lib/weather/copy";
 import sitemap from "../src/app/sitemap";
+import { updatedPages } from "../src/lib/page-dates";
 import { claudeRoutes } from "../src/lib/claude-routes";
 import config from "../next.config";
 
@@ -149,21 +150,16 @@ test("the sitemap lists guides once, with language alternates, and omits the ret
 test("sitemap review dates describe reviewed guides rather than every site page", () => {
   assert.match(reviewedAt, /^\d{4}-\d{2}-\d{2}$/);
   assert(new Date(reviewedAt).getTime() <= Date.now());
-  const updated = new Set([
-    "/pl/mgla-balice", "/en/fog-at-krakow-airport",
-    "/pl/kiedy-mgla-balice", "/en/fog-season-krakow-airport",
-    "/pl/ils-balice", "/en/ils-krakow-airport",
-    "/pl/poradniki", "/en/guides",
-    "/pl/jakosc-prognozy", "/en/forecast-quality",
-  ]);
-  for (const entry of sitemap()) {
-    const path = new URL(entry.url).pathname;
-    const locale = path.startsWith("/pl") ? "pl" : "en";
-    const isReviewed =
-      path === guidePath(locale) ||
-      guideIds.some((id) => path === guidePath(locale, id));
-    assert.equal(entry.lastModified, updated.has(path) ? "2026-12-26" : isReviewed ? reviewedAt : undefined);
+  for (const date of Object.values(updatedPages)) {
+    assert.match(date, /^\d{4}-\d{2}-\d{2}$/);
+    assert(date >= reviewedAt);
   }
+  for (const entry of sitemap())
+    assert.equal(entry.lastModified, updatedPages[new URL(entry.url).pathname]);
+  for (const route of claudeRoutes.filter((item) => item.kind === "guide"))
+    assert(updatedPages[route.path], route.path);
+  for (const path of ["/pl", "/en", "/pl/o-stronie", "/en/about"])
+    assert.equal(updatedPages[path], undefined);
 });
 
 test("the recovered partner link retains its identity and disclosures sit beside the offer", () => {
@@ -190,6 +186,21 @@ test("retired transport links redirect to useful content without a timetable ref
         item.destination === "/pl/mgla-balice",
     ),
   );
+  for (const [source, destination] of [
+    ["/pl/dojazd", "/pl/dojazd-balice"],
+    ["/pl/dojazd-noca", "/pl/dojazd-balice"],
+    ["/en/transport", "/en/getting-to-krakow-airport"],
+    ["/en/late-night", "/en/getting-to-krakow-airport"],
+  ])
+    assert(
+      redirects?.some(
+        (item) =>
+          item.source === source &&
+          item.destination === destination &&
+          "permanent" in item && item.permanent,
+      ),
+      source,
+    );
   const vercel = JSON.parse(readFileSync("vercel.json", "utf8"));
   assert.equal(vercel.crons.length, 1);
   assert.equal(vercel.crons[0].path, "/api/weather/collect");

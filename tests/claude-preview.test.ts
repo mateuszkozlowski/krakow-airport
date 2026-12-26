@@ -142,6 +142,16 @@ test("rendered prototype links resolve to the intended registered pages", async 
   }
 });
 
+test("published pages include the requested AdSense account tag", async () => {
+  const { claudeRoutes } = await import("../src/lib/claude-routes");
+  for (const route of claudeRoutes) {
+    const original = readFileSync(`prototypes/claude/${route.filename}`, "utf8");
+    const html = decorateClaudeDocument(original, route.locale, { ...route, production: true });
+    assert.equal((html.match(/<meta name="google-adsense-account" content="ca-pub-2158235492134914">/g) ?? []).length, 1, route.path);
+    assert.equal((html.match(/<script async src="https:\/\/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js\?client=ca-pub-2158235492134914" crossorigin="anonymous"><\/script>/g) ?? []).length, 1, route.path);
+  }
+});
+
 test("shared links retain exact minutes and use the requested model assessment", () => {
   const data = snapshot(),
     at = iso(now + 90 * 60000);
@@ -237,53 +247,50 @@ test("good visibility headline remains distinct from an unknown cloud ceiling", 
   period.arrival = assess(period.conditions, "arrival");
   period.departure = assess(period.conditions, "departure");
   for (const [locale, filename, headline, warning] of [
-    ["pl", "nowa", "Dobra widoczność", "Brak danych o wysokości chmur."],
-    ["en", "home", "Good visibility", "Cloud height unavailable."],
+    ["pl", "nowa", "Na razie nie widać utrudnień", "Wysokość chmur poznamy bliżej lotu."],
+    ["en", "home", "No sign of disruption so far", "Cloud height will be known closer to the flight."],
   ] as const) {
     const source = readFileSync(`prototypes/claude/${filename}.html`, "utf8");
     const html = renderClaudePreview(data, now, locale, source, { initialAt: iso(now + 3600000), operation: "arrival" });
     assert.ok(html.includes(`<p class="hd" id="h" style="--t:var(--t1)">${headline}</p>`));
     assert.ok(html.includes(warning));
-    assert.ok(html.includes("x.model[op].tone==='visibility'?1:r.l??0"));
+    assert.ok(html.includes("({visibility:1,chance:0})[x.model[op].tone]??x.model[op].headline??r.l??0"));
     const results = JSON.parse(html.match(/const KRK_RESULTS=(.*);\n/)![1]);
     assert.equal(results[1].arr.level, null);
     assert.equal(results[1].arr.tone, "visibility");
   }
 });
 
-test("historical and ILS guides publish only the verified scope in both languages", () => {
-  for (const [file, locale, path] of [
-    ["kiedy-mgla-balice.html", "pl", "/pl/kiedy-mgla-balice"],
-    ["fog-season-krakow-airport.html", "en", "/en/fog-season-krakow-airport"],
-    ["ils-balice.html", "pl", "/pl/ils-balice"],
-    ["ils-krakow-airport.html", "en", "/en/ils-krakow-airport"],
-    ["mgla-balice.html", "pl", "/pl/mgla-balice"],
-    ["fog-at-krakow-airport.html", "en", "/en/fog-at-krakow-airport"],
-    ["poradniki.html", "pl", "/pl/poradniki"],
-    ["guides.html", "en", "/en/guides"],
-  ] as const) {
-    const html = decorateClaudeDocument(readFileSync(`prototypes/claude/${file}`, "utf8"), locale, { path });
-    assert.doesNotMatch(html, /21 stycznia 2027|21 January 2027|77%|192 tysiące|192,000|11 years|11&nbsp;lat/);
-    if (path.includes("kiedy-mgla") || path.includes("fog-season")) {
-      assert.match(html, /2021–2025/);
-      assert.match(html, /87[ ,\s]614/);
-      assert.match(html, /Iowa Environmental Mesonet/);
-    }
-  }
-});
-
-test("fog guide offers accessible months and keeps historical hourly values in HTML", () => {
+test("fog and ILS guides publish the figures from the reproducible analysis", () => {
+  const facts = JSON.parse(readFileSync("src/lib/weather/artifacts/fog-guide.json", "utf8"));
+  const page = (file: string, locale: Locale, path: string) =>
+    decorateClaudeDocument(readFileSync(`prototypes/claude/${file}`, "utf8"), locale, { path }).replaceAll("&nbsp;", " ");
   for (const [locale, file, path] of [
     ["pl", "kiedy-mgla-balice.html", "/pl/kiedy-mgla-balice"],
     ["en", "fog-season-krakow-airport.html", "/en/fog-season-krakow-airport"],
   ] as const) {
-    const html = decorateClaudeDocument(readFileSync(`prototypes/claude/${file}`, "utf8"), locale, { path });
-    assert.equal((html.match(/class="fog-month"/g) || []).length, 12);
-    assert.match(html, /id="fog-hours"/);
-    assert.match(html, /00:00–05:59/);
-    assert.match(html, /aria-live="polite"/);
-    assert.ok(html.includes(locale === "pl" ? "nie powie" : "not the chance"));
-    assert.ok(html.includes(locale === "pl" ? "/pl/mgla-balice" : "/en/fog-at-krakow-airport"));
+    const html = page(file, locale, path);
+    const number = new Intl.NumberFormat(locale === "pl" ? "pl-PL" : "en-GB", { minimumFractionDigits: 1 });
+    for (const value of facts.fogDaysPerMonth) assert.ok(html.includes(`>${number.format(value)}</td>`), String(value));
+    for (const value of facts.winterFogPercentByHour) assert.ok(html.includes(`>${number.format(value)}%</td>`), String(value));
+    assert.ok(html.includes(JSON.stringify(facts.monthFogPercentByHour)));
+    assert.match(html, /<select id="wm">/);
+    assert.equal((html.match(/<option value="\d+">/g) || []).length, 12);
+    assert.match(html, /role="status"/);
+    assert.match(html, /Iowa Environmental Mesonet/);
+    assert.equal(facts.episodesOverHour.nightMedianEnd, 7.5);
+    assert.equal(facts.episodesOverHour.nightP90End, 11);
+    assert.match(html, locale === "pl" ? /do 7:30, a w dziewięciu na dziesięć do 11:00/ : /by 7:30 half the time, and by 11:00 nine times out of ten/);
+    assert.match(html, locale === "pl" ? /43 godziny/ : /43 hours/);
+  }
+  for (const [locale, file, path] of [
+    ["pl", "ils-balice.html", "/pl/ils-balice"],
+    ["en", "ils-krakow-airport.html", "/en/ils-krakow-airport"],
+  ] as const) {
+    const html = page(file, locale, path);
+    for (const value of Object.values(facts.rvr) as number[])
+      assert.ok(html.includes(locale === "pl" ? String(value) : value.toLocaleString("en-GB")), String(value));
+    assert.match(html, locale === "pl" ? /21 stycznia 2027/ : /21 January 2027/);
   }
 });
 
@@ -307,15 +314,61 @@ test("quality chart uses paired scores and explains the TAF approximation", asyn
   }
 });
 
-test("fog guidance does not claim a fixed clearing time or universal landing minimum", () => {
+test("fog guidance gives the measured clearing time and never promises one", () => {
   for (const [locale, file, path] of [
     ["pl", "mgla-balice.html", "/pl/mgla-balice"],
     ["en", "fog-at-krakow-airport.html", "/en/fog-at-krakow-airport"],
   ] as const) {
     const html = decorateClaudeDocument(readFileSync(`prototypes/claude/${file}`, "utf8"), locale, { path, production: true });
-    assert.doesNotMatch(html, /10:30|550&nbsp;m|21 stycznia 2027|21 January 2027/);
-    assert.match(html, /RVR/);
-    assert.match(html, locale === "pl" ? /nie jest pewna/ : /timing is uncertain/);
+    assert.doesNotMatch(html, /10:30/);
+    assert.match(html, /11:00/);
+    assert.match(html, locale === "pl" ? /trzyma cały dzień/ : /fog lasts all day/);
+  }
+});
+
+test("every live-data patch applies to the home templates and leaves no sample data", (t) => {
+  const errors = t.mock.method(console, "error", () => {});
+  for (const [locale, name, other] of [["pl", "nowa", "/en"], ["en", "home", "/pl"]] as const) {
+    const source = readFileSync(`prototypes/claude/${name}.html`, "utf8");
+    const at = iso(now + 3600000);
+    const html = renderClaudePreview(snapshot(), now, locale, source, {
+      production: true, kind: "home", path: `/${locale}`, alternate: other, initialAt: at, operation: "arrival",
+    });
+    assert.deepEqual(errors.mock.calls.map((call) => call.arguments[0]), []);
+    assert.ok(html.includes("krkRefreshWeather"));
+    assert.ok(html.includes("c.cloudsKnown?"));
+    // Switching the language keeps the chosen hour and direction.
+    assert.ok(html.includes(`href="${other}?at=${encodeURIComponent(at)}&amp;operation=arrival" lang=`));
+  }
+  renderClaudePreview(snapshot(), now, "pl", "<html><head></head><body></body></html>");
+  assert.ok(errors.mock.callCount() > 0);
+});
+
+test("clouds without a ceiling do not look like missing data", () => {
+  const source = readFileSync("prototypes/claude/nowa.html", "utf8");
+  for (const [type, expected] of [["TAF", "bez wpływu"], ["model", "nieznane"]] as const) {
+    const data = snapshot();
+    const period = data.forecast[0];
+    period.source = type;
+    period.conditions = { ...period.conditions, visibility: 9999, ceiling: null, cavok: false, weather: [], rvr: [] };
+    const html = renderClaudePreview(data, now, "pl", source, { initialAt: iso(now + 3600000) });
+    assert.ok(html.includes(`<dt>Chmury</dt><dd class="v">${expected}</dd>`), type);
+  }
+});
+
+test("partner links use the language of the page and the working privacy address", () => {
+  for (const file of ["cancelled-flight", "delayed-flight", "passenger-rights", "privacy", "prywatnosc"]) {
+    const html = readFileSync(`prototypes/claude/${file}.html`, "utf8");
+    assert.doesNotMatch(html, /airhelp\.com\/en\/privacy-policy/);
+    if (file !== "prywatnosc") assert.doesNotMatch(html, /airhelp\.com\/pl\//);
+  }
+});
+
+test("missing pages use the current design, working links and noindex", () => {
+  for (const [locale, name] of [["pl", "404"], ["en", "404-en"]] as const) {
+    const html = decorateClaudeDocument(readFileSync(`prototypes/claude/${name}.html`, "utf8"), locale, { production: true });
+    assert.match(html, /noindex/);
+    assert.doesNotMatch(html, /claude-preview\?lang|\.html"/);
   }
 });
 

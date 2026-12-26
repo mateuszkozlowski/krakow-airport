@@ -1,4 +1,5 @@
 import "server-only";
+import { randomUUID, timingSafeEqual } from "node:crypto";
 import { createRemoteJWKSet, jwtVerify, type JWTVerifyGetKey } from "jose";
 
 // A short-lived token is issued by GitHub only to this scheduled workflow.
@@ -44,4 +45,18 @@ export async function verifyHistoryWorkflow(
   } catch {
     return null;
   }
+}
+
+// Vercel Cron and external schedulers send CRON_SECRET. Like the workflow token,
+// it only opens the history collector here, not notifications or publishing.
+export async function verifyCronSecret(
+  authorization: string | null,
+): Promise<{ runId: string } | null> {
+  const secret = process.env.CRON_SECRET;
+  if (!secret) return null;
+  const actual = Buffer.from(authorization ?? "");
+  const expected = Buffer.from(`Bearer ${secret}`);
+  return actual.length === expected.length && timingSafeEqual(actual, expected)
+    ? { runId: `cron-${randomUUID()}` }
+    : null;
 }

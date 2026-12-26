@@ -265,11 +265,12 @@ test("good visibility is described separately from unknown arrival risk", () => 
   p.scenarios = [];
   p.arrival = { level: 1, reasons: [], crosswind: 1, basis: "visibility" };
   p.departure = { ...p.arrival };
-  assert.deepEqual(passengerOutlook(p, "arrival", "pl"), { level: null, message: "Dobra widoczność", tone: "visibility" });
-  assert.deepEqual(passengerOutlook(p, "arrival", "en"), { level: null, message: "Good visibility", tone: "visibility" });
+  assert.deepEqual(passengerOutlook(p, "arrival", "pl"), { level: null, message: "Na razie nie widać utrudnień", tone: "visibility" });
+  assert.deepEqual(passengerOutlook(p, "arrival", "en"), { level: null, message: "No sign of disruption so far", tone: "visibility" });
   assert.equal(passengerOutlook(p, "departure", "pl").level, 1);
   p.conditions.visibility = 3000;
-  assert.equal(passengerOutlook(p, "arrival", "pl").tone, undefined);
+  assert.deepEqual(passengerOutlook(p, "arrival", "pl"), { level: null, message: "Na razie nie widać utrudnień", tone: "visibility" });
+  assert.deepEqual(passengerOutlook(p, "arrival", "en"), { level: null, message: "No sign of disruption so far", tone: "visibility" });
   p.conditions.visibility = 7200;
   p.arrival = { level: 3, reasons: ["thunderstorm"], crosswind: 1, basis: "visibility" };
   assert.equal(passengerOutlook(p, "arrival", "pl").level, 3);
@@ -277,6 +278,27 @@ test("good visibility is described separately from unknown arrival risk", () => 
   p.scenarios = [{ kind: "TEMPO", probability: null, conditions: p.conditions, arrival: { level: 4, reasons: ["veryLowVisibility"], crosswind: null, basis: "visibility" }, departure: p.departure }];
   assert.equal(passengerOutlook(p, "arrival", "pl").tone, undefined);
   assert.equal(passengerOutlook(null, "arrival", "pl").tone, undefined);
+});
+
+test("a PROB scenario stays out of the headline but keeps its level on the timeline", () => {
+  const p = fixture().forecast[0];
+  const fog = { level: 4, reasons: ["veryLowVisibility"], crosswind: null, basis: "visibility" } as const;
+  const calm = { level: 1, reasons: [], crosswind: 1, basis: "visibility" } as const;
+  const scenario = (kind: string, probability: number | null) =>
+    ({ kind, probability, conditions: p.conditions, arrival: { ...fog, reasons: [...fog.reasons] }, departure: { ...fog, reasons: [...fog.reasons] } });
+  p.arrival = { ...calm, reasons: [] };
+  p.departure = { ...calm, reasons: [] };
+  p.scenarios = [scenario("PROB", 30)];
+  assert.deepEqual(passengerOutlook(p, "departure", "pl"), { level: 4, headline: 1, message: "Pogoda raczej nie przeszkodzi.", chance: 30, tone: "chance" });
+  assert.equal(flightOutlook(p, "departure", "pl").level, 4);
+  p.departure.level = 2;
+  assert.deepEqual(passengerOutlook(p, "departure", "pl"), { level: 4, headline: 2, message: "Możliwe opóźnienia.", chance: 30 });
+  p.departure.level = 4;
+  assert.equal(passengerOutlook(p, "departure", "pl").message, "Pogoda może uniemożliwić lot.");
+  p.scenarios = [scenario("TEMPO", null)];
+  assert.deepEqual(passengerOutlook(p, "arrival", "en"), { level: 4, headline: 3, message: "Major disruption is possible." });
+  p.scenarios = [scenario("BECMG", null)];
+  assert.deepEqual(passengerOutlook(p, "arrival", "en"), { level: 4, message: "Weather may prevent flights." });
 });
 
 test("model fills only genuine TAF coverage gaps", () => {

@@ -98,25 +98,81 @@ export function flightOutlook(
   );
 }
 
-// A positive description here applies only to visibility, not flight risk.
-// Keep the assessment unknown when the area forecast lacks a cloud ceiling.
+// Level 1 without a cloud ceiling: the area model shows at least 1,500 m of
+// visibility and no hazard. Say so in green, but keep the level unknown, so
+// alerts and scoring never treat it as a full assessment.
+export interface PassengerOutlook {
+  /** The worst level in the forecast. It drives the timeline. */
+  level: Level | null;
+  message: string;
+  /** The level the headline speaks about, if it is milder than `level`. */
+  headline?: Level;
+  /** The probability (%) of something worse than the headline. */
+  chance?: number;
+  tone?: "visibility" | "chance";
+}
+
+// A 30–40% chance (PROB) is described below the headline, not in it, and a
+// short spell (TEMPO) delays flights rather than stopping them.
+function likelyHeadline(
+  period: Period | null | undefined,
+  operation: Operation,
+  locale: Locale,
+  outlook: { level: Level | null; message: string },
+): PassengerOutlook {
+  const base = period?.[operation].level;
+  if (!period || base == null || outlook.level === null) return outlook;
+  const likely = Math.max(
+    base,
+    ...period.scenarios
+      .filter((s) => s.probability === null)
+      .map((s) => {
+        const level = s[operation].level ?? 0;
+        return s.kind === "TEMPO" ? Math.min(level, 3) : level;
+      }),
+  ) as Level;
+  if (likely >= outlook.level) return outlook;
+  const chance = Math.max(
+    0,
+    ...period.scenarios
+      .filter((s) => (s[operation].level ?? 0) > likely)
+      .map((s) => s.probability ?? 0),
+  );
+  return {
+    level: outlook.level,
+    headline: likely,
+    message:
+      likely === 1
+        ? locale === "pl"
+          ? "Pogoda raczej nie przeszkodzi."
+          : "Weather probably won’t get in the way."
+        : assessmentOutlook({ level: likely }, locale).message,
+    ...(chance ? { chance } : {}),
+    ...(chance && likely === 1 ? { tone: "chance" as const } : {}),
+  };
+}
+
 export function passengerOutlook(
   period: Period | null | undefined,
   operation: Operation,
   locale: Locale,
-): { level: Level | null; message: string; tone?: "visibility" } {
+): PassengerOutlook {
   const outlook = flightOutlook(period, operation, locale);
-  if (outlook.level !== null) return outlook;
+  if (outlook.level !== null)
+    return likelyHeadline(period, operation, locale, outlook);
   const visibility = period?.conditions.visibility;
   if (
     period?.source === "model" && operation === "arrival" &&
     period.conditions.ceiling === null && !period.conditions.cavok &&
     period.arrival.level === 1 && period.scenarios.length === 0 &&
-    visibility != null && Number.isFinite(visibility) && visibility >= 5000
+    visibility != null && Number.isFinite(visibility)
   ) {
     return {
       level: null,
-      message: locale === "pl" ? "Dobra widoczność" : "Good visibility",
+      message:
+        locale === "pl"
+          ? "Na razie nie widać utrudnień"
+          : "No sign of disruption so far",
       tone: "visibility",
     };
   }

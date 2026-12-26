@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { generateKeyPair, SignJWT, type JWTVerifyGetKey } from "jose";
-import { historyAudience, verifyHistoryWorkflow } from "../src/lib/weather/history-auth";
+import { historyAudience, verifyCronSecret, verifyHistoryWorkflow } from "../src/lib/weather/history-auth";
 import { collectScheduledHistory } from "../src/lib/weather/history-collector";
-import { POST } from "../src/app/api/weather/history-collect/route";
+import { GET, POST } from "../src/app/api/weather/history-collect/route";
 import type { Snapshot } from "../src/lib/weather/model";
 
 const current = Math.floor(Date.now() / 1000);
@@ -52,6 +52,22 @@ test("history scheduler accepts only a valid token from the intended scheduled m
   assert.equal(await verifyHistoryWorkflow(null, valid.key), null);
   assert.equal(await verifyHistoryWorkflow(`Bearer ${"x".repeat(9000)}`, valid.key), null);
   assert.equal((await POST(new Request(historyAudience, { method: "POST" }))).status, 401);
+});
+
+test("a scheduler with CRON_SECRET may collect history, nobody else", async () => {
+  const before = process.env.CRON_SECRET;
+  try {
+    delete process.env.CRON_SECRET;
+    assert.equal(await verifyCronSecret("Bearer undefined"), null);
+    process.env.CRON_SECRET = "test-value";
+    assert.match((await verifyCronSecret("Bearer test-value"))!.runId, /^cron-/);
+    for (const wrong of [null, "", "test-value", "Bearer test-valuE", "Bearer test-value1"])
+      assert.equal(await verifyCronSecret(wrong), null);
+    assert.equal((await GET(new Request(historyAudience))).status, 401);
+  } finally {
+    if (before === undefined) delete process.env.CRON_SECRET;
+    else process.env.CRON_SECRET = before;
+  }
 });
 
 test("history-only collection is idempotent and retries failures without external side effects", async () => {

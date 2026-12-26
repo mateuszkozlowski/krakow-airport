@@ -114,17 +114,53 @@
         placement: location.pathname,
       });
   });
-  function showPreferences() {
-    if (document.querySelector(".preview-consent")) return;
-    const box = document.createElement("section");
-    box.setAttribute("role", "dialog");
+  // Shown at once, always in the bottom right corner.
+  let box = null, opener = null;
+  function close() {
+    box?.remove();
+    box = null;
+    opener?.focus({ preventScroll: true });
+    opener = null;
+  }
+  function showPreferences(from) {
+    if (from) opener = from;
+    if (!box) build();
+    if (from) box.querySelector("button[data-choice]").focus({ preventScroll: true });
+  }
+  function build() {
+    box = document.createElement("section");
+    box.setAttribute("role", "region");
     box.setAttribute("aria-labelledby", "preview-consent-title");
-    box.setAttribute("aria-describedby", "preview-consent-description");
     box.className = "preview-consent";
-    box.innerHTML = pl
-      ? '<h2 id="preview-consent-title">Pliki cookie</h2><p id="preview-consent-description">Czy mogę zbierać statystyki odwiedzin? Używam Google Analytics i Vercel, aby poprawiać stronę. <a href="/pl/prywatnosc#cookies">Prywatność</a></p><div><button type="button" data-choice="false">Nie zgadzam się</button><button type="button" data-choice="true">Zgadzam się</button></div><p role="status"></p>'
-      : '<h2 id="preview-consent-title">Cookies</h2><p id="preview-consent-description">May I collect visit statistics? I use Google Analytics and Vercel to improve the site. <a href="/en/privacy#cookies">Privacy</a></p><div><button type="button" data-choice="false">Do not agree</button><button type="button" data-choice="true">I agree</button></div><p role="status"></p>';
+    const title =
+      choice === null
+        ? pl
+          ? "Pliki cookie"
+          : "Cookies"
+        : choice
+          ? pl
+            ? "Statystyki są włączone"
+            : "Analytics is on"
+          : pl
+            ? "Statystyki są wyłączone"
+            : "Analytics is off";
+    box.innerHTML =
+      `<h2 id="preview-consent-title">${title}</h2>` +
+      (pl
+        ? '<p>Czy mogę zbierać statystyki odwiedzin w Google Analytics i Vercel? <a href="/pl/prywatnosc#cookies">Prywatność</a></p><div><button type="button" data-choice="false">Nie zgadzam się</button><button type="button" data-choice="true">Zgadzam się</button></div><p role="status"></p>'
+        : '<p>May I collect visit statistics with Google Analytics and Vercel? <a href="/en/privacy#cookies">Privacy</a></p><div><button type="button" data-choice="false">Do not agree</button><button type="button" data-choice="true">I agree</button></div><p role="status"></p>') +
+      (choice === null
+        ? ""
+        : `<button type="button" class="preview-consent-close" aria-label="${pl ? "Zamknij ustawienia cookies" : "Close cookie settings"}">×</button>`);
+    if (choice !== null)
+      box
+        .querySelector(`[data-choice="${choice}"]`)
+        .setAttribute("aria-pressed", "true");
+    box.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && choice !== null) close();
+    });
     box.addEventListener("click", (event) => {
+      if (event.target.closest(".preview-consent-close")) return close();
       const button = event.target.closest("button[data-choice]");
       if (!button) return;
       try {
@@ -151,7 +187,7 @@
         }
         if (choice && previous !== true) startAnalytics();
         else if (!choice) clearCookies();
-        box.remove();
+        close();
       } catch {
         box.querySelector("[role=status]").textContent = pl
           ? "Nie udało się zapisać wyboru. Statystyki pozostają wyłączone."
@@ -159,10 +195,15 @@
       }
     });
     document.body.append(box);
-    box.querySelector("button").focus({ preventScroll: true });
   }
   document.addEventListener("click", (event) => {
-    if (event.target.closest("[data-cookie-settings]")) showPreferences();
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.button) return;
+    const from = event.target.closest(
+      '[data-cookie-settings], footer a[href$="#cookies"]',
+    );
+    if (!from) return;
+    event.preventDefault();
+    showPreferences(from);
   });
   if (choice === null) showPreferences();
 })();
