@@ -197,6 +197,6 @@ test("a fresh but unassessable measurement does not become a good forecast", () 
   assert.equal(view.fresh, true);
   assert.equal(view.state, "fresh");
   assert.equal(view.level, null);
-  assert.equal(view.message, "Not enough weather data.");
+  assert.match(view.message, /^Visibility:/);
   assert.strictEqual(view.conditions, data.observed!.conditions);
 });

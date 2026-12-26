@@ -1,0 +1,227 @@
+{
+  "source": "Iowa Environmental Mesonet, EPKK METAR/SPECI",
+  "fromUtc": "2021-01-01T00:00:00Z",
+  "untilUtcExclusive": "2026-01-01T00:00:00Z",
+  "timezone": "Europe/Warsaw",
+  "sha256": "50bef9aeceab76f73ce88a72e37e0931b8e7c382347415442d7223cd50fef3d5",
+  "reports": 87614,
+  "excludedNoVisibility": 1,
+  "cells": [
+    [
+      {
+        "fog": 90,
+        "observations": 1860
+      },
+      {
+        "fog": 92,
+        "observations": 1860
+      },
+      {
+        "fog": 21,
+        "observations": 1860
+      },
+      {
+        "fog": 45,
+        "observations": 1860
+      }
+    ],
+    [
+      {
+        "fog": 54,
+        "observations": 1692
+      },
+      {
+        "fog": 44,
+        "observations": 1692
+      },
+      {
+        "fog": 6,
+        "observations": 1690
+      },
+      {
+        "fog": 16,
+        "observations": 1692
+      }
+    ],
+    [
+      {
+        "fog": 49,
+        "observations": 1850
+      },
+      {
+        "fog": 47,
+        "observations": 1853
+      },
+      {
+        "fog": 0,
+        "observations": 1859
+      },
+      {
+        "fog": 1,
+        "observations": 1855
+      }
+    ],
+    [
+      {
+        "fog": 38,
+        "observations": 1800
+      },
+      {
+        "fog": 13,
+        "observations": 1800
+      },
+      {
+        "fog": 0,
+        "observations": 1800
+      },
+      {
+        "fog": 1,
+        "observations": 1800
+      }
+    ],
+    [
+      {
+        "fog": 12,
+        "observations": 1860
+      },
+      {
+        "fog": 2,
+        "observations": 1860
+      },
+      {
+        "fog": 0,
+        "observations": 1860
+      },
+      {
+        "fog": 0,
+        "observations": 1859
+      }
+    ],
+    [
+      {
+        "fog": 37,
+        "observations": 1800
+      },
+      {
+        "fog": 13,
+        "observations": 1799
+      },
+      {
+        "fog": 0,
+        "observations": 1798
+      },
+      {
+        "fog": 0,
+        "observations": 1800
+      }
+    ],
+    [
+      {
+        "fog": 20,
+        "observations": 1860
+      },
+      {
+        "fog": 7,
+        "observations": 1860
+      },
+      {
+        "fog": 0,
+        "observations": 1860
+      },
+      {
+        "fog": 0,
+        "observations": 1860
+      }
+    ],
+    [
+      {
+        "fog": 18,
+        "observations": 1860
+      },
+      {
+        "fog": 5,
+        "observations": 1860
+      },
+      {
+        "fog": 0,
+        "observations": 1860
+      },
+      {
+        "fog": 0,
+        "observations": 1860
+      }
+    ],
+    [
+      {
+        "fog": 50,
+        "observations": 1798
+      },
+      {
+        "fog": 51,
+        "observations": 1795
+      },
+      {
+        "fog": 0,
+        "observations": 1798
+      },
+      {
+        "fog": 0,
+        "observations": 1800
+      }
+    ],
+    [
+      {
+        "fog": 94,
+        "observations": 1870
+      },
+      {
+        "fog": 85,
+        "observations": 1860
+      },
+      {
+        "fog": 0,
+        "observations": 1860
+      },
+      {
+        "fog": 2,
+        "observations": 1853
+      }
+    ],
+    [
+      {
+        "fog": 214,
+        "observations": 1800
+      },
+      {
+        "fog": 149,
+        "observations": 1800
+      },
+      {
+        "fog": 21,
+        "observations": 1800
+      },
+      {
+        "fog": 133,
+        "observations": 1800
+      }
+    ],
+    [
+      {
+        "fog": 250,
+        "observations": 1860
+      },
+      {
+        "fog": 201,
+        "observations": 1860
+      },
+      {
+        "fog": 45,
+        "observations": 1860
+      },
+      {
+        "fog": 139,
+        "observations": 1860
+      }
+    ]
+  ]
+}

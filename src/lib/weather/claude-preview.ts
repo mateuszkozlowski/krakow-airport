@@ -1,7 +1,8 @@
 import { claudeRoutes } from "../claude-routes";
 import { currentView } from "./current-view";
+import { verifiedGuideContent } from "./verified-guides";
 import { shareForecastPeriod } from "./forecast";
-import { flightOutlook, visibilityText } from "./presentation";
+import { passengerOutlook, visibilityText } from "./presentation";
 import type { Assessment, Conditions, Locale, Snapshot } from "./model";
 
 const missing: Assessment = {
@@ -85,8 +86,8 @@ export function renderClaudePreview(
       ]),
     ]);
     results.push({
-      dep: flightOutlook(p, "departure", locale),
-      arr: flightOutlook(p, "arrival", locale),
+      dep: passengerOutlook(p, "departure", locale),
+      arr: passengerOutlook(p, "arrival", locale),
     });
   }
   const selectedMs = options.initialAt ? Date.parse(options.initialAt) : NaN;
@@ -121,8 +122,8 @@ export function renderClaudePreview(
       ]),
     ]);
     results.splice(index, 0, {
-      dep: flightOutlook(p, "departure", locale),
-      arr: flightOutlook(p, "arrival", locale),
+      dep: passengerOutlook(p, "departure", locale),
+      arr: passengerOutlook(p, "arrival", locale),
     });
   }
   if (
@@ -253,6 +254,18 @@ export function renderClaudePreview(
     "function rate(x){const r=rawRate(x),model=x.model[op];if(r.l!==model.level){r.m=null;r.s=null}return {...r,l:model.level}}\nconst RT=",
   );
   html = html.replace("hd=HEAD(r.l)", "hd=x.model[op].message");
+  // Keep the text and timeline usable if WebGL is unavailable or lost.
+  html = html.replace(
+    "try{sc=new Scena($('c'))}catch(e){console.error(e);sc=null}",
+    "try{sc=new Scena($('c'))}catch(e){console.error(e);sc=null}if(!sc?.ok)$('c').style.visibility='hidden';$('c').addEventListener('webglcontextlost',()=>{if(sc)sc.ok=false;$('c').style.visibility='hidden';$('m1').hidden=true});",
+  );
+  html = html.replace(
+    "function why(x,r){const b=cause(x.c,x[op]);",
+    locale === "pl"
+      ? "function why(x,r){if(r.l==null&&x.c.visibility!=null&&!r.m)return x.src==='m'&&op==='arr'&&x.c.ceiling==null?'Brak danych o wysokości chmur.':'';const b=cause(x.c,x[op]);"
+      : "function why(x,r){if(r.l==null&&x.c.visibility!=null&&!r.m)return x.src==='m'&&op==='arr'&&x.c.ceiling==null?'Cloud height unavailable.':'';const b=cause(x.c,x[op]);",
+  );
+  html = html.replace("if(r.l==null&&op=='arr'&&x.c.ceiling==null)", "if(r.l==null&&op=='arr'&&x.c.ceiling==null&&!r.m)");
   // Refresh only the prototype's data; the supplied DOM, CSS and scene stay intact.
   html = html.replace(
     ",W=Grafika,N=D.length,DAY=",
@@ -336,7 +349,19 @@ export function decorateClaudeDocument(
   locale: Locale,
   options: ClaudeDocumentOptions = {},
 ) {
-  let html = template;
+  let html = verifiedGuideContent(template, options.path, locale);
+  if (options.kind === "home") {
+    const title = locale === "pl"
+      ? "Mgła i pogoda na lotnisku Kraków-Balice | KRK.flights"
+      : "Kraków Airport fog and weather forecast | KRK.flights";
+    const description = locale === "pl"
+      ? "Sprawdź aktualną widzialność i prognozę pogody na lotnisku Kraków-Balice dla wybranej godziny."
+      : "Check current visibility and the weather forecast at Kraków Airport for your selected time.";
+    html = html.replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`);
+    html = /<meta name="description"/.test(html)
+      ? html.replace(/<meta name="description" content="[^"]*"/, `<meta name="description" content="${description}"`)
+      : html.replace("</head>", `<meta name="description" content="${description}"></head>`);
+  }
   html = html.replace(
     /<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com[^>]+>/,
     '<style>@font-face{font-family:Geist;src:url(/claude-preview/fonts/GeistVF.woff) format("woff");font-weight:100 900;font-display:swap}@font-face{font-family:"Space Grotesk";src:url(/claude-preview/fonts/SpaceGrotesk-Variable.ttf) format("truetype");font-weight:300 700;font-display:swap}</style>',

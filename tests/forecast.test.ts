@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { Conditions, Period, Snapshot } from "../src/lib/weather/model";
 import {
+  mergeForecastCoverage,
   displayForecast,
   shareForecastPeriod,
 } from "../src/lib/weather/forecast";
@@ -255,4 +256,21 @@ test("area-model arrivals cannot look favourable without cloud-base data, while 
   p.conditions.cavok = false;
   p.source = "TAF";
   assert.equal(flightOutlook(p, "arrival", "pl").level, 1);
+});
+
+test("model fills only genuine TAF coverage gaps", () => {
+  const original = fixture().forecast[0];
+  const taf = [
+    { ...original, start: at(hour), end: at(2 * hour) },
+    { ...original, start: at(3 * hour), end: at(4 * hour) },
+  ];
+  const model = [{ ...original, source: "model" as const, start: at(), end: at(5 * hour) }];
+  const merged = mergeForecastCoverage(taf, model);
+  assert.deepEqual(merged.map(p => [p.source, p.start, p.end]), [
+    ["model", at(), at(hour)], ["TAF", at(hour), at(2 * hour)],
+    ["model", at(2 * hour), at(3 * hour)], ["TAF", at(3 * hour), at(4 * hour)],
+    ["model", at(4 * hour), at(5 * hour)],
+  ]);
+  assert.equal(mergeForecastCoverage([], model).length, 1);
+  assert.equal(mergeForecastCoverage(taf, []).length, 2);
 });

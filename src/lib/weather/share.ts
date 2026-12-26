@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { seo, site } from "@/lib/seo";
 import { text } from "./copy";
 import type { Level, Locale, Operation, Snapshot } from "./model";
-import { flightOutlook } from "./presentation";
+import { passengerOutlook } from "./presentation";
 import { formatTime, warsawToUtc } from "./time";
 import { shareForecastPeriod } from "./forecast";
 
@@ -119,7 +119,7 @@ export function weatherSharePreview(
   const period = snapshot
     ? shareForecastPeriod(snapshot, selection.at, now)
     : null;
-  const outlook = flightOutlook(period, selection.operation, locale);
+  const outlook = passengerOutlook(period, selection.operation, locale);
   return {
     kind: outlook.level === null ? "unknown" : "forecast",
     heading: tripHeading(selection, locale),

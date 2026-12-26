@@ -3,6 +3,32 @@ import type { Assessment, Conditions, Period, Snapshot } from "./model";
 
 type ForecastSnapshot = Pick<Snapshot, "forecast" | "sources" | "taf">;
 
+// TAF takes precedence, but a future start or a real gap must not hide an
+// otherwise fresh model forecast. Split model intervals at TAF boundaries.
+export function mergeForecastCoverage(taf: Period[], model: Period[]): Period[] {
+  const valid = (p: Period) => Number.isFinite(Date.parse(p.start)) &&
+    Number.isFinite(Date.parse(p.end)) && Date.parse(p.end) > Date.parse(p.start);
+  const primary = taf.filter(valid).slice().sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
+  const fallback: Period[] = [];
+  for (const period of model.filter(valid)) {
+    let segments = [{ start: Date.parse(period.start), end: Date.parse(period.end) }];
+    for (const preferred of primary) {
+      const start = Date.parse(preferred.start), end = Date.parse(preferred.end);
+      segments = segments.flatMap((segment) => {
+        if (end <= segment.start || start >= segment.end) return [segment];
+        return [
+          ...(start > segment.start ? [{ start: segment.start, end: start }] : []),
+          ...(end < segment.end ? [{ start: end, end: segment.end }] : []),
+        ];
+      });
+    }
+    fallback.push(...segments.map(({ start, end }) => ({
+      ...period, start: new Date(start).toISOString(), end: new Date(end).toISOString(),
+    })));
+  }
+  return [...primary, ...fallback].sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
+}
+
 function freshForecast(
   snapshot: ForecastSnapshot,
   period: Period,

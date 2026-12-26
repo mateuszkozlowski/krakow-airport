@@ -1,0 +1,637 @@
+{
+  "description": "Known METAR at forecast origin versus later METAR; not TAF or observed forecasts",
+  "period": "2021-01-01 to 2025-12-31 UTC",
+  "thresholdFt": 200,
+  "results": {
+    "2": {
+      "all": {
+        "persistence": {
+          "n": 7299,
+          "events": 105,
+          "brier_sum": 76,
+          "hits": 70,
+          "false_alarms": 41
+        },
+        "spread_proxy": {
+          "n": 7299,
+          "events": 105,
+          "brier_sum": 499,
+          "hits": 66,
+          "false_alarms": 460
+        }
+      },
+      "month-01": {
+        "persistence": {
+          "n": 620,
+          "events": 14,
+          "brier_sum": 11,
+          "hits": 8,
+          "false_alarms": 5
+        },
+        "spread_proxy": {
+          "n": 620,
+          "events": 14,
+          "brier_sum": 62,
+          "hits": 7,
+          "false_alarms": 55
+        }
+      },
+      "month-02": {
+        "persistence": {
+          "n": 564,
+          "events": 2,
+          "brier_sum": 2,
+          "hits": 2,
+          "false_alarms": 2
+        },
+        "spread_proxy": {
+          "n": 564,
+          "events": 2,
+          "brier_sum": 33,
+          "hits": 2,
+          "false_alarms": 33
+        }
+      },
+      "month-03": {
+        "persistence": {
+          "n": 618,
+          "events": 3,
+          "brier_sum": 4,
+          "hits": 2,
+          "false_alarms": 3
+        },
+        "spread_proxy": {
+          "n": 618,
+          "events": 3,
+          "brier_sum": 23,
+          "hits": 1,
+          "false_alarms": 21
+        }
+      },
+      "month-04": {
+        "persistence": {
+          "n": 600,
+          "events": 2,
+          "brier_sum": 2,
+          "hits": 0,
+          "false_alarms": 0
+        },
+        "spread_proxy": {
+          "n": 600,
+          "events": 2,
+          "brier_sum": 20,
+          "hits": 1,
+          "false_alarms": 19
+        }
+      },
+      "month-05": {
+        "persistence": {
+          "n": 619,
+          "events": 1,
+          "brier_sum": 1,
+          "hits": 0,
+          "false_alarms": 0
+        },
+        "spread_proxy": {
+          "n": 619,
+          "events": 1,
+          "brier_sum": 8,
+          "hits": 1,
+          "false_alarms": 8
+        }
+      },
+      "month-06": {
+        "persistence": {
+          "n": 600,
+          "events": 2,
+          "brier_sum": 2,
+          "hits": 1,
+          "false_alarms": 1
+        },
+        "spread_proxy": {
+          "n": 600,
+          "events": 2,
+          "brier_sum": 15,
+          "hits": 1,
+          "false_alarms": 14
+        }
+      },
+      "month-07": {
+        "persistence": {
+          "n": 620,
+          "events": 1,
+          "brier_sum": 0,
+          "hits": 1,
+          "false_alarms": 0
+        },
+        "spread_proxy": {
+          "n": 620,
+          "events": 1,
+          "brier_sum": 24,
+          "hits": 1,
+          "false_alarms": 24
+        }
+      },
+      "month-08": {
+        "persistence": {
+          "n": 620,
+          "events": 2,
+          "brier_sum": 2,
+          "hits": 0,
+          "false_alarms": 0
+        },
+        "spread_proxy": {
+          "n": 620,
+          "events": 2,
+          "brier_sum": 21,
+          "hits": 1,
+          "false_alarms": 20
+        }
+      },
+      "month-09": {
+        "persistence": {
+          "n": 600,
+          "events": 3,
+          "brier_sum": 11,
+          "hits": 1,
+          "false_alarms": 9
+        },
+        "spread_proxy": {
+          "n": 600,
+          "events": 3,
+          "brier_sum": 48,
+          "hits": 3,
+          "false_alarms": 48
+        }
+      },
+      "month-10": {
+        "persistence": {
+          "n": 618,
+          "events": 6,
+          "brier_sum": 6,
+          "hits": 4,
+          "false_alarms": 4
+        },
+        "spread_proxy": {
+          "n": 618,
+          "events": 6,
+          "brier_sum": 76,
+          "hits": 3,
+          "false_alarms": 73
+        }
+      },
+      "month-11": {
+        "persistence": {
+          "n": 600,
+          "events": 28,
+          "brier_sum": 17,
+          "hits": 21,
+          "false_alarms": 10
+        },
+        "spread_proxy": {
+          "n": 600,
+          "events": 28,
+          "brier_sum": 80,
+          "hits": 18,
+          "false_alarms": 70
+        }
+      },
+      "month-12": {
+        "persistence": {
+          "n": 620,
+          "events": 41,
+          "brier_sum": 18,
+          "hits": 30,
+          "false_alarms": 7
+        },
+        "spread_proxy": {
+          "n": 620,
+          "events": 41,
+          "brier_sum": 89,
+          "hits": 27,
+          "false_alarms": 75
+        }
+      }
+    },
+    "6": {
+      "all": {
+        "persistence": {
+          "n": 7297,
+          "events": 110,
+          "brier_sum": 155,
+          "hits": 33,
+          "false_alarms": 78
+        },
+        "spread_proxy": {
+          "n": 7297,
+          "events": 110,
+          "brier_sum": 531,
+          "hits": 52,
+          "false_alarms": 473
+        }
+      },
+      "month-01": {
+        "persistence": {
+          "n": 620,
+          "events": 12,
+          "brier_sum": 19,
+          "hits": 3,
+          "false_alarms": 10
+        },
+        "spread_proxy": {
+          "n": 620,
+          "events": 12,
+          "brier_sum": 60,
+          "hits": 7,
+          "false_alarms": 55
+        }
+      },
+      "month-02": {
+        "persistence": {
+          "n": 564,
+          "events": 4,
+          "brier_sum": 6,
+          "hits": 1,
+          "false_alarms": 3
+        },
+        "spread_proxy": {
+          "n": 564,
+          "events": 4,
+          "brier_sum": 35,
+          "hits": 2,
+          "false_alarms": 33
+        }
+      },
+      "month-03": {
+        "persistence": {
+          "n": 618,
+          "events": 5,
+          "brier_sum": 10,
+          "hits": 0,
+          "false_alarms": 5
+        },
+        "spread_proxy": {
+          "n": 618,
+          "events": 5,
+          "brier_sum": 20,
+          "hits": 3,
+          "false_alarms": 18
+        }
+      },
+      "month-04": {
+        "persistence": {
+          "n": 600,
+          "events": 0,
+          "brier_sum": 0,
+          "hits": 0,
+          "false_alarms": 0
+        },
+        "spread_proxy": {
+          "n": 600,
+          "events": 0,
+          "brier_sum": 20,
+          "hits": 0,
+          "false_alarms": 20
+        }
+      },
+      "month-05": {
+        "persistence": {
+          "n": 618,
+          "events": 0,
+          "brier_sum": 0,
+          "hits": 0,
+          "false_alarms": 0
+        },
+        "spread_proxy": {
+          "n": 618,
+          "events": 0,
+          "brier_sum": 9,
+          "hits": 0,
+          "false_alarms": 9
+        }
+      },
+      "month-06": {
+        "persistence": {
+          "n": 600,
+          "events": 2,
+          "brier_sum": 4,
+          "hits": 0,
+          "false_alarms": 2
+        },
+        "spread_proxy": {
+          "n": 600,
+          "events": 2,
+          "brier_sum": 15,
+          "hits": 1,
+          "false_alarms": 14
+        }
+      },
+      "month-07": {
+        "persistence": {
+          "n": 620,
+          "events": 1,
+          "brier_sum": 2,
+          "hits": 0,
+          "false_alarms": 1
+        },
+        "spread_proxy": {
+          "n": 620,
+          "events": 1,
+          "brier_sum": 26,
+          "hits": 0,
+          "false_alarms": 25
+        }
+      },
+      "month-08": {
+        "persistence": {
+          "n": 620,
+          "events": 0,
+          "brier_sum": 0,
+          "hits": 0,
+          "false_alarms": 0
+        },
+        "spread_proxy": {
+          "n": 620,
+          "events": 0,
+          "brier_sum": 21,
+          "hits": 0,
+          "false_alarms": 21
+        }
+      },
+      "month-09": {
+        "persistence": {
+          "n": 600,
+          "events": 11,
+          "brier_sum": 19,
+          "hits": 1,
+          "false_alarms": 9
+        },
+        "spread_proxy": {
+          "n": 600,
+          "events": 11,
+          "brier_sum": 52,
+          "hits": 5,
+          "false_alarms": 46
+        }
+      },
+      "month-10": {
+        "persistence": {
+          "n": 618,
+          "events": 7,
+          "brier_sum": 13,
+          "hits": 1,
+          "false_alarms": 7
+        },
+        "spread_proxy": {
+          "n": 618,
+          "events": 7,
+          "brier_sum": 79,
+          "hits": 2,
+          "false_alarms": 74
+        }
+      },
+      "month-11": {
+        "persistence": {
+          "n": 600,
+          "events": 32,
+          "brier_sum": 41,
+          "hits": 11,
+          "false_alarms": 20
+        },
+        "spread_proxy": {
+          "n": 600,
+          "events": 32,
+          "brier_sum": 100,
+          "hits": 10,
+          "false_alarms": 78
+        }
+      },
+      "month-12": {
+        "persistence": {
+          "n": 619,
+          "events": 36,
+          "brier_sum": 41,
+          "hits": 16,
+          "false_alarms": 21
+        },
+        "spread_proxy": {
+          "n": 619,
+          "events": 36,
+          "brier_sum": 94,
+          "hits": 22,
+          "false_alarms": 80
+        }
+      }
+    },
+    "12": {
+      "all": {
+        "persistence": {
+          "n": 7296,
+          "events": 110,
+          "brier_sum": 191,
+          "hits": 15,
+          "false_alarms": 96
+        },
+        "spread_proxy": {
+          "n": 7296,
+          "events": 110,
+          "brier_sum": 588,
+          "hits": 24,
+          "false_alarms": 502
+        }
+      },
+      "month-01": {
+        "persistence": {
+          "n": 620,
+          "events": 12,
+          "brier_sum": 21,
+          "hits": 2,
+          "false_alarms": 11
+        },
+        "spread_proxy": {
+          "n": 620,
+          "events": 12,
+          "brier_sum": 74,
+          "hits": 0,
+          "false_alarms": 62
+        }
+      },
+      "month-02": {
+        "persistence": {
+          "n": 564,
+          "events": 4,
+          "brier_sum": 8,
+          "hits": 0,
+          "false_alarms": 4
+        },
+        "spread_proxy": {
+          "n": 564,
+          "events": 4,
+          "brier_sum": 37,
+          "hits": 1,
+          "false_alarms": 34
+        }
+      },
+      "month-03": {
+        "persistence": {
+          "n": 618,
+          "events": 5,
+          "brier_sum": 10,
+          "hits": 0,
+          "false_alarms": 5
+        },
+        "spread_proxy": {
+          "n": 618,
+          "events": 5,
+          "brier_sum": 27,
+          "hits": 0,
+          "false_alarms": 22
+        }
+      },
+      "month-04": {
+        "persistence": {
+          "n": 600,
+          "events": 0,
+          "brier_sum": 0,
+          "hits": 0,
+          "false_alarms": 0
+        },
+        "spread_proxy": {
+          "n": 600,
+          "events": 0,
+          "brier_sum": 20,
+          "hits": 0,
+          "false_alarms": 20
+        }
+      },
+      "month-05": {
+        "persistence": {
+          "n": 618,
+          "events": 0,
+          "brier_sum": 0,
+          "hits": 0,
+          "false_alarms": 0
+        },
+        "spread_proxy": {
+          "n": 618,
+          "events": 0,
+          "brier_sum": 9,
+          "hits": 0,
+          "false_alarms": 9
+        }
+      },
+      "month-06": {
+        "persistence": {
+          "n": 600,
+          "events": 2,
+          "brier_sum": 4,
+          "hits": 0,
+          "false_alarms": 2
+        },
+        "spread_proxy": {
+          "n": 600,
+          "events": 2,
+          "brier_sum": 17,
+          "hits": 0,
+          "false_alarms": 15
+        }
+      },
+      "month-07": {
+        "persistence": {
+          "n": 620,
+          "events": 1,
+          "brier_sum": 2,
+          "hits": 0,
+          "false_alarms": 1
+        },
+        "spread_proxy": {
+          "n": 620,
+          "events": 1,
+          "brier_sum": 26,
+          "hits": 0,
+          "false_alarms": 25
+        }
+      },
+      "month-08": {
+        "persistence": {
+          "n": 620,
+          "events": 1,
+          "brier_sum": 1,
+          "hits": 0,
+          "false_alarms": 0
+        },
+        "spread_proxy": {
+          "n": 620,
+          "events": 1,
+          "brier_sum": 22,
+          "hits": 0,
+          "false_alarms": 21
+        }
+      },
+      "month-09": {
+        "persistence": {
+          "n": 600,
+          "events": 11,
+          "brier_sum": 21,
+          "hits": 0,
+          "false_alarms": 10
+        },
+        "spread_proxy": {
+          "n": 600,
+          "events": 11,
+          "brier_sum": 60,
+          "hits": 1,
+          "false_alarms": 50
+        }
+      },
+      "month-10": {
+        "persistence": {
+          "n": 618,
+          "events": 7,
+          "brier_sum": 15,
+          "hits": 0,
+          "false_alarms": 8
+        },
+        "spread_proxy": {
+          "n": 618,
+          "events": 7,
+          "brier_sum": 83,
+          "hits": 0,
+          "false_alarms": 76
+        }
+      },
+      "month-11": {
+        "persistence": {
+          "n": 600,
+          "events": 32,
+          "brier_sum": 55,
+          "hits": 4,
+          "false_alarms": 27
+        },
+        "spread_proxy": {
+          "n": 600,
+          "events": 32,
+          "brier_sum": 102,
+          "hits": 9,
+          "false_alarms": 79
+        }
+      },
+      "month-12": {
+        "persistence": {
+          "n": 618,
+          "events": 35,
+          "brier_sum": 54,
+          "hits": 9,
+          "false_alarms": 28
+        },
+        "spread_proxy": {
+          "n": 618,
+          "events": 35,
+          "brier_sum": 111,
+          "hits": 13,
+          "false_alarms": 89
+        }
+      }
+    }
+  }
+}

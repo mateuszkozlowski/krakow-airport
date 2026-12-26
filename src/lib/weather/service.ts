@@ -7,6 +7,7 @@ import {
   type RiskConfig,
 } from "./engine";
 import { observation, parseTaf, forecastPeriods } from "./parse";
+import { mergeForecastCoverage } from "./forecast";
 import type {
   Conditions,
   Observation,
@@ -354,19 +355,7 @@ export async function getWeather(): Promise<Snapshot> {
       };
       if (valid) {
         const periods = modelPeriods(n.value.data, now, config);
-        const tafEnd = forecast.length
-          ? Date.parse(forecast[forecast.length - 1].end)
-          : now.getTime();
-        forecast.push(
-          ...periods
-            .filter((p) => Date.parse(p.end) > tafEnd)
-            .map((p) => ({
-              ...p,
-              start: new Date(
-                Math.max(Date.parse(p.start), tafEnd),
-              ).toISOString(),
-            })),
-        );
+        forecast = mergeForecastCoverage(forecast, periods);
       }
     } catch {
       modelStatus = missing("Open-Meteo");

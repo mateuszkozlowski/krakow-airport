@@ -6,7 +6,7 @@ import type {
   Operation,
   Snapshot,
 } from "./model";
-import { assessmentOutlook } from "./presentation";
+import { assessmentOutlook, visibilityText } from "./presentation";
 
 export type CurrentView = {
   assessment: Assessment;
@@ -56,7 +56,9 @@ export function currentView(
       };
   const outlook = assessmentOutlook(assessment, locale);
   const message = fresh
-    ? outlook.level === 1
+    ? outlook.level === null && observed?.conditions.visibility != null
+      ? `${locale === "pl" ? "Widzialność" : "Visibility"}: ${visibilityText(observed.conditions.visibility, locale)}`
+      : outlook.level === 1
       ? locale === "pl"
         ? "Dobre warunki do lotu."
         : "Good flying conditions."

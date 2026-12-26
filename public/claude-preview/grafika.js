@@ -37,13 +37,12 @@ const kmh=k=>Math.round(k*1.852),km=v=>v>=9999?'ponad 10\u00a0km':v<1000?v+'\u00
 function scene(c){const wx=(c.weather||[]).map(parse).filter(Boolean),near=wx.filter(w=>w.i!='VC'&&w.i!='RE'),q=w=>w.i=='-'?.28:w.i=='+'?1:.62,mx=(ps,f=q)=>Math.max(0,...near.filter(w=>w.ph.some(p=>ps.includes(p))&&!['DR','BL'].includes(w.d)).map(f));
  const part=near.find(w=>w.ph.includes('FG')&&['MI','BC','PR'].includes(w.d)),full=near.some(w=>w.ph.includes('FG')&&!['MI','BC','PR'].includes(w.d));
  const rain=Math.max(mx(['RA','UP','PL']),mx(['DZ'])*.35),snow=Math.max(mx(['SN','SG','GS']),mx(['IC'])*.2),bl=near.some(w=>w.d=='BL'&&w.ph.includes('SN'))?1:near.some(w=>w.d=='DR'&&w.ph.includes('SN'))?.5:0;
- const seen=[c.visibility,c.rvr].filter(x=>x!=null),known=seen.length>0;let v=known?Math.min(...seen):9999;
+ const known=c.visibility!=null;let v=known?c.visibility:9999;
  const ts=wx.some(w=>w.d=='TS'),g=Math.max(c.wind?.speed||0,c.wind?.gust||0);
- if(part&&known)v=Math.min(v,part.d=='MI'?320:900);
  return{known,v:Math.max(50,v),ice:near.some(w=>w.d=='FZ')?(full?1:.6):0,fine:near.some(w=>w.ph.some(p=>p=='DZ'||p=='SG'))&&!near.some(w=>w.ph.some(p=>/^(RA|SN|UP)$/.test(p)))?1:0,stone:near.some(w=>w.ph.includes('GR'))?1:0,shower:near.some(w=>w.d=='SH'||w.d=='TS')?1:0,rain,snow,blow:bl,hail:mx(['GR','GS','PL']),storm:ts?(near.some(w=>w.d=='TS')?1:.45):0,
   dust:near.some(w=>w.ph.some(p=>['SS','DS'].includes(p)))?mx(['SS','DS'])>.9?1:.8:near.some(w=>w.ph.some(p=>['DU','SA','PO','VA'].includes(p)))?.9:near.some(w=>w.ph.includes('FU'))?.55:near.some(w=>w.ph.includes('HZ'))?.25:0,
   shallow:part?(part.d=='MI'?1:.6):0,patch:part&&part.d!='MI'?1:0,squall:near.some(w=>w.ph.some(p=>p=='SQ'||p=='FC'))?1:0,funnel:wx.some(w=>w.ph.includes('FC'))?1:0,
-  cloud:ts?1:c.ceiling!=null?(c.ceiling<2000?1:c.ceiling<3000?.8:.5):(rain||snow)?.9:full?.6:.12,ceil:c.ceiling,wind:Math.min(1,g/50)}}
+  cloud:ts?1:c.ceiling!=null?(c.ceiling<2000?1:c.ceiling<3000?.8:.5):(rain||snow)?.9:full?.6:.5,ceil:c.ceiling,wind:Math.min(1,g/50)}}
 const parseLine=s=>{const o={visibility:null,rvr:null,ceiling:null,weather:[],wind:{direction:null,speed:0,gust:null},temperature:null},bad=[];for(const t of s.toUpperCase().trim().split(/\s+/).filter(Boolean)){let m;
  if(m=/^(\d{3}|VRB)(\d{2,3})(?:G(\d{2,3}))?(KT|MPS)$/.exec(t)){const f=m[4]=='MPS'?1.944:1;o.wind={direction:m[1]=='VRB'?null:+m[1],variable:m[1]=='VRB',speed:m[2]*f,gust:m[3]?m[3]*f:null}}
  else if(/^\d{4}$/.test(t))o.visibility=+t;else if(m=/^R\d\d[LCR]?\/[PM]?(\d{4})/.exec(t))o.rvr=Math.min(o.rvr??1e9,+m[1]);else if(t=='CAVOK')o.visibility=9999;else if(m=/^(BKN|OVC|VV)(\d{3})(CB|TCU)?$/.exec(t))o.ceiling=Math.min(o.ceiling??1e9,m[2]*100);

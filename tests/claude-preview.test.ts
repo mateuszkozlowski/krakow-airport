@@ -1,12 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { renderClaudePreview } from "../src/lib/weather/claude-preview";
+import { decorateClaudeDocument, renderClaudePreview } from "../src/lib/weather/claude-preview";
 import { assess } from "../src/lib/weather/engine";
 import { observation } from "../src/lib/weather/parse";
 import { currentView } from "../src/lib/weather/current-view";
 import { shareForecastPeriod } from "../src/lib/weather/forecast";
-import { flightOutlook } from "../src/lib/weather/presentation";
+import { passengerOutlook } from "../src/lib/weather/presentation";
 import type { Locale, Snapshot } from "../src/lib/weather/model";
 
 const now = Date.parse("2026-12-25T12:00:00Z");
@@ -76,7 +76,7 @@ test("Claude preview uses the existing current and forecast assessments, includi
       });
       for (let i = 1; i < results.length; i++) {
         const p = shareForecastPeriod(data, iso(now + i * 3600000), now);
-        assert.deepEqual(results[i][key], flightOutlook(p, operation, locale));
+        assert.deepEqual(results[i][key], passengerOutlook(p, operation, locale));
       }
     }
     assert.equal(results.at(-1).dep.level, null);
@@ -140,7 +140,7 @@ test("shared links retain exact minutes and use the requested model assessment",
   assert.equal(init.op, "arr");
   assert.deepEqual(
     results[init.index].arr,
-    flightOutlook(shareForecastPeriod(data, at, now), "arrival", "pl"),
+    passengerOutlook(shareForecastPeriod(data, at, now), "arrival", "pl"),
   );
   assert.match(html, /hm:q\.getHours\(\)/);
 });
@@ -208,5 +208,26 @@ test("runway scene uses the selected forecast and exact time in both languages",
     const entries = JSON.parse(html.match(/const D=(.*);\n/)![1]);
     assert.equal(entries[1][5][0], 500);
     assert.equal(entries.at(-1)[5][0], null);
+  }
+});
+
+test("historical and ILS guides publish only the verified scope in both languages", () => {
+  for (const [file, locale, path] of [
+    ["kiedy-mgla-balice.html", "pl", "/pl/kiedy-mgla-balice"],
+    ["fog-season-krakow-airport.html", "en", "/en/fog-season-krakow-airport"],
+    ["ils-balice.html", "pl", "/pl/ils-balice"],
+    ["ils-krakow-airport.html", "en", "/en/ils-krakow-airport"],
+    ["mgla-balice.html", "pl", "/pl/mgla-balice"],
+    ["fog-at-krakow-airport.html", "en", "/en/fog-at-krakow-airport"],
+    ["poradniki.html", "pl", "/pl/poradniki"],
+    ["guides.html", "en", "/en/guides"],
+  ] as const) {
+    const html = decorateClaudeDocument(readFileSync(`prototypes/claude/${file}`, "utf8"), locale, { path });
+    assert.doesNotMatch(html, /21 stycznia 2027|21 January 2027|77%|192 tysiące|192,000|11 years|11&nbsp;lat/);
+    if (path.includes("kiedy-mgla") || path.includes("fog-season")) {
+      assert.match(html, /2021–2025/);
+      assert.match(html, /87[ ,\s]614/);
+      assert.match(html, /Iowa Environmental Mesonet/);
+    }
   }
 });

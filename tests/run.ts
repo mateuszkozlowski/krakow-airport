@@ -24,3 +24,5 @@ import "./current-view.test";
 import "./runway-appearance.test";
 
 import "./claude-preview.test";
+
+import "./grafika-source.test";

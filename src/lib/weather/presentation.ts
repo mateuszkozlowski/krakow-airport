@@ -97,6 +97,27 @@ export function flightOutlook(
   );
 }
 
+// Show a known measurement when the overall risk cannot be assessed. The
+// null level is preserved, so an incomplete forecast never becomes green.
+export function passengerOutlook(
+  period: Period | null | undefined,
+  operation: Operation,
+  locale: Locale,
+) {
+  const outlook = flightOutlook(period, operation, locale);
+  if (outlook.level !== null) return outlook;
+  const visibility = period?.conditions.visibility;
+  if (visibility != null && Number.isFinite(visibility))
+    return {
+      level: null,
+      message: `${locale === "pl" ? "Widzialność" : "Visibility"}: ${visibilityText(visibility, locale)}`,
+    };
+  return {
+    level: null,
+    message: locale === "pl" ? "Prognoza niedostępna" : "Forecast unavailable",
+  };
+}
+
 export function windDescription(wind: Conditions["wind"], locale: Locale) {
   if (!wind) return locale === "pl" ? "Nie podano" : "Not reported";
   if (wind.speed === 0 && !wind.gust)

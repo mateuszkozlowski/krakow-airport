@@ -222,7 +222,7 @@ test("missing or unknown selected data stays unknown instead of falling back to 
   assert.equal(preview(data).kind, "unknown");
   data.forecast = [];
   assert.equal(preview(data).level, null);
-  assert.match(preview(data).message, /Za mało danych/);
+  assert.equal(preview(data).message, "Prognoza niedostępna");
 });
 
 test("TAF sharing requires current source state and nonfuture fetch/issue timestamps", () => {
