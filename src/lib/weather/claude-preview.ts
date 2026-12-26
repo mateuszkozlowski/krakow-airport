@@ -163,7 +163,7 @@ export function renderClaudePreview(
     (row, i) => i > 0 && row[0] === selectedMs,
   );
   const initial = initialIndex > 0 ? initialIndex : 0;
-  const initialOp = options.operation === "arrival" ? "arr" : "dep";
+  const initialOp = options.operation === "departure" ? "dep" : "arr";
   const initialOutlook = results[initial][initialOp];
   const initialMessage = initialOutlook.message;
   const initialPeriod = initial
@@ -220,7 +220,7 @@ export function renderClaudePreview(
         `<div><dt>${label}</dt><dd class="v">${value}</dd></div>`,
     )
     .join("");
-  if (options.production && (initial || options.operation === "arrival")) {
+  if (options.production && (initial || options.operation === "departure")) {
     const query = new URLSearchParams();
     if (initial && options.initialAt) query.set("at", options.initialAt);
     query.set("operation", initialOp === "arr" ? "arrival" : "departure");
@@ -231,6 +231,8 @@ export function renderClaudePreview(
     );
   }
   html = html
+    .replace('<button id="arr">', `<button id="arr" aria-pressed="${initialOp === "arr"}">`)
+    .replace('<button id="dep">', `<button id="dep" aria-pressed="${initialOp === "dep"}">`)
     .replace(
       '<p class="hd" id="h"></p>',
       `<p class="hd${initialMessage.length > 31 ? " long" : ""}" id="h"${initialOutlook.tone === "visibility" ? ' style="--t:var(--t1)"' : ""}>${initialMessage}</p>`,
@@ -252,8 +254,8 @@ export function renderClaudePreview(
   );
   html = patch(
     html,
-    "let op='dep',cur=0,sc=null,flip=false;",
-    "H.forEach((x,i)=>x.model=KRK_RESULTS[i]);\nlet op='dep',cur=0,sc=null,flip=false;",
+    "let op='arr',cur=0,sc=null,flip=false;",
+    "H.forEach((x,i)=>x.model=KRK_RESULTS[i]);\nlet op='arr',cur=0,sc=null,flip=false;",
   );
   html = patch(
     html,
@@ -285,7 +287,7 @@ export function renderClaudePreview(
   );
   html = patch(
     html,
-    "op=h.startsWith('przylot')?'arr':'dep';cur=m?Math.min(N-1,+m[1]):0;",
+    "op=h?(h.startsWith('przylot')?'arr':'dep'):'arr';cur=m?Math.min(N-1,+m[1]):0;",
     "op=h?h.startsWith('przylot')?'arr':'dep':KRK_INITIAL.op;cur=m?Math.min(N-1,+m[1]):h?0:KRK_INITIAL.index;",
   );
   html = patch(
@@ -510,9 +512,9 @@ export function decorateClaudeDocument(
     imageUrl.searchParams.set("lang", locale);
     if (options.kind === "home" && options.initialAt) {
       shareUrl.searchParams.set("at", options.initialAt);
-      shareUrl.searchParams.set("operation", options.operation ?? "departure");
+      shareUrl.searchParams.set("operation", options.operation ?? "arrival");
       imageUrl.searchParams.set("at", options.initialAt);
-      imageUrl.searchParams.set("operation", options.operation ?? "departure");
+      imageUrl.searchParams.set("operation", options.operation ?? "arrival");
     }
     const attribute = (value: string) =>
       value.replace(/&/g, "&amp;").replace(/"/g, "&quot;");

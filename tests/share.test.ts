@@ -103,6 +103,9 @@ test("share selection normalizes UTC and Warsaw times without guessing DST gaps 
     assert.equal(selection.at, null);
   }
   assert.equal(weatherShareSelection({}).requested, false);
+  assert.equal(weatherShareSelection({}).operation, "arrival");
+  assert.equal(weatherShareSelection({ operation: "departure" }).operation, "departure");
+  assert.equal(weatherShareSelection({ operation: "arrival" }).operation, "arrival");
 });
 
 test("trip metadata carries normalized time and direction into both image URLs while SEO alternates stay clean", () => {

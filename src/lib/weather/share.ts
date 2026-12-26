@@ -19,7 +19,7 @@ export type WeatherShareSelection = {
 export function weatherShareSelection(
   query: WeatherShareQuery,
 ): WeatherShareSelection {
-  const operation = query.operation === "arrival" ? "arrival" : "departure";
+  const operation = query.operation === "departure" ? "departure" : "arrival";
   let at: string | null = null;
   if (typeof query.at === "string") {
     if (

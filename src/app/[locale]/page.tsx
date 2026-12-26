@@ -50,7 +50,7 @@ export default async function WeatherPage({
       /* A missing or repeated local time cannot select a forecast. */
     }
   }
-  const operation = query.operation === "arrival" ? "arrival" : "departure";
+  const operation = query.operation === "departure" ? "departure" : "arrival";
   return (
     <>
       <script
