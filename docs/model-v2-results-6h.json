@@ -1,0 +1,170 @@
+{
+ "2025": {
+  "odczyty": 17511,
+  "mgla": 584,
+  "bez zmian": {
+   "brier": 0.043401,
+   "clear": 0.022449,
+   "logloss": 0.899416,
+   "ap": 0.15457,
+   "apClear": 0.016318,
+   "onsets": 68,
+   "hit": 0,
+   "falseClusters": 0
+  },
+  "v1": {
+   "brier": 0.023931,
+   "clear": 0.018215,
+   "logloss": 0.084463,
+   "ap": 0.418406,
+   "apClear": 0.311964,
+   "onsets": 68,
+   "hit": 21,
+   "falseClusters": 30
+  },
+  "v2": {
+   "brier": 0.021725,
+   "clear": 0.016354,
+   "logloss": 0.07388,
+   "ap": 0.512258,
+   "apClear": 0.403074,
+   "onsets": 68,
+   "hit": 32,
+   "falseClusters": 65
+  },
+  "przedzial": [
+   -0.004329,
+   -0.000508
+  ],
+  "przedzialJasno": [
+   -0.003868,
+   -0.000387
+  ]
+ },
+ "calosc": {
+  "odczyty": 33529,
+  "mgla": 856,
+  "bez zmian": {
+   "brier": 0.035551,
+   "clear": 0.018241,
+   "logloss": 0.736739,
+   "ap": 0.134359,
+   "apClear": 0.017411,
+   "onsets": 106,
+   "hit": 0,
+   "falseClusters": 0
+  },
+  "v1": {
+   "brier": 0.018248,
+   "clear": 0.014729,
+   "logloss": 0.067706,
+   "ap": 0.424702,
+   "apClear": 0.319945,
+   "onsets": 106,
+   "hit": 29,
+   "falseClusters": 35
+  },
+  "v2": {
+   "brier": 0.01638,
+   "clear": 0.013054,
+   "logloss": 0.057897,
+   "ap": 0.52223,
+   "apClear": 0.428386,
+   "onsets": 106,
+   "hit": 51,
+   "falseClusters": 85
+  },
+  "przedzial": [
+   -0.003132,
+   -0.000798
+  ],
+  "przedzialJasno": [
+   -0.002737,
+   -0.000759
+  ]
+ },
+ "2026 I-IX": {
+  "odczyty": 13090,
+  "mgla": 130,
+  "bez zmian": {
+   "brier": 0.018487,
+   "clear": 0.009336,
+   "logloss": 0.383119,
+   "ap": 0.033863,
+   "apClear": 0.018403,
+   "onsets": 23,
+   "hit": 0,
+   "falseClusters": 0
+  },
+  "v1": {
+   "brier": 0.00864,
+   "clear": 0.008314,
+   "logloss": 0.038225,
+   "ap": 0.224011,
+   "apClear": 0.201728,
+   "onsets": 23,
+   "hit": 2,
+   "falseClusters": 3
+  },
+  "v2": {
+   "brier": 0.007836,
+   "clear": 0.007364,
+   "logloss": 0.03024,
+   "ap": 0.318165,
+   "apClear": 0.338644,
+   "onsets": 23,
+   "hit": 9,
+   "falseClusters": 12
+  },
+  "przedzial": [
+   -0.001574,
+   -0.000235
+  ],
+  "przedzialJasno": [
+   -0.001636,
+   -0.000388
+  ]
+ },
+ "2026 X-XI": {
+  "odczyty": 2928,
+  "mgla": 142,
+  "bez zmian": {
+   "brier": 0.064891,
+   "clear": 0.034099,
+   "logloss": 1.344747,
+   "ap": 0.121161,
+   "apClear": 0.029923,
+   "onsets": 15,
+   "hit": 0,
+   "falseClusters": 0
+  },
+  "v1": {
+   "brier": 0.027221,
+   "clear": 0.023386,
+   "logloss": 0.09929,
+   "ap": 0.659994,
+   "apClear": 0.638193,
+   "onsets": 15,
+   "hit": 6,
+   "falseClusters": 2
+  },
+  "v2": {
+   "brier": 0.022609,
+   "clear": 0.019469,
+   "logloss": 0.085947,
+   "ap": 0.744014,
+   "apClear": 0.672572,
+   "onsets": 15,
+   "hit": 10,
+   "falseClusters": 8
+  },
+  "przedzial": [
+   -0.011636,
+   0.000693
+  ],
+  "przedzialJasno": [
+   -0.010157,
+   0.000582
+  ]
+ }
+}

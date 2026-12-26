@@ -6,6 +6,7 @@ import "./notifications.test";
 import "./presentation.test";
 import "./research.test";
 import "./fog-shadow.test";
+import "./fog-v2.test";
 import "./guides.test";
 import "./trip-links.test";
 import "./atmosphere.test";
