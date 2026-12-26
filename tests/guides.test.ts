@@ -12,6 +12,7 @@ import { translatedPath } from "../src/lib/routes";
 import { airHelpUrl } from "../src/lib/partners";
 import { slugs as weatherSlugs } from "../src/lib/weather/copy";
 import sitemap from "../src/app/sitemap";
+import { claudeRoutes } from "../src/lib/claude-routes";
 import config from "../next.config";
 
 test("every guide has a complete translation, unique sections and matching language paths", () => {
@@ -111,14 +112,18 @@ test("the sitemap lists guides once, with language alternates, and omits the ret
   const entries = sitemap();
   const urls = entries.map((entry) => entry.url);
   assert.equal(new Set(urls).size, urls.length);
-  assert.equal(urls.length, 24);
+  for (const route of claudeRoutes)
+    assert(urls.includes(`https://www.krk.flights${route.path}`));
   assert(urls.includes("https://www.krk.flights/pl/odwolany-lot"));
   assert(urls.includes("https://www.krk.flights/en/hotel-and-meals"));
-  assert(
-    !urls.some((url) =>
-      /dojazd|transport|late-night|early-flight|zakopane/.test(url),
-    ),
-  );
+  for (const old of [
+    "/pl/dojazd",
+    "/en/transport",
+    "/en/late-night",
+    "/en/early-flight",
+    "/en/airport-to-zakopane",
+  ])
+    assert(!urls.includes(`https://www.krk.flights${old}`));
   for (const entry of entries) {
     assert(entry.alternates?.languages?.["pl-PL"]);
     assert(entry.alternates?.languages?.["en-GB"]);

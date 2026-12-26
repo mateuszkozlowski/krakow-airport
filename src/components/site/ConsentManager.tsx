@@ -33,7 +33,7 @@ export function ConsentManager({
   const panel = useRef<HTMLElement>(null);
   useEffect(() => startConsent(gaId), [gaId]);
   useEffect(() => {
-    if (state.open && state.choice !== null) {
+    if (state.open) {
       panel.current?.querySelector<HTMLButtonElement>("button")?.focus();
     }
   }, [state.open, state.choice]);
@@ -41,6 +41,8 @@ export function ConsentManager({
     <>
       {state.initialized && state.open && (
         <section
+          role="dialog"
+          aria-describedby="krk-cookie-description"
           className="krk-cookie-notice"
           aria-labelledby="krk-cookie-title"
           ref={panel}
@@ -50,10 +52,10 @@ export function ConsentManager({
         >
           <div className="krk-cookie-copy">
             <h2 id="krk-cookie-title">{pl ? "Pliki cookie" : "Cookies"}</h2>
-            <p>
+            <p id="krk-cookie-description">
               {pl
-                ? "Opcjonalna analityka Google i Vercel rusza tylko za Twoją zgodą."
-                : "Optional Google and Vercel analytics runs only with your consent."}{" "}
+                ? "Czy mogę zbierać statystyki odwiedzin? Używam Google Analytics i Vercel, aby poprawiać stronę."
+                : "May I collect visit statistics? I use Google Analytics and Vercel to improve the site."}{" "}
               <TripLink href={pl ? "/pl/prywatnosc" : "/en/privacy"}>
                 {pl ? "Prywatność" : "Privacy"}
               </TripLink>
@@ -61,12 +63,19 @@ export function ConsentManager({
           </div>
           <div className="krk-cookie-actions">
             <button type="button" onClick={() => chooseAnalytics(false)}>
-              {pl ? "Odrzuć" : "Reject"}
+              {pl ? "Nie zgadzam się" : "Do not agree"}
             </button>
             <button type="button" onClick={() => chooseAnalytics(true)}>
-              {pl ? "Zezwól na analitykę" : "Allow analytics"}
+              {pl ? "Zgadzam się" : "I agree"}
             </button>
           </div>
+          {state.error && (
+            <p role="status">
+              {pl
+                ? "Nie udało się zapisać wyboru. Statystyki pozostają wyłączone."
+                : "Could not save your choice. Analytics remains off."}
+            </p>
+          )}
           {state.choice !== null && (
             <button
               type="button"

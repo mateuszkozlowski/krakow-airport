@@ -1,0 +1,191 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { renderClaudePreview } from "../src/lib/weather/claude-preview";
+import { assess } from "../src/lib/weather/engine";
+import { observation } from "../src/lib/weather/parse";
+import { currentView } from "../src/lib/weather/current-view";
+import { shareForecastPeriod } from "../src/lib/weather/forecast";
+import { flightOutlook } from "../src/lib/weather/presentation";
+import type { Locale, Snapshot } from "../src/lib/weather/model";
+
+const now = Date.parse("2026-12-25T12:00:00Z");
+const iso = (ms: number) => new Date(ms).toISOString();
+const observed = observation(
+  "EPKK 251200Z 07804KT 0500 FG BKN002 04/03 Q1013",
+  iso(now),
+);
+const fresh = () => ({
+  state: "fresh" as const,
+  fetchedAt: iso(now),
+  detail: "fixture",
+});
+function snapshot(): Snapshot {
+  const c = observed.conditions;
+  return {
+    version: 2,
+    generatedAt: iso(now),
+    observed,
+    history: [observed],
+    current: {
+      arrival: assess(c, "arrival"),
+      departure: assess(c, "departure"),
+    },
+    forecast: [
+      {
+        start: iso(now),
+        end: iso(now + 5 * 3600000),
+        conditions: c,
+        arrival: assess(c, "arrival"),
+        departure: assess(c, "departure"),
+        scenarios: [],
+        source: "TAF",
+      },
+    ],
+    sources: {
+      metar: fresh(),
+      taf: fresh(),
+      model: fresh(),
+      ensemble: fresh(),
+    },
+    ensemble: [],
+    taf: { raw: "", issued: iso(now), end: iso(now + 5 * 3600000) },
+    fogSignal: null,
+  };
+}
+
+test("Claude preview uses the existing current and forecast assessments, including gaps", () => {
+  for (const locale of ["pl", "en"] as Locale[]) {
+    const data = snapshot();
+    const original = readFileSync(
+      `prototypes/claude/${locale === "pl" ? "nowa" : "home"}.html`,
+      "utf8",
+    );
+    const html = renderClaudePreview(data, now, locale, original);
+    const embedded = html.match(/const KRK_RESULTS=(.*);\n/)?.[1];
+    assert.ok(embedded);
+    const results = JSON.parse(embedded);
+    for (const [key, operation] of [
+      ["dep", "departure"],
+      ["arr", "arrival"],
+    ] as const) {
+      const current = currentView(data, operation, locale, now);
+      assert.deepEqual(results[0][key], {
+        level: current.level,
+        message: current.message,
+      });
+      for (let i = 1; i < results.length; i++) {
+        const p = shareForecastPeriod(data, iso(now + i * 3600000), now);
+        assert.deepEqual(results[i][key], flightOutlook(p, operation, locale));
+      }
+    }
+    assert.equal(results.at(-1).dep.level, null);
+    assert.ok(html.includes('src="/claude-preview/consent-popup.js"'));
+    assert.notEqual(
+      html.match(/const D=([^\n]*);/)?.[1],
+      original.match(/const D=([^\n]*);/)?.[1],
+    );
+  }
+});
+
+test("original guide templates retain their content, real links, and indexing metadata", async () => {
+  const { claudeRoutes } = await import("../src/lib/claude-routes");
+  const { decorateClaudeDocument } =
+    await import("../src/lib/weather/claude-preview");
+  for (const route of claudeRoutes.filter((item) => item.kind !== "home")) {
+    const original = readFileSync(
+      `prototypes/claude/${route.filename}`,
+      "utf8",
+    );
+    const html = decorateClaudeDocument(original, route.locale, {
+      ...route,
+      production: true,
+    });
+    assert.ok(
+      html.includes(
+        `<link rel="canonical" href="https://www.krk.flights${route.path}">`,
+      ),
+      route.path,
+    );
+    assert.ok(
+      html.includes(`href="https://www.krk.flights${route.alternate}"`),
+      route.path,
+    );
+    assert.ok(
+      !html.includes('<meta name="robots" content="noindex,nofollow">'),
+      route.path,
+    );
+    assert.ok(!html.includes('<aside class="ad"'), route.path);
+    assert.ok(
+      !/href=["'][^"']+\.html(?:[#?][^"']*)?["']/.test(html),
+      route.path,
+    );
+    assert.ok(!html.includes('src="zgoda.js"'), route.path);
+    assert.ok(html.includes('data-analytics="on"'), route.path);
+  }
+});
+
+test("shared links retain exact minutes and use the requested model assessment", () => {
+  const data = snapshot(),
+    at = iso(now + 90 * 60000);
+  const original = readFileSync("prototypes/claude/nowa.html", "utf8");
+  const html = renderClaudePreview(data, now, "pl", original, {
+    initialAt: at,
+    operation: "arrival",
+  });
+  const rows = JSON.parse(html.match(/const D=(.*);\n/)![1]);
+  const init = JSON.parse(html.match(/const KRK_INITIAL=(.*);\n/)![1]);
+  const results = JSON.parse(html.match(/const KRK_RESULTS=(.*);\n/)![1]);
+  assert.equal(rows[init.index][0], Date.parse(at));
+  assert.equal(init.op, "arr");
+  assert.deepEqual(
+    results[init.index].arr,
+    flightOutlook(shareForecastPeriod(data, at, now), "arrival", "pl"),
+  );
+  assert.match(html, /hm:q\.getHours\(\)/);
+});
+
+test("quality page replaces demonstration results when the history is unavailable", async () => {
+  const { applyLiveQuality } =
+    await import("../src/lib/weather/claude-quality");
+  const { evaluate } = await import("../src/lib/weather/quality");
+  const { evaluateShadow } = await import("../src/lib/weather/shadow-quality");
+  const quality = {
+    available: false,
+    ...evaluate([], []),
+    shadow: { available: false, ...evaluateShadow([], [], "test") },
+  };
+  for (const [locale, name] of [
+    ["pl", "jakosc-prognozy"],
+    ["en", "forecast-quality"],
+  ] as const) {
+    const source = readFileSync(`prototypes/claude/${name}.html`, "utf8");
+    const html = applyLiveQuality(source, locale, quality, now);
+    const result = html.match(
+      new RegExp(
+        `<section id="${locale === "pl" ? "wyniki" : "results"}">[\\s\\S]*?</section>`,
+      ),
+    )?.[0];
+    assert.ok(result);
+    assert.ok(!result.includes("0,0087") && !result.includes("0.0087"));
+    assert.ok(!result.includes("<table"));
+    assert.ok(
+      result.includes(
+        locale === "pl" ? "chwilowo niedostępna" : "temporarily unavailable",
+      ),
+    );
+  }
+});
+
+test("expired or invalid shared times do not masquerade as the requested forecast", () => {
+  const source = readFileSync("prototypes/claude/nowa.html", "utf8");
+  for (const at of [null, iso(now - 3600000), iso(now + 49 * 3600000)]) {
+    const html = renderClaudePreview(snapshot(), now, "pl", source, {
+      requested: true,
+      initialAt: at,
+    });
+    assert.match(html, /Nie mam prognozy dla wybranej godziny/);
+    const init = JSON.parse(html.match(/const KRK_INITIAL=(.*);\n/)![1]);
+    assert.equal(init.index, 0);
+  }
+});

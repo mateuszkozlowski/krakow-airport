@@ -22,3 +22,5 @@ import "./forecast.test";
 import "./scenario-summary.test";
 import "./current-view.test";
 import "./runway-appearance.test";
+
+import "./claude-preview.test";

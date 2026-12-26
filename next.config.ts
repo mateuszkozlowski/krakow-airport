@@ -5,12 +5,16 @@ const reportOnlyPolicy = [
   "base-uri 'self'",
   "object-src 'none'",
   "frame-ancestors 'self'",
-  "script-src 'self' 'unsafe-inline' https://cdn-cookieyes.com https://www.googletagmanager.com https://va.vercel-scripts.com",
+  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://va.vercel-scripts.com",
   "style-src 'self' 'unsafe-inline'",
 ].join("; ");
 
 const config: NextConfig = {
   poweredByHeader: false,
+  outputFileTracingIncludes: {
+    "/api/claude-page": ["./prototypes/claude/*.html"],
+    "/api/claude-preview": ["./prototypes/claude/*.html"],
+  },
   async redirects() {
     return [
       { source: "/pl/dojazd", destination: "/pl/poradniki", permanent: false },

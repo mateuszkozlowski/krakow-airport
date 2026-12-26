@@ -1,8 +1,11 @@
 import { slugs } from "./weather/copy";
+import { claudeRoute } from "./claude-routes";
 import { guideIdFromSlug, guidePath } from "./guide-paths";
 import { informationSlugs } from "./site-pages";
 import type { Locale } from "./weather/model";
 export function translatedPath(pathname: string, from: Locale, to: Locale) {
+  const custom = claudeRoute(pathname);
+  if (custom) return custom.locale === to ? custom.path : custom.alternate;
   const slug = pathname.split("/")[2];
   if (pathname === guidePath(from)) return guidePath(to);
   const guide = guideIdFromSlug(from, slug);

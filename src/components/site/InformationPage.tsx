@@ -82,18 +82,20 @@ export function InformationPage({
               ? "Hosting Vercel przetwarza dane techniczne potrzebne do dostarczenia strony, takie jak adres IP, czas żądania i informacje o przeglądarce."
               : "Vercel hosting processes technical data needed to deliver the site, such as IP addresses, request times and browser information."}
           </p>
-          <h2>{pl ? "Analityka i pliki cookie" : "Analytics and cookies"}</h2>
+          <h2 id="cookies">
+            {pl ? "Analityka i pliki cookie" : "Analytics and cookies"}
+          </h2>
           <p>
             {pl
-              ? "Google Analytics, Vercel Analytics i Speed Insights uruchamiam dopiero po zgodzie na analitykę. Lokalny zapis wyboru wygasa po 180 dniach. CookieYes pomaga obsługiwać zgodę i zachowuje jej własny zapis. Zgodę możesz zmienić poniżej. Po jej cofnięciu usuwam pliki cookie analityki i odświeżam bieżącą stronę, aby zatrzymać działające skrypty."
-              : "Google Analytics, Vercel Analytics and Speed Insights start only after you allow analytics. The local preference expires after 180 days. CookieYes helps manage consent and keeps its own record. You can change your choice below. Withdrawing consent removes analytics cookies and reloads the current page to stop running scripts."}
+              ? "Google Analytics, Vercel Analytics i Speed Insights uruchamiam dopiero po zgodzie na analitykę. Lokalny zapis wyboru wygasa po 180 dniach. Zgodę możesz zmienić poniżej. Po jej cofnięciu usuwam pliki cookie analityki i odświeżam bieżącą stronę, aby zatrzymać działające skrypty."
+              : "Google Analytics, Vercel Analytics and Speed Insights start only after you allow analytics. The local preference expires after 180 days. You can change your choice below. Withdrawing consent removes analytics cookies and reloads the current page to stop running scripts."}
           </p>
           <CookiePreferences locale={locale} />
           <h2>{pl ? "Przypomnienia" : "Reminders"}</h2>
           <p>
             {pl
-              ? "Po włączeniu powiadomienia przeglądarkowego zapisuję adres usługi powiadomień, klucze subskrypcji, wybraną godzinę oraz informację o przylocie lub odlocie w prywatnej bazie danych Redis. Są potrzebne do wysłania przypomnienia. Możesz usunąć subskrypcję na stronie lub cofnąć zgodę przeglądarki. Dane subskrypcji wygasają po podróży. Przypomnienie do kalendarza pobierasz jako plik na swoje urządzenie."
-              : "When you enable a browser notification, I store its notification endpoint, subscription keys, chosen time and arrival or departure choice in a private Redis database. These are needed to send the reminder. You can remove the subscription on the site or revoke browser permission. Subscription data expires after the journey. Calendar reminders are downloaded as a file to your device."}
+              ? "Po włączeniu powiadomienia przeglądarkowego zapisuję adres usługi powiadomień, klucze subskrypcji, wybraną godzinę oraz informację o przylocie lub odlocie w prywatnej bazie danych Redis. Są potrzebne do wysłania przypomnienia. Możesz usunąć subskrypcję na stronie lub cofnąć zgodę przeglądarki. Dane subskrypcji wygasają po podróży. "
+              : "When you enable a browser notification, I store its notification endpoint, subscription keys, chosen time and arrival or departure choice in a private Redis database. These are needed to send the reminder. You can remove the subscription on the site or revoke browser permission. Subscription data expires after the journey."}
           </p>
           <h2>{pl ? "Linki do partnerów" : "Partner links"}</h2>
           <p>

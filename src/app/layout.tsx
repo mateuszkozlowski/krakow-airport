@@ -43,13 +43,8 @@ export default async function RootLayout({
           id="krk-consent-default"
           strategy="beforeInteractive"
           dangerouslySetInnerHTML={{
-            __html: `window.ckySettings=Object.assign({},window.ckySettings,{dataLayerName:'krkCookieConsent'});window.krkCookieConsent=window.krkCookieConsent||[];window.dataLayer=window.dataLayer||[];window.gtag=function(){window.dataLayer.push(arguments)};${ga ? `window[${JSON.stringify(`ga-disable-${ga}`)}]=true;` : ""}window.gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});`,
+            __html: `window.dataLayer=window.dataLayer||[];window.gtag=function(){window.dataLayer.push(arguments)};${ga ? `window[${JSON.stringify(`ga-disable-${ga}`)}]=true;` : ""}window.gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});`,
           }}
-        />
-        <Script
-          id="cookieyes"
-          src="https://cdn-cookieyes.com/client_data/5b7fbeaf30a93710701352a2/script.js"
-          strategy="lazyOnload"
         />
       </head>
       <body className={`${geist.className} ${display.variable}`}>

@@ -376,12 +376,9 @@ test("CSP rollout only reports and includes the configured script providers with
   );
   assert(policy);
   assert.match(policy.value, /script-src 'self' 'unsafe-inline'/);
-  for (const host of [
-    "cdn-cookieyes.com",
-    "www.googletagmanager.com",
-    "va.vercel-scripts.com",
-  ])
+  for (const host of ["www.googletagmanager.com", "va.vercel-scripts.com"])
     assert(policy.value.includes(`https://${host}`));
+  assert.doesNotMatch(policy.value, /cdn-cookieyes\.com/);
   assert.doesNotMatch(policy.value, /report-uri|report-to/);
   assert(!headers.some((header) => header.key === "Content-Security-Policy"));
 });

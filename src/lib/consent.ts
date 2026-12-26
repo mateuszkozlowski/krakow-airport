@@ -1,4 +1,4 @@
-export const consentStorageKey = "krk-analytics-consent-v1";
+export const consentStorageKey = "krk-analytics-consent-v2";
 export const consentLifetime = 180 * 24 * 60 * 60 * 1000;
 
 export type AnalyticsChoice = boolean | null;
@@ -25,31 +25,6 @@ export function storedAnalyticsChoice(
   } catch {
     return null;
   }
-}
-
-export function vendorAnalyticsChoice(value: unknown): AnalyticsChoice {
-  if (!value || typeof value !== "object") return null;
-  const consent = value as Record<string, unknown>;
-  if (
-    consent.isUserActionCompleted !== true ||
-    !consent.categories ||
-    typeof consent.categories !== "object"
-  )
-    return null;
-  const analytics = (consent.categories as Record<string, unknown>).analytics;
-  return typeof analytics === "boolean" ? analytics : null;
-}
-
-export function analyticsChoice(
-  local: string | null,
-  vendor: unknown,
-  now: number,
-): AnalyticsChoice {
-  // A newer local refusal must not be replaced by an old vendor acceptance.
-  // An expired or malformed local record requires another explicit choice.
-  return local === null
-    ? vendorAnalyticsChoice(vendor)
-    : storedAnalyticsChoice(local, now);
 }
 
 export function analyticsCookie(name: string) {
