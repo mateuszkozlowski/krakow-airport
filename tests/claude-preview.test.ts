@@ -189,3 +189,24 @@ test("expired or invalid shared times do not masquerade as the requested forecas
     assert.equal(init.index, 0);
   }
 });
+
+test("runway scene uses the selected forecast and exact time in both languages", () => {
+  for (const [locale, filename] of [
+    ["pl", "nowa"],
+    ["en", "home"],
+  ] as const) {
+    const source = readFileSync(`prototypes/claude/${filename}.html`, "utf8");
+    const html = renderClaudePreview(snapshot(), now, locale, source);
+    assert.ok(html.includes("z=W.scene(x.c)"));
+    assert.ok(html.includes("sc?.set(x.c,x.t)"));
+    assert.ok(!html.includes("sc?.set(H[0].c,H[0].t)"));
+    assert.ok(html.includes("marks(x.c)"));
+    assert.ok(
+      html.includes("forecast for ${day(x)} ${hh}") ||
+        html.includes("prognoza na ${day(x)} ${hh}"),
+    );
+    const entries = JSON.parse(html.match(/const D=(.*);\n/)![1]);
+    assert.equal(entries[1][5][0], 500);
+    assert.equal(entries.at(-1)[5][0], null);
+  }
+});

@@ -304,17 +304,19 @@ window.krkRefreshWeather=krkRefreshWeather;setInterval(krkRefreshWeather,300000)
     "r.l==1?(wxn(x.c)[0]||'No fog or thunderstorms')+'.':why(x,r)",
     "why(x,r)",
   );
-  html = html.replace("z=W.scene(x.c)", "z=W.scene(H[0].c)");
-  html = html.replace("sc?.set(x.c,x.t+(n?0:18e5))", "sc?.set(H[0].c,H[0].t)");
+  // The scene follows the selected period, just as in the supplied prototype.
+  // Use the exact selected instant (including minutes from an existing link).
+  html = html.replace("sc?.set(x.c,x.t+(n?0:18e5))", "sc?.set(x.c,x.t)");
+  // The line is a general-visibility marker, not a runway visual-range reading.
   html = html.replace(
     "if(marks(x.c)){",
-    "if(($('m1').hidden=true,n&&(H[0].c.rvr==null||H[0].c.visibility!=null&&H[0].c.rvr>=H[0].c.visibility)&&marks(H[0].c))){",
+    "if(($('m1').hidden=true,(x.c.rvr==null||x.c.visibility!=null&&x.c.rvr>=x.c.visibility)&&marks(x.c))){",
   );
   html = html.replace(
     /\$\('c'\)\.setAttribute\('aria-label',`[^`]*`\);/,
     locale === "pl"
-      ? "$('c').setAttribute('aria-label','Pas startowy, aktualne warunki');"
-      : "$('c').setAttribute('aria-label','Runway, current conditions');",
+      ? "$('c').setAttribute('aria-label',n?'Pas startowy, aktualne warunki':`Pas startowy, prognoza na ${day(x)} ${hh}`);"
+      : "$('c').setAttribute('aria-label',n?'Runway, current conditions':`Runway, forecast for ${day(x)} ${hh}`);",
   );
   return decorateClaudeDocument(html, locale, options);
 }
