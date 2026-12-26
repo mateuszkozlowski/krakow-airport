@@ -86,6 +86,13 @@ export function outlookReason(
   );
   if (!code) return null;
   const reason = labels[code][locale === "pl" ? 0 : 1];
+  const probability = alternative?.probability;
+  const probabilityText =
+    probability !== null && probability !== undefined
+      ? locale === "pl"
+        ? ` · ${probability}% szans`
+        : ` · ${probability}% chance`
+      : "";
   const prefix =
     !alternative || code === "deicing"
       ? ""
@@ -102,8 +109,9 @@ export function outlookReason(
             : "Possible: ";
   return {
     code,
-    text: prefix
-      ? prefix + reason.charAt(0).toLocaleLowerCase(locale) + reason.slice(1)
-      : reason,
+    text:
+      (prefix
+        ? prefix + reason.charAt(0).toLocaleLowerCase(locale) + reason.slice(1)
+        : reason) + probabilityText,
   };
 }

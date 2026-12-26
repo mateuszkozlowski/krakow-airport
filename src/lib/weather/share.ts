@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import { seo, site } from "@/lib/seo";
 import { text } from "./copy";
-import type { Level, Locale, Operation, Period, Snapshot } from "./model";
+import type { Level, Locale, Operation, Snapshot } from "./model";
 import { flightOutlook } from "./presentation";
 import { formatTime, warsawToUtc } from "./time";
+import { shareForecastPeriod } from "./forecast";
+
+export { shareForecastPeriod } from "./forecast";
 
 type QueryValue = string | string[] | undefined;
 export type WeatherShareQuery = { at?: QueryValue; operation?: QueryValue };
@@ -85,64 +88,6 @@ export function weatherShareMetadata(
       images: [{ url: image.toString(), alt: title }],
     },
   };
-}
-
-type ForecastSnapshot = Pick<Snapshot, "forecast" | "sources" | "taf">;
-
-function freshForecast(
-  snapshot: ForecastSnapshot,
-  period: Period,
-  now: number,
-  at: number,
-) {
-  const minute = 60000;
-  const source = snapshot.sources[period.source === "TAF" ? "taf" : "model"];
-  const fetchedAge = now - Date.parse(source.fetchedAt ?? "");
-  if (
-    source.state !== "fresh" ||
-    !Number.isFinite(fetchedAge) ||
-    fetchedAge < 0
-  )
-    return false;
-  if (period.source === "model") return fetchedAge < 60 * minute;
-  const issuedAge = now - Date.parse(snapshot.taf?.issued ?? "");
-  const end = Date.parse(snapshot.taf?.end ?? "");
-  return (
-    fetchedAge <= 30 * minute &&
-    Number.isFinite(issuedAge) &&
-    issuedAge >= 0 &&
-    issuedAge <= 12 * 60 * minute &&
-    end > now &&
-    at < end
-  );
-}
-
-// Shared source/coverage gate for page and share-card assessments.
-export function shareForecastPeriod(
-  snapshot: ForecastSnapshot,
-  selected: string | null,
-  now: number,
-): Period | null {
-  const at = Date.parse(selected ?? "");
-  if (
-    !Number.isFinite(now) ||
-    !Number.isFinite(at) ||
-    at < now ||
-    at > now + 48 * 3600000
-  )
-    return null;
-  const period = snapshot.forecast.find((candidate) => {
-    const start = Date.parse(candidate.start);
-    const end = Date.parse(candidate.end);
-    return (
-      Number.isFinite(start) &&
-      Number.isFinite(end) &&
-      end > start &&
-      start <= at &&
-      at < end
-    );
-  });
-  return period && freshForecast(snapshot, period, now, at) ? period : null;
 }
 
 export type WeatherSharePreview = {

@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { levelLabel, text } from "@/lib/weather/copy";
-import type { Locale, Operation, Period } from "@/lib/weather/model";
+import type { Level, Locale, Operation, Period } from "@/lib/weather/model";
 import {
   scenarioDescription,
   visibilityText,
@@ -32,6 +32,7 @@ export function Timeline({
   locale,
   operation,
   selected,
+  selectedLevel,
   initialView,
   onOperation,
   onSelect,
@@ -45,6 +46,7 @@ export function Timeline({
   locale: Locale;
   operation: Operation;
   selected: string | null;
+  selectedLevel?: Level | null;
   initialView?: string | null;
   onOperation: (operation: Operation) => void;
   onSelect: (at: string) => void;
@@ -639,7 +641,7 @@ export function Timeline({
                   />
                   {selected && selectedSegment && (
                     <span
-                      className={`timeline-selection-line signal-${flightOutlook(selectedSegment.period, operation, locale).level ?? "unknown"}`}
+                      className={`timeline-selection-line signal-${(selectedLevel === undefined ? flightOutlook(selectedSegment.period, operation, locale).level : selectedLevel) ?? "unknown"}`}
                       style={{ left: `${percent(selected)}%` }}
                       aria-hidden="true"
                     />

@@ -53,12 +53,16 @@ export function WeatherDetails({
   compact = false,
   comparedTo,
   inline = false,
+  labelsVisible = false,
+  shortLabels = false,
 }: {
   conditions: Conditions;
   locale: Locale;
   compact?: boolean;
   comparedTo?: Conditions;
   inline?: boolean;
+  labelsVisible?: boolean;
+  shortLabels?: boolean;
 }) {
   const t = text[locale];
   const showVisibility = !comparedTo || c.visibility !== comparedTo.visibility;
@@ -96,7 +100,7 @@ export function WeatherDetails({
         <div>
           <dt title={t.visibility}>
             <Icon name="visibility" />
-            <span className={inline ? "sr-only" : undefined}>
+            <span className={inline && !labelsVisible ? "sr-only" : undefined}>
               {t.visibility}
             </span>
           </dt>
@@ -112,9 +116,9 @@ export function WeatherDetails({
         <div>
           <dt title={t.ceiling}>
             <Icon name="cloud" />
-            <span className={inline ? "sr-only" : undefined}>
-              {compact ? t.weatherNames.cloudy : t.ceiling}
-              {inline ? ` (${t.aboveGround})` : ""}
+            <span className={inline && !labelsVisible ? "sr-only" : undefined}>
+              {compact || shortLabels ? t.weatherNames.cloudy : t.ceiling}
+              {inline && !shortLabels ? ` (${t.aboveGround})` : ""}
             </span>
           </dt>
           <dd
@@ -159,7 +163,9 @@ export function WeatherDetails({
                   : "wind"
               }
             />
-            <span className={inline ? "sr-only" : undefined}>{t.wind}</span>
+            <span className={inline && !labelsVisible ? "sr-only" : undefined}>
+              {t.wind}
+            </span>
           </dt>
           <dd>
             <Value

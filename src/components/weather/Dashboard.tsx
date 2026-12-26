@@ -10,7 +10,6 @@ import type {
 } from "@/lib/weather/model";
 import { text, reasons, slugs } from "@/lib/weather/copy";
 import { formatTime, localInput, warsawToUtc } from "@/lib/weather/time";
-import { Reminder } from "./Reminder";
 import { WeatherDetails as Details } from "./WeatherDetails";
 import { Icon } from "./Icon";
 import { flightOutlook, scenarioDescription } from "@/lib/weather/presentation";
@@ -22,7 +21,8 @@ import { currentAtmosphere } from "@/lib/weather/atmosphere";
 import { improvement } from "@/lib/weather/improvement";
 import { WeatherAdvice } from "./WeatherAdvice";
 import { hardestWindow, outlookReason } from "@/lib/weather/outlook";
-import { shareForecastPeriod } from "@/lib/weather/share";
+import { shareForecastPeriod, displayForecast } from "@/lib/weather/forecast";
+import { ScenarioSummary } from "./ScenarioSummary";
 
 function ReasonList({
   assessment,
@@ -74,14 +74,7 @@ function Scenarios({
   operation: Operation;
   locale: Locale;
 }) {
-  const alternatives = period.scenarios.filter(
-    (s) =>
-      s[operation].level === null ||
-      s[operation].level !== period[operation].level ||
-      s[operation].reasons.some(
-        (reason) => !period[operation].reasons.includes(reason),
-      ),
-  );
+  const alternatives = period.scenarios;
   return alternatives.length ? (
     <div className="scenarios scenarios-compact">
       {alternatives.map((s, i) => (
@@ -95,6 +88,7 @@ function Scenarios({
             comparedTo={period.conditions}
             locale={locale}
             inline
+            labelsVisible
           />
           <ReasonList
             assessment={s[operation]}
@@ -132,7 +126,6 @@ export function Dashboard({
   const [error, setError] = useState("");
   const [refreshError, setRefreshError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [shareMessage, setShareMessage] = useState("");
   async function refresh() {
     setLoading(true);
     try {
@@ -171,14 +164,8 @@ export function Dashboard({
     // A locale navigation remounts the dashboard.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [locale]);
-  useEffect(() => {
-    if (shareMessage !== t.copied) return;
-    const timer = window.setTimeout(() => setShareMessage(""), 4000);
-    return () => window.clearTimeout(timer);
-  }, [shareMessage, t.copied]);
   function check(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setShareMessage("");
     try {
       const at = warsawToUtc(input);
       if (Date.parse(at) < Date.now()) {
@@ -203,7 +190,6 @@ export function Dashboard({
   }
   function chooseOperation(op: Operation) {
     setOperation(op);
-    setShareMessage("");
     const url = new URL(window.location.href);
     url.searchParams.set("operation", op);
     window.history.replaceState(null, "", url);
@@ -212,7 +198,6 @@ export function Dashboard({
     setSelected(at);
     setInput(localInput(at));
     setError("");
-    setShareMessage("");
     const url = new URL(window.location.href);
     url.searchParams.set("at", at);
     url.searchParams.set("operation", operation);
@@ -228,11 +213,7 @@ export function Dashboard({
   const slot =
     rawSlot &&
     selected &&
-    shareForecastPeriod(
-      snapshot,
-      new Date(Math.max(Date.parse(selected), now)).toISOString(),
-      now,
-    ) === rawSlot
+    shareForecastPeriod(snapshot, selected, now) === rawSlot
       ? rawSlot
       : null;
   const freshPeriods = snapshot.forecast.filter(
@@ -250,7 +231,12 @@ export function Dashboard({
     : daily?.level === 1 && !daily.complete
       ? null
       : daily?.period;
-  const better = improvement(snapshot, operation, selected);
+  const visibleForecast = displayForecast(snapshot, now);
+  const better = improvement(
+    { ...snapshot, forecast: visibleForecast },
+    operation,
+    selected,
+  );
   const outlook = flightOutlook(outlookPeriod, operation, locale);
   const cause = outlookReason(outlookPeriod, operation, locale);
   function handleHardestClick(event: React.MouseEvent<HTMLButtonElement>) {
@@ -268,10 +254,11 @@ export function Dashboard({
   return (
     <>
       <Timeline
-        periods={snapshot.forecast}
+        periods={visibleForecast}
         locale={locale}
         operation={operation}
         selected={selected}
+        selectedLevel={selected ? outlook.level : undefined}
         initialView={
           !selected && daily && daily.level >= 3 ? daily.start : null
         }
@@ -302,10 +289,10 @@ export function Dashboard({
             </div>
             <p className="outlook-scope">
               {selected
-                ? `${t[operation]} · ${formatTime(selected, locale, true)}`
+                ? `${locale === "pl" ? "Prognoza" : "Forecast"} · ${t[operation]} · ${formatTime(selected, locale, true)}`
                 : locale === "pl"
-                  ? "Najbliższe 24 godziny"
-                  : "The next 24 hours"}
+                  ? "Najtrudniejszy okres w ciągu 24 h"
+                  : "Most difficult period in the next 24 h"}
             </p>
             <p className={`flight-answer signal-${outlook.level ?? "unknown"}`}>
               <Icon
@@ -340,7 +327,9 @@ export function Dashboard({
             {hardest && hardest.level >= 3 && (
               <button className="hardest-window" onClick={handleHardestClick}>
                 <span>
-                  {locale === "pl" ? "Najtrudniej:" : "Most difficult:"}{" "}
+                  {locale === "pl"
+                    ? "Najtrudniej w 48 h:"
+                    : "Most difficult in 48 h:"}{" "}
                   <strong>
                     {formatTime(hardest.start, locale, true)} –{" "}
                     {formatTime(
@@ -520,6 +509,20 @@ export function Dashboard({
                   <p>
                     <strong>{slot.source === "TAF" ? t.taf : t.model}</strong>
                   </p>
+                  {slot.scenarios.length > 0 && (
+                    <section className="forecast-variants">
+                      <h3>
+                        {locale === "pl"
+                          ? "Warianty prognozy"
+                          : "Forecast variants"}
+                      </h3>
+                      <Scenarios
+                        period={slot}
+                        operation={operation}
+                        locale={locale}
+                      />
+                    </section>
+                  )}
                   <ul className="metric-meanings">
                     <li>
                       <Icon name="visibility" />
@@ -586,7 +589,7 @@ export function Dashboard({
                     (reason) => reason !== cause?.code,
                   )}
                 />
-                <Scenarios
+                <ScenarioSummary
                   period={slot}
                   operation={operation}
                   locale={locale}
@@ -638,41 +641,6 @@ export function Dashboard({
                   : "Airport departures"}
               <Icon name="up-right" />
             </a>
-            <div className="trip-tools">
-              <button
-                className="trip-share"
-                aria-label={t.share}
-                onClick={async () => {
-                  try {
-                    const u = new URL(window.location.href);
-                    u.searchParams.set("at", selected);
-                    u.searchParams.set("operation", operation);
-                    await navigator.clipboard.writeText(u.toString());
-                    setShareMessage(t.copied);
-                  } catch {
-                    setShareMessage(t.copyFailed);
-                  }
-                }}
-              >
-                <Icon name="link" />
-                <span className="sr-only">
-                  {locale === "pl" ? "Skopiuj link" : "Copy link"}
-                </span>
-              </button>
-              <p role="status" className="small status-message">
-                {shareMessage}
-              </p>
-              {slot &&
-                Date.parse(selected) > now &&
-                Date.parse(selected) <= now + 48 * 3600000 && (
-                  <Reminder
-                    at={selected}
-                    operation={operation}
-                    locale={locale}
-                    compact
-                  />
-                )}
-            </div>
           </section>
         ) : !snapshot.forecast.length ? (
           <div className="empty-forecast">

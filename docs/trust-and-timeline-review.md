@@ -1,5 +1,7 @@
 # Spójność prognozy, zgody i czytelność osi
 
+Późniejsze uproszczenie wariantów i wspólna kontrola aktualności: [Wybrana godzina i bieżący pomiar](selected-forecast-review.md).
+
 25/26 grudnia 2026. Zmiany po uwagach redakcyjnych i audycie przekazanym przez właściciela. To przegląd ekspercki oraz testy zadaniowe w Chrome, nie badanie z rzeczywistymi pasażerami.
 
 ## Co oznacza ocena

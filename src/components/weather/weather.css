@@ -741,7 +741,7 @@
 /* Readings sit immediately below the time axis, on the same surface. */
 .trip-result {
   display: grid;
-  grid-template-columns: 156px minmax(0, 1fr) auto 44px;
+  grid-template-columns: 156px minmax(0, 1fr) 44px;
   align-items: start;
   gap: 18px 28px;
   margin: 0;
@@ -891,74 +891,10 @@
   font-size: 13px;
   color: #c7d9e7;
 }
-.trip-tools {
-  grid-column: 3;
-  grid-row: 1;
-  display: flex;
-  align-items: flex-start;
-  flex-wrap: wrap;
-  gap: 8px;
-  max-width: 218px;
-  margin: 8px 0 0;
-}
-.trip-share {
-  order: 2;
-  display: grid;
-  place-items: center;
-  width: 46px;
-  min-height: 48px;
-  padding: 10px;
-  border: 0;
-  border-radius: 12px;
-  background: #d4ecf307;
-  color: #d3e5f1;
-  cursor: pointer;
-}
-.trip-share .icon {
-  width: 19px;
-  height: 19px;
-}
-.trip-tools .reminder {
-  order: 1;
-  flex: 1;
-  min-width: 150px;
-  max-width: 320px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-.trip-tools .reminder > [data-popover-trigger] {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 48px;
-  padding: 10px 14px;
-  border: 0;
-  border-radius: 12px;
-  background: #9be7d911;
-  color: #d9fff5;
-  font-size: 13px;
-  font-weight: 550;
-  list-style: none;
-}
-.trip-tools .reminder > [data-popover-trigger] .icon {
-  width: 18px;
-  height: 18px;
-  margin: 0;
-}
-.trip-tools > .status-message {
-  order: 3;
-  flex-basis: 100%;
-  margin: 0;
-}
-.trip-tools > .status-message:empty {
-  display: none;
-}
 .selected-source {
   position: relative;
   z-index: 5;
-  grid-column: 4;
+  grid-column: 3;
   grid-row: 1;
   flex-shrink: 0;
 }
@@ -1100,7 +1036,7 @@ body:has(footer [data-cookie-control="ready"]) .cky-btn-revisit-wrapper {
     font-size: 44px;
   }
   .trip-result {
-    grid-template-columns: 126px minmax(0, 1fr) auto 40px;
+    grid-template-columns: 126px minmax(0, 1fr) 40px;
     column-gap: 18px;
   }
   .trip-heading time strong {
@@ -1108,17 +1044,6 @@ body:has(footer [data-cookie-control="ready"]) .cky-btn-revisit-wrapper {
   }
   .trip-result .weather-values dd {
     font-size: 30px;
-  }
-  .trip-tools {
-    max-width: 190px;
-    gap: 6px;
-  }
-  .trip-tools .reminder {
-    min-width: 134px;
-  }
-  .trip-tools .reminder > [data-popover-trigger] {
-    padding-inline: 10px;
-    font-size: 12px;
   }
   .trip-result > .weather-values {
     gap: 12px;
@@ -1224,9 +1149,6 @@ body:has(footer [data-cookie-control="ready"]) .cky-btn-revisit-wrapper {
   .trip-result .weather-values dd {
     margin-top: 6px;
     font-size: 28px;
-  }
-  .trip-tools {
-    margin-top: 2px;
   }
 }
 @media (max-width: 899px) {
@@ -1404,23 +1326,6 @@ body:has(footer [data-cookie-control="ready"]) .cky-btn-revisit-wrapper {
   }
   .trip-result > .scenarios {
     margin-top: 20px;
-  }
-  .trip-tools {
-    max-width: none;
-    margin-top: 24px;
-    gap: 10px;
-  }
-  .trip-tools .reminder {
-    min-width: 0;
-    max-width: none;
-  }
-  .trip-tools .reminder > [data-popover-trigger] {
-    min-height: 48px;
-    font-size: 14px;
-  }
-  .trip-share {
-    min-height: 48px;
-    width: 48px;
   }
   .timeline.panel {
     margin-bottom: 28px;
@@ -1645,9 +1550,6 @@ body:has(footer [data-cookie-control="ready"]) .cky-btn-revisit-wrapper {
   }
   .trip-result > .weather-values {
     margin-top: 18px;
-  }
-  .trip-tools {
-    margin-top: 20px;
   }
 }
 
@@ -2213,27 +2115,6 @@ body:has(footer [data-cookie-control="ready"]) .cky-btn-revisit-wrapper {
   }
 }
 
-/* Copy confirmation never changes the forecast or article positions. */
-.trip-tools {
-  position: relative;
-}
-.trip-tools > .status-message {
-  position: absolute;
-  top: calc(100% + 6px);
-  right: 0;
-  z-index: 2;
-  width: max-content;
-  max-width: min(280px, calc(100vw - 2 * var(--page-gutter)));
-  margin: 0;
-  padding: 6px 10px;
-  border-radius: 8px;
-  background: #071728f2;
-  color: #dcecf6;
-  font-size: 12px;
-  line-height: 1.5;
-  text-align: left;
-}
-
 /* If neither side of a desktop trigger fits, use the viewport instead of clipping. */
 @position-try --popover-center {
   position-area: none;
@@ -2574,4 +2455,98 @@ body:has(footer [data-cookie-control="ready"]) .cky-btn-revisit-wrapper {
   .timeline-toolbar {
     min-height: 312px;
   }
+}
+
+/* One weather scenario explains the selected warning; originals remain in data. */
+.scenario-summary {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 12px;
+  padding: 18px 20px;
+  border: 0;
+  border-radius: 14px;
+  background: #d7e9f209;
+}
+.scenario-summary > p {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: #d8e6f2;
+}
+.scenario-summary .weather-values-inline {
+  gap: 14px 28px;
+}
+.scenario-summary .weather-values-inline > div {
+  display: grid;
+  gap: 4px;
+}
+.scenario-summary .weather-values-inline dt {
+  gap: 6px;
+  color: #b8cddd;
+  font-size: 12px;
+}
+.scenario-summary .weather-values-inline dd {
+  font-size: 20px;
+  font-weight: 550;
+}
+.scenario-summary .reasons,
+.scenario-summary .scenario-note {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #c3d6e5;
+}
+.forecast-variants {
+  margin: 24px 0;
+}
+.forecast-variants h3 {
+  margin: 0 0 14px;
+  font-size: 15px;
+}
+.forecast-variants .scenarios-compact {
+  display: grid;
+  gap: 20px;
+}
+.forecast-variants .scenarios-compact > div {
+  display: grid;
+  gap: 8px;
+}
+@media (min-width: 900px) {
+  .scenario-summary {
+    grid-column: 2;
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 700px;
+  }
+}
+@media (max-width: 899px) {
+  .scenario-summary {
+    margin-top: 24px;
+    padding: 16px;
+  }
+}
+.scenario-summary-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  color: #dbe8f3;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.scenario-summary-title .icon {
+  width: 18px;
+  height: 18px;
+}
+.scenario-summary-title strong {
+  font-weight: 500;
+}
+.scenario-summary .scenario-summary-reasons,
+.scenario-summary .scenario-summary-other-risks,
+.scenario-summary .scenario-summary-unknown {
+  margin: 12px 0 0;
+  color: #c3d6e5;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.6;
 }

@@ -1,8 +1,8 @@
 {
   "date": "2026-12-26",
-  "candidate": "Consistent forecast guidance, continuous timeline, explicit analytics consent and editorial corrections",
+  "candidate": "Selected forecast synthesis, removed calendar/share controls, shared freshness guard",
   "browser": "Chrome159",
-  "unitTests": 153,
+  "unitTests": 168,
   "lint": "pass",
   "productionBuildAndTypes": "pass",
   "sizes": [
@@ -13,8 +13,8 @@
   ],
   "weatherScenes": 8,
   "syntheticWeatherOnlyInIsolatedBrowser": true,
-  "screenshots": "Fresh local production build; deployment evidence is recorded separately.",
-  "publicReleaseProof": "/workspace/output/krk-final-audit/release.json",
+  "screenshots": "Current scenario-summary candidate, mobile375 and desktop1440, browser-only synthetic forecast",
+  "publicReleaseProof": "/workspace/output/krk-context-review/implementation/release.json",
   "fullReports": [
     "/workspace/output/krk-final-audit/",
     "/workspace/output/krk-lines/",

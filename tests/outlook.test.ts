@@ -65,7 +65,7 @@ test("worst windows respect temporary alternatives and the selected operation", 
   assert.equal(hardestWindow([p], "departure", now)?.level, 2);
   assert.equal(
     outlookReason(p, "arrival", "pl")?.text,
-    "Okresowo: słaba widzialność",
+    "Okresowo: słaba widzialność · 30% szans",
   );
   assert.equal(p.scenarios[0].probability, 30);
 });

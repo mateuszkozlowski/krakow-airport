@@ -1,0 +1,228 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import type { Conditions, Period, Snapshot } from "../src/lib/weather/model";
+import {
+  displayForecast,
+  shareForecastPeriod,
+} from "../src/lib/weather/forecast";
+import { shareForecastPeriod as sharedGate } from "../src/lib/weather/share";
+import { flightOutlook } from "../src/lib/weather/presentation";
+import { timelineRiskLines } from "../src/lib/weather/timeline-lines";
+
+const now = Date.parse("2027-06-25T10:00:00Z");
+const minute = 60000;
+const hour = 60 * minute;
+const at = (offset = 0) => new Date(now + offset).toISOString();
+const missingConditions: Conditions = {
+  visibility: null,
+  ceiling: null,
+  wind: null,
+  weather: [],
+  temperature: null,
+  dewpoint: null,
+  rvr: [],
+  cavok: false,
+};
+
+function fixture(): Pick<Snapshot, "forecast" | "sources" | "taf"> {
+  const conditions: Conditions = {
+    visibility: 200,
+    ceiling: 100,
+    wind: { direction: 170, speed: 30, gust: 40, variable: false },
+    weather: ["FZRA"],
+    temperature: -2,
+    dewpoint: -3,
+    rvr: [
+      {
+        runway: "07",
+        min: 200,
+        max: 400,
+        minQualifier: "M",
+        maxQualifier: null,
+        trend: "D",
+      },
+    ],
+    cavok: false,
+    windShear: true,
+    snowfallCm: 1.2,
+    cape: 500,
+  };
+  const assessment = () => ({
+    level: 4 as const,
+    reasons: ["freezingRain"],
+    crosswind: 40,
+    basis: "rvr" as const,
+  });
+  const period: Period = {
+    start: at(-minute),
+    end: at(6 * hour),
+    source: "TAF",
+    conditions,
+    arrival: assessment(),
+    departure: assessment(),
+    scenarios: [
+      {
+        kind: "PROB40 TEMPO",
+        probability: 40,
+        conditions: structuredClone(conditions),
+        arrival: assessment(),
+        departure: assessment(),
+      },
+    ],
+  };
+  const fresh = () => ({
+    state: "fresh" as const,
+    fetchedAt: at(),
+    detail: "fixture",
+  });
+  return {
+    forecast: [period],
+    sources: {
+      metar: fresh(),
+      taf: fresh(),
+      model: fresh(),
+      ensemble: fresh(),
+    },
+    taf: { issued: at(-hour), end: at(12 * hour), raw: "fixture" },
+  };
+}
+
+test("fresh display periods preserve identity and the existing share gate", () => {
+  const data = fixture();
+  const original = structuredClone(data);
+  assert.strictEqual(sharedGate, shareForecastPeriod);
+  assert.strictEqual(displayForecast(data, now)[0], data.forecast[0]);
+  assert.strictEqual(
+    shareForecastPeriod(data, at(hour), now),
+    data.forecast[0],
+  );
+  data.forecast[0].source = "model";
+  data.taf = null;
+  assert.strictEqual(displayForecast(data, now)[0], data.forecast[0]);
+  data.forecast[0].source = "TAF";
+  data.taf = original.taf;
+  assert.deepEqual(data, original);
+});
+
+test("aging strips stale assessments and every metric from base and scenarios", () => {
+  const data = fixture();
+  data.sources.taf.fetchedAt = at(-29 * minute);
+  const original = structuredClone(data);
+  assert.strictEqual(displayForecast(data, now)[0], data.forecast[0]);
+  const period = displayForecast(data, now + 121000)[0];
+  assert.notStrictEqual(period, data.forecast[0]);
+  assert.deepEqual(period.conditions, missingConditions);
+  assert.equal(period.start, original.forecast[0].start);
+  assert.equal(period.end, original.forecast[0].end);
+  assert.equal(period.source, "TAF");
+  assert.equal(period.scenarios.length, 1);
+  assert.equal(period.scenarios[0].kind, "PROB40 TEMPO");
+  assert.equal(period.scenarios[0].probability, 40);
+  assert.deepEqual(period.scenarios[0].conditions, missingConditions);
+  for (const operation of ["arrival", "departure"] as const) {
+    const expected = {
+      level: null,
+      reasons: ["missing"],
+      crosswind: null,
+      basis: "missing",
+    };
+    assert.deepEqual(period[operation], expected);
+    assert.deepEqual(period.scenarios[0][operation], expected);
+    assert.equal(flightOutlook(period, operation, "en").level, null);
+    assert.deepEqual(timelineRiskLines([period], operation), {
+      base: [],
+      possible: [],
+    });
+  }
+  assert.deepEqual(data, original);
+});
+
+test("TAF display keeps strict fetch, issue and validity boundaries", () => {
+  for (const [age, eligible] of [
+    [30 * minute, true],
+    [30 * minute + 1, false],
+    [-1, false],
+  ] as const) {
+    const data = fixture();
+    data.sources.taf.fetchedAt = at(-age);
+    assert.equal(displayForecast(data, now)[0] === data.forecast[0], eligible);
+  }
+  for (const [age, eligible] of [
+    [12 * hour, true],
+    [12 * hour + 1, false],
+    [-1, false],
+  ] as const) {
+    const data = fixture();
+    data.taf!.issued = at(-age);
+    assert.equal(displayForecast(data, now)[0] === data.forecast[0], eligible);
+  }
+  const expired = fixture();
+  expired.taf!.end = at();
+  assert.equal(displayForecast(expired, now)[0].arrival.level, null);
+  expired.taf = null;
+  assert.equal(displayForecast(expired, now)[0].arrival.level, null);
+});
+
+test("model display is fresh below one hour, never at or after that boundary", () => {
+  for (const [age, eligible] of [
+    [hour - 1, true],
+    [hour, false],
+    [hour + 1, false],
+    [-1, false],
+  ] as const) {
+    const data = fixture();
+    data.forecast[0].source = "model";
+    data.sources.model.fetchedAt = at(-age);
+    assert.equal(displayForecast(data, now)[0] === data.forecast[0], eligible);
+  }
+});
+
+test("missing, stale, future and invalid source information cannot stay coloured", () => {
+  for (const state of ["missing", "stale", "disabled"] as const) {
+    const data = fixture();
+    data.sources.taf.state = state;
+    assert.equal(displayForecast(data, now)[0].arrival.level, null);
+  }
+  for (const stamp of [null, "not-a-date"]) {
+    const data = fixture();
+    data.sources.taf.fetchedAt = stamp;
+    assert.equal(displayForecast(data, now)[0].arrival.level, null);
+  }
+  for (const invalidNow of [NaN, Infinity, -Infinity, 1e100]) {
+    assert.equal(displayForecast(fixture(), invalidNow)[0].arrival.level, null);
+  }
+});
+
+test("ongoing intervals remain usable, while expired and uncovered intervals stay unknown", () => {
+  const data = fixture();
+  assert.strictEqual(displayForecast(data, now)[0], data.forecast[0]);
+  assert.equal(
+    displayForecast(data, Date.parse(data.forecast[0].end))[0].arrival.level,
+    null,
+  );
+  data.forecast[0].start = at(49 * hour);
+  data.forecast[0].end = at(50 * hour);
+  assert.equal(displayForecast(data, now)[0].arrival.level, null);
+});
+
+test("sanitizing one source preserves fresh periods and real UTC gaps without mutation", () => {
+  const data = fixture();
+  data.forecast[0].end = at(hour);
+  const later = structuredClone(data.forecast[0]);
+  later.start = at(2 * hour);
+  later.end = at(3 * hour);
+  later.source = "model";
+  data.forecast.push(later);
+  data.sources.model.fetchedAt = at(-hour);
+  const original = structuredClone(data);
+  const shown = displayForecast(data, now);
+  assert.equal(shown.length, 2);
+  assert.strictEqual(shown[0], data.forecast[0]);
+  assert.equal(shown[1].arrival.level, null);
+  assert.deepEqual(
+    shown.map(({ start, end, source }) => ({ start, end, source })),
+    original.forecast.map(({ start, end, source }) => ({ start, end, source })),
+  );
+  assert.notEqual(shown[0].end, shown[1].start);
+  assert.deepEqual(data, original);
+});
