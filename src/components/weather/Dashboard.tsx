@@ -373,8 +373,8 @@ export function Dashboard({
               <button className="hardest-window" onClick={handleHardestClick}>
                 <span>
                   {locale === "pl"
-                    ? "Możliwe utrudnienia"
-                    : "Possible disruption"}{" "}
+                    ? "Najtrudniej"
+                    : "Worst conditions"}{" "}
                   <strong>
                     {hardest.rightCensored
                       ? locale === "pl"
