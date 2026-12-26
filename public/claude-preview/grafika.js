@@ -56,16 +56,17 @@ function scenarioEffect(base,alternative){
  const snow0=intensity(base,['SN','SG']),snow1=intensity(next,['SN','SG']);
  const fog=fog1&&(fog1>fog0||next.visibility<base.visibility)?(codes(next).some(w=>w.ph.includes('FG'))?.75:.32):0;
  const rain=rain1>rain0?rain1:0,snow=snow1>snow0?snow1:0;
- const cloud=Number.isFinite(base.ceiling)&&Number.isFinite(next.ceiling)&&next.ceiling<base.ceiling?.32:0;
+ const storm=codes(next).some(w=>w.d==='TS')&&!codes(base).some(w=>w.d==='TS')?1:0;
+ const cloud=storm?.6:Number.isFinite(base.ceiling)&&Number.isFinite(next.ceiling)&&next.ceiling<base.ceiling?.32:0;
  const clearing=mode==='becmg'&&(fog1<fog0||rain1<rain0||snow1<snow0||Number.isFinite(base.ceiling)&&Number.isFinite(next.ceiling)&&next.ceiling>base.ceiling);
- if(!fog&&!rain&&!snow&&!cloud&&!clearing)return null;
- return{mode,fog,rain,snow,cloud};
+ if(!fog&&!rain&&!snow&&!cloud&&!storm&&!clearing)return null;
+ return{mode,fog,rain,snow,cloud,storm};
 }
 // The duration is artistic, never a forecast of the event's duration or probability.
 function scenarioProgress(seconds,mode,reduced){
  if(reduced)return{strength:.22,travel:.72,active:false};
  const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
- const enter=mode==='becmg'?5:3.5,hold=mode==='becmg'?2:2.5,leave=2.5,age=Math.max(0,seconds-1);
+ const enter=5,hold=mode==='becmg'?2:2.5,leave=2.5,age=Math.max(0,seconds-1);
  if(age>=enter+hold+leave)return{strength:0,travel:1,active:false};
  const strength=smooth(age/enter)*(1-smooth((age-enter-hold)/leave));
  return{strength,travel:smooth(age/enter),active:true};
