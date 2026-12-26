@@ -13,6 +13,7 @@ import { possibleWorsening, timelineSegments } from "./timeline";
 
 export function visibilityText(value: number | null, locale: Locale) {
   if (value === null) return "—";
+  if (value === 0) return "<50 m";
   if (value >= 9999) return "≥10 km";
   if (value < 1000) return `${Math.round(value)} m`;
   return `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(value / 1000)} km`;
