@@ -116,10 +116,11 @@ export function Runway({
         if (!instance.ok) return;
         const update = () => {
           // This geometry is shared by the distance markers below.
+          const desktop = node.clientWidth >= 900;
           instance.geo = {
-            y: 0.2,
-            x: 0.5,
-            f: node.clientHeight * 2.5,
+            y: desktop ? 0.39 : 0.48,
+            x: desktop ? 0.74 : 0.5,
+            f: node.clientHeight * (desktop ? 1.75 : 1.25),
             h: 20,
           };
           const value = latest.current;
@@ -175,20 +176,20 @@ export function Runway({
       ? "Brak danych do ilustracji widzialności."
       : "Visibility illustration unavailable.";
   const top = (value: number) =>
-    `${Math.min(86, 20 + 5000 / Math.max(50, value))}%`;
+    `${Math.min(76, 51 + 2300 / Math.max(50, value))}%`;
   const showBase =
     visibility !== null &&
     visibility <= 2000 &&
     (alternativeVisibility === null ||
       Math.abs(
-        5000 / Math.max(50, visibility) -
-          5000 / Math.max(50, alternativeVisibility),
-      ) > 12);
+        2300 / Math.max(50, visibility) -
+          2300 / Math.max(50, alternativeVisibility),
+      ) > 8);
   const night = forecastAtmosphere(at, conditions).light !== "day";
 
   return (
     <figure
-      className={styles.runway}
+      className={`${styles.runway} runway-scene`}
       role="img"
       aria-label={description}
       aria-describedby={scopeId}
@@ -199,6 +200,10 @@ export function Runway({
         <>
           <RunwayFallback visibility={appearance.v} night={night} />
           <canvas ref={canvas} className={styles.canvas} aria-hidden="true" />
+          <span className={styles.caption} aria-hidden="true">
+            {locale === "pl" ? "Widzialność" : "Visibility"}
+            {!showBase && <> · {reading(visibility!)}</>}
+          </span>
           {showBase && (
             <span
               className={styles.marker}

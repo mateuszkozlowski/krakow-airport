@@ -1,9 +1,18 @@
 .runway {
-  position: relative;
-  width: 100%;
-  height: 260px;
+  position: absolute;
+  inset: 0 calc((100% - 100vw) / 2);
+  z-index: -1;
+  width: 100vw;
+  height: 100%;
   margin: 0;
   overflow: hidden;
+  pointer-events: none;
+}
+.runway::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #0c172766;
   pointer-events: none;
 }
 .canvas,
@@ -12,10 +21,6 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  mask-image:
-    linear-gradient(90deg, transparent, #000 10% 90%, transparent),
-    linear-gradient(180deg, transparent, #000 12% 78%, transparent);
-  mask-composite: intersect;
 }
 .canvas {
   opacity: 0;
@@ -26,8 +31,21 @@
 .runway:has(.canvas[data-runway-state="ready"]) .fallback {
   visibility: hidden;
 }
+.caption {
+  position: absolute;
+  z-index: 1;
+  top: 24px;
+  right: var(--page-gutter);
+  padding: 3px 7px;
+  background: #0c1727d9;
+  color: #e9f3fa;
+  font-size: 13px;
+  line-height: 18px;
+  border-radius: 6px;
+}
 .marker {
   position: absolute;
+  z-index: 1;
   right: 8px;
   display: flex;
   align-items: center;
@@ -58,9 +76,13 @@
 }
 @media (max-width: 899px) {
   .runway {
-    width: calc(100% + 2 * var(--page-gutter));
-    height: 136px;
-    margin-inline: calc(-1 * var(--page-gutter));
+    height: 100%;
+  }
+  .caption {
+    left: var(--page-gutter);
+    right: auto;
+    top: auto;
+    bottom: 86px;
   }
   .marker {
     right: var(--page-gutter);

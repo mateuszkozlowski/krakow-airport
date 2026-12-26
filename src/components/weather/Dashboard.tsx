@@ -20,7 +20,7 @@ import { TripLink } from "@/components/site/TripLink";
 import { currentAtmosphere } from "@/lib/weather/atmosphere";
 import { improvement } from "@/lib/weather/improvement";
 import { WeatherAdvice } from "./WeatherAdvice";
-import { hardestWindow, outlookReason } from "@/lib/weather/outlook";
+import { outlookReason } from "@/lib/weather/outlook";
 import { shareForecastPeriod, displayForecast } from "@/lib/weather/forecast";
 import { ScenarioSummary } from "./ScenarioSummary";
 import { currentView } from "@/lib/weather/current-view";
@@ -227,15 +227,6 @@ export function Dashboard({
     shareForecastPeriod(snapshot, selected, now) === rawSlot
       ? rawSlot
       : null;
-  const freshPeriods = snapshot.forecast.filter(
-    (period) =>
-      shareForecastPeriod(
-        snapshot,
-        new Date(Math.max(Date.parse(period.start), now)).toISOString(),
-        now,
-      ) === period,
-  );
-  const hardest = hardestWindow(freshPeriods, operation, now, 48);
   const outlookPeriod = slot;
   const current = currentView(snapshot, operation, locale, now);
   const visibleForecast = displayForecast(snapshot, now);
@@ -276,18 +267,6 @@ export function Dashboard({
   ]
     .filter(Boolean)
     .join(" · ");
-  function handleHardestClick(event: React.MouseEvent<HTMLButtonElement>) {
-    if (!hardest) return;
-    const clickedAt =
-      event.timeStamp > 1e12
-        ? event.timeStamp
-        : performance.timeOrigin + event.timeStamp;
-    chooseTimelineTime(
-      new Date(
-        Math.max(Math.max(now, clickedAt) + 1000, Date.parse(hardest.start)),
-      ).toISOString(),
-    );
-  }
   return (
     <>
       <Timeline
@@ -387,34 +366,6 @@ export function Dashboard({
         }
         notice={
           <>
-            {hardest && hardest.level >= 3 && (
-              <button className="hardest-window" onClick={handleHardestClick}>
-                <span>
-                  {locale === "pl" ? "Najtrudniej" : "Worst conditions"}{" "}
-                  <strong>
-                    {hardest.rightCensored
-                      ? locale === "pl"
-                        ? "od "
-                        : "from "
-                      : ""}
-                    {formatTime(hardest.start, locale, true)}
-                    {!hardest.rightCensored && (
-                      <>
-                        {" "}
-                        –{" "}
-                        {formatTime(
-                          hardest.end,
-                          locale,
-                          localInput(hardest.start).slice(0, 10) !==
-                            localInput(hardest.end).slice(0, 10),
-                        )}
-                      </>
-                    )}
-                  </strong>
-                </span>
-                <Icon name="right" />
-              </button>
-            )}
             {selected && !slot && snapshot.forecast.length > 0 ? (
               <div className="forecast-range-notice" role="status">
                 <p>
@@ -459,29 +410,9 @@ export function Dashboard({
             trigger={
               <>
                 <Icon name="calendar" />
-                {selected ? (
-                  <span className="outlook-selection">
-                    <time dateTime={selected ?? firstTime}>
-                      <span>
-                        {new Intl.DateTimeFormat(
-                          locale === "pl" ? "pl-PL" : "en-GB",
-                          {
-                            timeZone: "Europe/Warsaw",
-                            day: "numeric",
-                            month: "short",
-                          },
-                        ).format(new Date(selected ?? firstTime))}
-                      </span>
-                      <strong>
-                        {formatTime(selected ?? firstTime, locale)}
-                      </strong>
-                    </time>
-                  </span>
-                ) : (
-                  <span className="time-choice-label">
-                    {locale === "pl" ? "Godzina lotu" : "Flight time"}
-                  </span>
-                )}
+                <span className="time-choice-label">
+                  {locale === "pl" ? "Godzina lotu" : "Flight time"}
+                </span>
               </>
             }
           >

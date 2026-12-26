@@ -2694,3 +2694,62 @@ body:has(footer [data-cookie-control="ready"]) .cky-btn-revisit-wrapper {
     padding-bottom: 16px;
   }
 }
+
+/* A single quiet surface gives the weather illustration its own clear context. */
+.timeline .forecast-atmosphere {
+  display: none;
+}
+.timeline .timeline-toolbar::before,
+.timeline .timeline-notices::before {
+  background: #0c1727;
+}
+.timeline .timeline-toolbar:has(.runway-scene)::before {
+  background: transparent;
+}
+.timeline .outlook-readout {
+  display: block;
+}
+.timeline .outlook-message {
+  max-width: 640px;
+}
+.timeline .timeline-toolbar:has(.runway-scene) {
+  min-height: 480px;
+}
+.timeline .outlook-message .flight-answer {
+  font-size: clamp(44px, 4.5vw, 64px);
+  letter-spacing: -0.035em;
+}
+.timeline .flight-answer,
+.timeline .outlook-context,
+.timeline .outlook-scope,
+.timeline .outlook-support {
+  text-shadow: none;
+}
+.timeline .outlook-context::before {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.timeline .outlook-scope {
+  padding-inline: 0;
+  background: none;
+}
+@media (max-width: 899px) {
+  .timeline .timeline-toolbar {
+    padding-top: 64px;
+    padding-bottom: 12px;
+    gap: 8px;
+  }
+  .timeline .timeline-toolbar:has(.runway-scene) {
+    min-height: 420px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .timeline .outlook-message .flight-answer {
+    font-size: 32px;
+    letter-spacing: -0.03em;
+  }
+  .timeline .outlook-message .outlook-support {
+    height: 28px;
+  }
+}
