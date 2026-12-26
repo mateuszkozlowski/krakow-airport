@@ -272,15 +272,16 @@ const missing = (detail: string): SourceStatus => ({
   fetchedAt: null,
   detail,
 });
-export async function getWeather(): Promise<Snapshot> {
+export async function getWeather(options: { aviationOnly?: boolean } = {}): Promise<Snapshot> {
   const config = configuredRisk();
+  const useModel = !options.aviationOnly && modelEnabled();
   const [m, t, n, e] = await Promise.allSettled([
     cached("metar", metars),
     cached("taf", tafs),
-    modelEnabled()
+    useModel
       ? cached("model", model, 6 * 3600, 900)
       : Promise.resolve(null),
-    modelEnabled() && process.env.ENSEMBLE_DISABLED !== "true"
+    useModel && process.env.ENSEMBLE_DISABLED !== "true"
       ? cached("ensemble", ensemble, 12 * 3600, 3600)
       : Promise.resolve(null),
   ]);
@@ -342,7 +343,7 @@ export async function getWeather(): Promise<Snapshot> {
       }
     }
   }
-  let modelStatus: SourceStatus = modelEnabled()
+  let modelStatus: SourceStatus = useModel
     ? missing("Open-Meteo")
     : { state: "disabled", fetchedAt: null, detail: "Open-Meteo" };
   if (n.status === "fulfilled" && n.value) {
@@ -391,7 +392,7 @@ export async function getWeather(): Promise<Snapshot> {
   let ensemblePoints: Snapshot["ensemble"] = [];
   let ensembleStatus: SourceStatus = {
     state:
-      modelEnabled() && process.env.ENSEMBLE_DISABLED !== "true"
+      useModel && process.env.ENSEMBLE_DISABLED !== "true"
         ? "missing"
         : "disabled",
     fetchedAt: null,

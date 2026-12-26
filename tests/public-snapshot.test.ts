@@ -109,3 +109,31 @@ test("public snapshots use Next's 60-second cache without retiming data or cachi
   assert.equal(proof.timestampsPreserved, true);
   assert.equal(proof.revalidateSeconds, 60);
 });
+
+test("aviation-only scheduled collection never calls Open-Meteo", () => {
+  const output = execFileSync(
+    process.execPath,
+    ["--conditions=react-server", "--import", "tsx", "--input-type=module"],
+    {
+      cwd: process.cwd(),
+      encoding: "utf8",
+      input: `
+        import assert from 'node:assert/strict';
+        delete process.env.UPSTASH_REDIS_REST_URL;
+        delete process.env.UPSTASH_REDIS_REST_TOKEN;
+        delete process.env.CHECKWX_API_KEY;
+        delete process.env.NEXT_PUBLIC_CHECKWX_API_KEY;
+        const urls = [];
+        globalThis.fetch = async (input) => { urls.push(String(input)); throw Error('offline'); };
+        const { getWeather } = await import('./src/lib/weather/service.ts');
+        const snapshot = await getWeather({ aviationOnly: true });
+        assert.equal(snapshot.sources.model.state, 'disabled');
+        assert.equal(snapshot.sources.ensemble.state, 'disabled');
+        assert.equal(urls.length, 2);
+        assert(urls.every(url => url.startsWith('https://aviationweather.gov/')));
+        console.log('ok');
+      `,
+    },
+  );
+  assert.equal(output.trim(), "ok");
+});

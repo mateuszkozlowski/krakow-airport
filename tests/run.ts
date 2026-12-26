@@ -26,3 +26,5 @@ import "./runway-appearance.test";
 import "./claude-preview.test";
 
 import "./grafika-source.test";
+
+import "./history-schedule.test";
