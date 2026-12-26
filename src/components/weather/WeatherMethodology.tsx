@@ -117,8 +117,8 @@ export function WeatherMethodology({ locale }: { locale: Locale }) {
         </h2>
         <p>
           {pl
-            ? "Cztery poziomy na osi wynikają z reguł oceny pogody. Nie są procentowym prawdopodobieństwem opóźnienia. Domyślne progi ostrzegawcze widzialności wzdłuż pasa (RVR) to 550 m dla przylotu i 300 m dla odlotu; podstawa chmur dla przylotu to 200 ft, czyli około 61 m. Progi można zmienić. Nie są minimami konkretnego samolotu lub załogi."
-            : "The timeline’s four levels come from weather-assessment rules, not percentage probabilities of delay. Default runway visibility (RVR) advisory thresholds are 550 m for arrivals and 300 m for departures; the arrival cloud-base threshold is 200 ft, about 61 m. These thresholds can be adjusted and are not aircraft or crew-specific minima."}
+            ? "Cztery poziomy na osi wynikają z reguł oceny pogody. Nie są procentowym prawdopodobieństwem opóźnienia. Domyślne progi ostrzegawcze widzialności wzdłuż pasa (RVR) to 550 m dla przylotu i 350 m dla odlotu; podstawa chmur dla przylotu to 200 ft, czyli około 61 m. Progi można zmienić. Nie są minimami konkretnego samolotu lub załogi."
+            : "The timeline’s four levels come from weather-assessment rules, not percentage probabilities of delay. Default runway visibility (RVR) advisory thresholds are 550 m for arrivals and 350 m for departures; the arrival cloud-base threshold is 200 ft, about 61 m. These thresholds can be adjusted and are not aircraft or crew-specific minima."}
         </p>
         <p>
           {pl

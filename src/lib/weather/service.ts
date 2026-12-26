@@ -107,7 +107,7 @@ export function configuredRisk(): RiskConfig {
     ...defaultConfig,
     runwayTrue: numeric("AIRPORT_RUNWAY_TRUE_HEADING", 78, 360),
     arrivalRvr: numeric("AIRPORT_ARRIVAL_RVR_ADVISORY_M", 550, 2000),
-    departureRvr: numeric("AIRPORT_DEPARTURE_RVR_ADVISORY_M", 300, 2000),
+    departureRvr: numeric("AIRPORT_DEPARTURE_RVR_ADVISORY_M", 350, 2000),
     ceilingFt: numeric("AIRPORT_CEILING_ADVISORY_FT", 200, 1000),
   };
 }

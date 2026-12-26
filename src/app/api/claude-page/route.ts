@@ -16,11 +16,32 @@ export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
   const path = request.headers.get("x-krk-design-path") ?? "";
   const route = claudeRoute(path);
-  if (!route)
-    return new Response("Not found", {
-      status: 404,
-      headers: { "X-Robots-Tag": "noindex" },
-    });
+  if (!route) {
+    const locale = request.headers.get("x-krk-locale") === "en" ? "en" : "pl";
+    const missing = await readFile(
+      join(
+        process.cwd(),
+        "prototypes",
+        "claude",
+        locale === "pl" ? "404.html" : "404-en.html",
+      ),
+      "utf8",
+    );
+    return new Response(
+      decorateClaudeDocument(missing, locale, {
+        production: true,
+        gaId: process.env.NEXT_PUBLIC_GA4_KEY,
+      }),
+      {
+        status: 404,
+        headers: {
+          "Content-Type": "text/html; charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-Robots-Tag": "noindex",
+        },
+      },
+    );
+  }
   const template = await readFile(
     join(process.cwd(), "prototypes", "claude", route.filename),
     "utf8",

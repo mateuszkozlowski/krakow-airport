@@ -124,9 +124,13 @@ export function weatherSharePreview(
     kind: outlook.level === null ? "unknown" : "forecast",
     heading: tripHeading(selection, locale),
     message: outlook.tone === "visibility"
-      ? `${outlook.message}. ${locale === "pl" ? "Brak danych o wysokości chmur." : "Cloud height unavailable."}`
-      : outlook.message,
-    level: outlook.level,
+      ? `${outlook.message}. ${locale === "pl" ? "Wysokość chmur poznamy bliżej lotu." : "Cloud height will be known closer to the flight."}`
+      : outlook.chance
+        ? `${outlook.message} ${locale === "pl" ? `${outlook.chance}% szans na gorsze warunki.` : `${outlook.chance}% chance of worse conditions.`}`
+        : outlook.message,
+    // No reassuring green while a real chance of disruption remains.
+    level:
+      outlook.tone === "chance" ? null : (outlook.headline ?? outlook.level),
   };
 }
 

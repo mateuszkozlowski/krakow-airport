@@ -1,6 +1,6 @@
 import { claudeRoutes } from "../claude-routes";
 import { currentView } from "./current-view";
-import { verifiedGuideContent } from "./verified-guides";
+import { updatedPages } from "../page-dates";
 import { productAboutContent } from "./product-about";
 import { shareForecastPeriod } from "./forecast";
 import { passengerOutlook, visibilityText } from "./presentation";
@@ -20,7 +20,10 @@ function assessment(a: Assessment | undefined) {
     a?.basis ?? "missing",
   ];
 }
-function conditions(c: Conditions | null | undefined) {
+function conditions(
+  c: Conditions | null | undefined,
+  cloudsReported = true,
+) {
   const runway = c?.rvr?.reduce(
     (best, item) => (!best || item.min < best.min ? item : best),
     c.rvr[0],
@@ -35,7 +38,21 @@ function conditions(c: Conditions | null | undefined) {
     c?.temperature ?? null,
     runway?.min ?? null,
     runway?.minQualifier ?? null,
+    // METAR and TAF without a ceiling mean that clouds do not limit landing.
+    // The area model says nothing about cloud height, so there it is unknown.
+    c != null && (c.ceiling !== null || c.cavok || cloudsReported),
   ];
+}
+const cloudText = {
+  pl: { free: "bez wpływu", unknown: "nieznane" },
+  en: { free: "no effect", unknown: "unknown" },
+};
+// Templates are edited independently of this file. A silent miss would publish
+// the prototype's sample data, so every miss is logged and fails the tests.
+function patch(html: string, from: string | RegExp, to: string | ((match: string) => string)) {
+  const next = typeof to === "string" ? html.replace(from, () => to) : html.replace(from, to);
+  if (next === html) console.error(`Claude template patch missed: ${String(from).slice(0, 90)}`);
+  return next;
 }
 function safeJson(value: unknown) {
   return JSON.stringify(value).replace(/</g, "\\u003c");
@@ -58,7 +75,7 @@ export function renderClaudePreview(
       null,
       assessment(dep.assessment),
       assessment(arr.assessment),
-      conditions(dep.conditions),
+      conditions(dep.conditions, !snapshot.observed?.raw.includes("//////")),
       [],
     ],
   ];
@@ -77,11 +94,11 @@ export function renderClaudePreview(
       null,
       assessment(p?.departure ?? missing),
       assessment(p?.arrival ?? missing),
-      conditions(p?.conditions),
+      conditions(p?.conditions, p?.source === "TAF"),
       (p?.scenarios ?? []).map((s) => [
         s.kind,
         s.probability,
-        conditions(s.conditions),
+        conditions(s.conditions, p?.source === "TAF"),
         assessment(s.departure),
         assessment(s.arrival),
       ]),
@@ -113,11 +130,11 @@ export function renderClaudePreview(
       null,
       assessment(p?.departure ?? missing),
       assessment(p?.arrival ?? missing),
-      conditions(p?.conditions),
+      conditions(p?.conditions, p?.source === "TAF"),
       (p?.scenarios ?? []).map((s) => [
         s.kind,
         s.probability,
-        conditions(s.conditions),
+        conditions(s.conditions, p?.source === "TAF"),
         assessment(s.departure),
         assessment(s.arrival),
       ]),
@@ -149,16 +166,17 @@ export function renderClaudePreview(
   const initialOp = options.operation === "arrival" ? "arr" : "dep";
   const initialOutlook = results[initial][initialOp];
   const initialMessage = initialOutlook.message;
-  const initialConditions = initial
+  const initialPeriod = initial
     ? shareForecastPeriod(snapshot, new Date(selectedMs).toISOString(), now)
-        ?.conditions
+    : null;
+  const initialConditions = initial
+    ? initialPeriod?.conditions
     : dep.conditions;
+  const cloudsKnown = Boolean((data[initial][5] as unknown[]).at(-1));
   const v = visibilityText(initialConditions?.visibility ?? null, locale);
   const ceiling =
     initialConditions?.ceiling == null
-      ? locale === "pl"
-        ? "nieznane"
-        : "unknown"
+      ? cloudText[locale][cloudsKnown ? "free" : "unknown"]
       : `${Math.round((initialConditions.ceiling * 0.3048) / 10) * 10} m`;
   const wind = initialConditions?.wind
     ? `${Math.round(initialConditions.wind.speed * 1.852)} km/h`
@@ -183,6 +201,16 @@ export function renderClaudePreview(
         `<div><dt>${label}</dt><dd class="v">${value}</dd></div>`,
     )
     .join("");
+  if (options.production && (initial || options.operation === "arrival")) {
+    const query = new URLSearchParams();
+    if (initial && options.initialAt) query.set("at", options.initialAt);
+    query.set("operation", initialOp === "arr" ? "arrival" : "departure");
+    html = patch(
+      html,
+      /<a href="(?:home|nowa)\.html" lang="(?:en|pl)">/,
+      (link) => link.replace('.html"', `.html?${query.toString().replace(/&/g, "&amp;")}"`),
+    );
+  }
   html = html
     .replace(
       '<p class="hd" id="h"></p>',
@@ -191,7 +219,7 @@ export function renderClaudePreview(
     .replace(
       '<p class="why" id="why"></p>',
       initialOutlook.tone === "visibility"
-        ? `<p class="why" id="why"><b>${locale === "pl" ? "Wstępna prognoza" : "Early forecast"}</b> ${locale === "pl" ? "Brak danych o wysokości chmur." : "Cloud height unavailable."}</p>`
+        ? `<p class="why" id="why"><b>${locale === "pl" ? "Wstępna prognoza" : "Early forecast"}</b> ${locale === "pl" ? "Wysokość chmur poznamy bliżej lotu." : "Cloud height will be known closer to the flight."}</p>`
         : '<p class="why" id="why"></p>',
     )
     .replace(
@@ -200,91 +228,81 @@ export function renderClaudePreview(
     );
   // Preserve the submitted HTML and its visual code on disk; replace only the
   // prototype's hard-coded data at response time with the application's model.
-  html = html.replace(
+  html = patch(
+    html,
     /const D=\[[^\n]*;\n/,
     `const D=${safeJson(data)};\nconst KRK_RESULTS=${safeJson(results)};\nconst KRK_INITIAL=${safeJson({ index: initial, op: initialOp })};\nlet KRK_OBS=${safeJson(dep.fresh && dep.observedAt ? new Intl.DateTimeFormat(locale === "pl" ? "pl-PL" : "en-GB", { timeZone: "Europe/Warsaw", hour: "2-digit", minute: "2-digit" }).format(new Date(dep.observedAt)) : null)};\n`,
   );
-  html = html.replace(
+  html = patch(
+    html,
     "let op='dep',cur=0,sc=null,flip=false;",
     "H.forEach((x,i)=>x.model=KRK_RESULTS[i]);\nlet op='dep',cur=0,sc=null,flip=false;",
   );
-  html = html.replace(
+  html = patch(
+    html,
     "const cond=([v,c,wx,dir,sp,g,T])",
-    "const cond=([v,c,wx,dir,sp,g,T,rr,rrq])",
+    "const cond=([v,c,wx,dir,sp,g,T,rr,rrq,cl])",
   );
-  html = html.replace(
+  html = patch(
+    html,
     "temperature:T,rvr:null",
-    "temperature:T,rvr:rr,rvrQualifier:rrq",
+    "temperature:T,rvr:rr,rvrQualifier:rrq,cloudsKnown:!!cl",
   );
-  html = html.replace(
+  html = patch(
+    html,
     "ev=([level,reasons,cross])=>({level,reasons,cross})",
     "ev=([level,reasons,cross,basis])=>({level,reasons,cross,basis})",
   );
-  const originalVisibility =
-    locale === "pl"
-      ? "if(/visib|rvr/i.test(r)){const f=seen(c).find(w=>obs.test(w));return`${f?W.name(f):'Widzialność'} ${W.km(c.visibility)}`}"
-      : "if(/visib|rvr/i.test(r)){const f=seen(c).find(w=>obs.test(w));return`${f?W.name(f):'Visibility'} ${W.km(c.visibility)}`}";
-  const runwayLabel =
-    locale === "pl" ? "Widzialność wzdłuż pasa" : "Runway visibility";
-  const unknownLabel =
-    locale === "pl" ? "Słaba widzialność" : "Poor visibility";
-  const less = locale === "pl" ? "poniżej " : "below ";
-  const more = locale === "pl" ? "powyżej " : "above ";
-  const normalLabel = locale === "pl" ? "Widzialność" : "Visibility";
-  html = html.replace(
-    originalVisibility,
-    `if(/visib|rvr/i.test(r)){const along=e.basis==='rvr',v=along?c.rvr:c.visibility;if(v==null)return ${safeJson(unknownLabel)};const f=seen(c).find(w=>obs.test(w)),label=along?${safeJson(runwayLabel)}:f?W.name(f):${safeJson(normalLabel)},bound=along&&c.rvrQualifier==='M'?${safeJson(less)}:along&&c.rvrQualifier==='P'?${safeJson(more)}:'';const unit=v>=1000?(Math.round(v/100)/10).toLocaleString(document.documentElement.lang)+'\u00a0km':v+'\u00a0m';return label+' '+bound+(bound?unit:W.km(v))}`,
-  );
-  html = html.replace(
+  html = patch(
+    html,
     "h:q.getHours(),d:q.getDate()",
     "h:q.getHours(),hm:q.getHours()+':'+String(q.getMinutes()).padStart(2,'0'),d:q.getDate()",
   );
-  html = html
-    .replace("hh=x.h+':00'", "hh=x.hm")
-    .replace("H[cur].h+':00'", "H[cur].hm")
-    .replaceAll("${day(x)} ${x.h}:00", "${day(x)} ${x.hm}");
-  html = html.replace(
+  html = patch(html, "hh=x.h+':00'", "hh=x.hm");
+  html = patch(html, "H[cur].h+':00'", "H[cur].hm");
+  html = patch(html, /\$\{day\(x\)\} \$\{x\.h\}:00/g, "${day(x)} ${x.hm}");
+  html = patch(
+    html,
     /const keep=\(\)=>\{try\{history\.replaceState[\s\S]*?catch\{\}\},pick=/,
-    "const keep=()=>{try{document.getElementById('krk-invalid-time')?.remove();const u=new URL(location.href);u.hash='';if(cur)u.searchParams.set('at',new Date(H[cur].t).toISOString());else u.searchParams.delete('at');u.searchParams.set('operation',op==='arr'?'arrival':'departure');history.replaceState(null,'',u)}catch{}},pick=",
+    "const keep=()=>{try{document.getElementById('krk-invalid-time')?.remove();const u=new URL(location.href);u.hash='';if(cur)u.searchParams.set('at',new Date(H[cur].t).toISOString());else u.searchParams.delete('at');u.searchParams.set('operation',op==='arr'?'arrival':'departure');history.replaceState(null,'',u);const l=document.querySelector('nav a[lang]');l.search=u.search}catch{}},pick=",
   );
-  html = html.replace(
+  html = patch(
+    html,
     "op=h.startsWith('przylot')?'arr':'dep';cur=m?Math.min(N-1,+m[1]):0;",
     "op=h?h.startsWith('przylot')?'arr':'dep':KRK_INITIAL.op;cur=m?Math.min(N-1,+m[1]):h?0:KRK_INITIAL.index;",
   );
-  html = html.replace(
+  html = patch(
+    html,
     "e.currentTarget.hash=location.hash",
     "e.currentTarget.search=location.search;e.currentTarget.hash=location.hash",
   );
 
-  html = html.replace("function rate(x){", "function rawRate(x){");
-  html = html.replace(
-    "const RT=",
-    "function rate(x){const r=rawRate(x),model=x.model[op];if(r.l!==model.level){r.m=null;r.s=null}return {...r,l:model.level}}\nconst RT=",
+  html = patch(html, "function rate(x){", "function rawRate(x){");
+  html = patch(
+    html,
+    "const P={",
+    "function rate(x){const r=rawRate(x),model=x.model[op];if(r.l!==model.level){r.m=null;r.s=null}return {...r,l:model.level}}\nconst P={",
   );
-  html = html.replace("hd=HEAD(r.l)", "hd=x.model[op].message");
-  html = html.replace(
+  html = patch(html, "hd=HEAD(r.l)", "hd=x.model[op].message");
+  html = patch(
+    html,
     "$('h').style.setProperty('--t',`var(--t${r.l??0})`)",
-    "$('h').style.setProperty('--t',`var(--t${x.model[op].tone==='visibility'?1:r.l??0})`)",
+    "$('h').style.setProperty('--t',`var(--t${({visibility:1,chance:0})[x.model[op].tone]??x.model[op].headline??r.l??0})`)",
   );
   // Keep the text and timeline usable if WebGL is unavailable or lost.
-  html = html.replace(
+  html = patch(
+    html,
     "try{sc=new Scena($('c'))}catch(e){console.error(e);sc=null}",
     "try{sc=new Scena($('c'))}catch(e){console.error(e);sc=null}if(!sc?.ok)$('c').style.visibility='hidden';$('c').addEventListener('webglcontextlost',()=>{if(sc)sc.ok=false;$('c').style.visibility='hidden';$('m1').hidden=true});",
   );
-  html = html.replace(
-    "function why(x,r){const b=cause(x.c,x[op]);",
-    locale === "pl"
-      ? "function why(x,r){if(r.l==null&&x.c.visibility!=null&&!r.m)return x.src==='m'&&op==='arr'&&x.c.ceiling==null?'Brak danych o wysokości chmur.':'';const b=cause(x.c,x[op]);"
-      : "function why(x,r){if(r.l==null&&x.c.visibility!=null&&!r.m)return x.src==='m'&&op==='arr'&&x.c.ceiling==null?'Cloud height unavailable.':'';const b=cause(x.c,x[op]);",
-  );
-  html = html.replace("if(r.l==null&&op=='arr'&&x.c.ceiling==null)", "if(r.l==null&&op=='arr'&&x.c.ceiling==null&&!r.m)");
   // Refresh only the prototype's data; the supplied DOM, CSS and scene stay intact.
-  html = html.replace(
-    ",W=Grafika,N=D.length,DAY=",
-    ",W=Grafika;let N=D.length;const DAY=",
+  html = patch(
+    html,
+    /(?:W=Grafika|\}),N=D\.length,DAY=/,
+    (match) => match.replace(",N=", ";let N=").replace(",DAY=", ";const DAY="),
   );
-  html = html.replace("},N=D.length,DAY=", "};let N=D.length;const DAY=");
-  html = html.replace(
+  html = patch(
+    html,
     /^\$\('when'\)\.innerHTML=.*$/m,
     (line) => `function populateWhen(){${line}}populateWhen();`,
   );
@@ -306,38 +324,36 @@ async function krkRefreshWeather(){
 }
 window.krkRefreshWeather=krkRefreshWeather;setInterval(krkRefreshWeather,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-krkLastRefresh>=300000)krkRefreshWeather()});
 `;
-  html = html.replace(
-    '}</script><script src="zgoda.js">',
-    `${refreshCode}}</script><script src="zgoda.js">`,
+  html = patch(
+    html,
+    '}</script><!--zg-->',
+    `${refreshCode}}</script><!--zg-->`,
   );
 
-  html = html.replace(
-    "n?`Pomiar z ${hh}`",
-    "n?(KRK_OBS ? `Pomiar z ${KRK_OBS}` : '')",
+  const measured = locale === "pl" ? "Pomiar z" : "Measured at";
+  html = patch(
+    html,
+    `n?\`${measured} \${hh}\``,
+    `n?(KRK_OBS ? \`${measured} \${KRK_OBS}\` : '')`,
   );
-  html = html.replace(
-    "n?`Measured at ${hh}`",
-    "n?(KRK_OBS ? `Measured at ${KRK_OBS}` : '')",
-  );
-  html = html.replace("x.src=='m'?'nieznane':'bez niskich'", "'nieznane'");
-  html = html.replace("x.src=='m'?'unknown':'no low clouds'", "'unknown'");
-  html = html.replace(
-    "r.l==1?(wxn(x.c)[0]||'Bez mgły i burzy')+'.':why(x,r)",
-    "why(x,r)",
-  );
-  html = html.replace(
-    "r.l==1?(wxn(x.c)[0]||'No fog or thunderstorms')+'.':why(x,r)",
-    "why(x,r)",
+  html = patch(
+    html,
+    locale === "pl"
+      ? "x.src=='m'?'nieznane':'bez niskich'"
+      : "x.src=='m'?'unknown':'no low clouds'",
+    `c.cloudsKnown?'${cloudText[locale].free}':'${cloudText[locale].unknown}'`,
   );
   // The scene follows the selected period, just as in the supplied prototype.
   // Use the exact selected instant (including minutes from an existing link).
-  html = html.replace("sc?.set(x.c,x.t+(n?0:18e5))", "sc?.set(x.c,x.t)");
+  html = patch(html, "sc?.set(x.c,x.t+(n?0:18e5))", "sc?.set(x.c,x.t)");
   // The line is a general-visibility marker, not a runway visual-range reading.
-  html = html.replace(
-    "if(marks(x.c)){",
-    "if(($('m1').hidden=true,(x.c.rvr==null||x.c.visibility!=null&&x.c.rvr>=x.c.visibility)&&marks(x.c))){",
+  html = patch(
+    html,
+    "marks(x.c);",
+    "if(x.c.rvr==null||x.c.visibility!=null&&x.c.rvr>=x.c.visibility)marks(x.c);else $('m1').hidden=true;",
   );
-  html = html.replace(
+  html = patch(
+    html,
     /\$\('c'\)\.setAttribute\('aria-label',`[^`]*`\);/,
     locale === "pl"
       ? "$('c').setAttribute('aria-label',n?'Pas startowy, aktualne warunki':`Pas startowy, prognoza na ${day(x)} ${hh}`);"
@@ -361,7 +377,7 @@ export function decorateClaudeDocument(
   locale: Locale,
   options: ClaudeDocumentOptions = {},
 ) {
-  let html = productAboutContent(verifiedGuideContent(template, options.path, locale), options.path, locale);
+  let html = productAboutContent(template, options.path, locale);
   if (options.kind === "home") {
     const title = locale === "pl"
       ? "Mgła i pogoda na lotnisku Kraków-Balice | KRK.flights"
@@ -380,9 +396,11 @@ export function decorateClaudeDocument(
   );
   html = html.replace(
     "<head>",
-    '<head><meta name="robots" content="noindex,nofollow"><base href="/claude-preview/">',
+    '<head><meta name="google-adsense-account" content="ca-pub-2158235492134914"><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2158235492134914" crossorigin="anonymous"></script><meta name="robots" content="noindex,nofollow"><base href="/claude-preview/">',
   );
   const links: Record<string, string> = {
+    "404.html": "/api/claude-preview?lang=pl",
+    "404-en.html": "/api/claude-preview?lang=en",
     "nowa.html": "/api/claude-preview?lang=pl",
     "home.html": "/api/claude-preview?lang=en",
     "poradniki.html": "/pl/poradniki",
@@ -434,7 +452,7 @@ export function decorateClaudeDocument(
     const content =
       locale === "pl"
         ? "Jeśli korzystałeś wcześniej z przypomnień, dane subskrypcji mogły być zapisane w prywatnej bazie Redis. Wygasają po podróży. Zgodę na powiadomienia możesz cofnąć w ustawieniach przeglądarki; w sprawie danych napisz na hi@mateuszkozlowski.xyz."
-        : "If you previously used reminders, subscription data may have been stored in a private Redis database. They expire after the trip. You can revoke browser notification permission in your browser settings and contact hi@mateuszkozlowski.xyz about your data.";
+        : "If you previously used reminders, your subscription may have been stored in a private Redis database. It expires after the trip. You can revoke browser notification permission in your browser settings and write to hi@mateuszkozlowski.xyz about your data.";
     html = html.replace(
       /<section id="s2">[\s\S]*?<\/section>/,
       `<section id="s2"><h2>${locale === "pl" ? "Wcześniejsze przypomnienia" : "Previous reminders"}</h2><p>${content}</p></section>`,
@@ -456,11 +474,12 @@ export function decorateClaudeDocument(
       ? '<p>Autor: <a href="https://mateuszkozlowski.xyz" rel="author">Mateusz Kozłowski</a></p></footer>'
       : '<p>Created by <a href="https://mateuszkozlowski.xyz" rel="author">Mateusz Kozłowski</a></p></footer>',
   );
-  if (options.production && options.path && options.alternate) {
-    html = html.replace('<meta name="robots" content="noindex,nofollow">', "");
+  if (options.production)
     html = html
       .replaceAll("/api/claude-preview?lang=pl", "/pl")
       .replaceAll("/api/claude-preview?lang=en", "/en");
+  if (options.production && options.path && options.alternate) {
+    html = html.replace('<meta name="robots" content="noindex,nofollow">', "");
     const site = "https://www.krk.flights";
     const pl = locale === "pl" ? options.path : options.alternate;
     const en = locale === "en" ? options.path : options.alternate;
@@ -496,6 +515,9 @@ export function decorateClaudeDocument(
             description,
             inLanguage: locale,
             mainEntityOfPage: site + options.path,
+            ...(updatedPages[options.path]
+              ? { dateModified: updatedPages[options.path] }
+              : {}),
             author: {
               "@type": "Person",
               name: "Mateusz Kozłowski",

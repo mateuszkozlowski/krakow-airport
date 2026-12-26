@@ -12,7 +12,8 @@ export interface RiskConfig {
 export const defaultConfig: RiskConfig = {
   runwayTrue: 78,
   arrivalRvr: 550,
-  departureRvr: 300,
+  // AIP Polska, AD 2 EPKK 6.2.4: take-off RVR minimum under LVP is 350 m.
+  departureRvr: 350,
   ceilingFt: 200,
   surface: "unknown",
 };
@@ -79,12 +80,15 @@ export function assess(
   if (c.weather.some((code) => code.includes("TS"))) add(3, "thunderstorm");
   if (c.windShear) add(3, "windShear");
   if (c.weather.some((code) => /FZ(RA|DZ)/.test(code))) add(4, "freezingRain");
-  if (c.weather.some((code) => code.includes("FZFG"))) add(2, "deicing");
+  // Aircraft are de-iced before take-off, so this must not worsen arrivals.
+  if (operation === "departure" && c.weather.some((code) => code.includes("FZFG")))
+    add(2, "deicing");
   if (c.weather.some((code) => /SN|SG|PL/.test(code)))
     add(c.weather.some((code) => /^\+.*SN/.test(code)) ? 3 : 2, "snow");
   if (c.snowfallCm !== null && c.snowfallCm !== undefined && c.snowfallCm >= 1)
     add(3, "heavySnow");
   if (
+    operation === "departure" &&
     c.temperature !== null &&
     c.temperature <= 3 &&
     (c.weather.some((code) => /RA|DZ|SN|FG/.test(code)) ||

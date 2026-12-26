@@ -10,6 +10,7 @@
   background: #122235;
   color: #eff7fd;
   box-shadow: 0 12px 48px #0008;
+  animation: preview-consent-in 0.25s ease-out;
   font:
     15px/1.5 Geist,
     Arial,
@@ -50,9 +51,52 @@
   margin-top: 12px;
   margin-bottom: 0;
 }
+@keyframes preview-consent-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.preview-consent button[aria-pressed="true"] {
+  border-color: #7de7d4;
+  background: #2d5058;
+}
+.preview-consent :focus-visible {
+  outline: 2px solid #82e8dd;
+  outline-offset: 3px;
+}
+.preview-consent .preview-consent-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  font-size: 24px;
+  line-height: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .preview-consent {
+    animation: none;
+  }
+}
 @media (max-width: 600px) {
   .preview-consent {
-    right: 16px;
-    bottom: 16px;
+    right: 12px;
+    bottom: 12px;
+    width: calc(100vw - 24px);
+    padding: 14px 16px;
+    font-size: 14px;
+  }
+  .preview-consent h2 {
+    margin-bottom: 4px;
+    font-size: 16px;
+  }
+  .preview-consent p {
+    margin-bottom: 10px;
+  }
+  .preview-consent button {
+    min-height: 44px;
   }
 }

@@ -81,6 +81,23 @@ test("RVR and general visibility are distinct; arrival and departure differ", ()
     ),
   );
 });
+test("departures use the 350 m take-off minimum published in the AIP", () => {
+  assert.equal(defaultConfig.departureRvr, 350);
+  const at = (rvr: string) =>
+    assess(metar(`00000KT 0400 R07/${rvr} FG NSC`), "departure").level;
+  assert.equal(at("0325"), 4);
+  assert.equal(at("0350"), 3);
+  assert.equal(at("0550"), 2);
+});
+test("de-icing affects departures and never arrivals", () => {
+  const c = metar("00000KT 9999 NSC");
+  c.temperature = -2;
+  c.dewpoint = -2;
+  assert.ok(assess(c, "departure").reasons.includes("deicing"));
+  assert.equal(assess(c, "departure").level, 2);
+  assert.ok(!assess(c, "arrival").reasons.includes("deicing"));
+  assert.equal(assess(c, "arrival").level, 1);
+});
 test("visibility assessment is monotone at every threshold", () => {
   for (const op of ["arrival", "departure"] as const) {
     let prior = 1;
@@ -94,7 +111,8 @@ test("visibility assessment is monotone at every threshold", () => {
   }
 });
 test("freezing fog is not a closure and thunderstorms matter in good visibility", () => {
-  assert.equal(assess(metar("00000KT 8000 FZFG NSC"), "arrival").level, 2);
+  assert.equal(assess(metar("00000KT 8000 FZFG NSC"), "departure").level, 2);
+  assert.equal(assess(metar("00000KT 8000 FZFG NSC"), "arrival").level, 1);
   assert.equal(assess(metar("00000KT 9999 TSRA SCT030"), "arrival").level, 3);
   assert.equal(assess(null, "arrival").level, null);
 });

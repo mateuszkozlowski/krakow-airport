@@ -17,11 +17,15 @@ const config: NextConfig = {
   },
   async redirects() {
     return [
-      { source: "/pl/dojazd", destination: "/pl/poradniki", permanent: false },
+      {
+        source: "/pl/dojazd",
+        destination: "/pl/dojazd-balice",
+        permanent: true,
+      },
       {
         source: "/pl/dojazd-noca",
-        destination: "/pl/poradniki",
-        permanent: false,
+        destination: "/pl/dojazd-balice",
+        permanent: true,
       },
       {
         source: "/pl/lot-rano",
@@ -33,8 +37,16 @@ const config: NextConfig = {
         destination: "/pl/poradniki",
         permanent: false,
       },
-      { source: "/en/transport", destination: "/en/guides", permanent: false },
-      { source: "/en/late-night", destination: "/en/guides", permanent: false },
+      {
+        source: "/en/transport",
+        destination: "/en/getting-to-krakow-airport",
+        permanent: true,
+      },
+      {
+        source: "/en/late-night",
+        destination: "/en/getting-to-krakow-airport",
+        permanent: true,
+      },
       {
         source: "/en/early-flight",
         destination: "/en/fog-at-krakow-airport",
@@ -58,6 +70,23 @@ const config: NextConfig = {
           {
             key: "Content-Security-Policy-Report-Only",
             value: reportOnlyPolicy,
+          },
+        ],
+      },
+      {
+        source: "/claude-preview/:file(.*\\.(?:woff|ttf))",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+        ],
+      },
+      {
+        // Same names after an update, so keep these short and refresh them
+        // in the background.
+        source: "/claude-preview/:file(.*\\.(?:js|css|webp|jpg))",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=3600, stale-while-revalidate=86400",
           },
         ],
       },

@@ -31,7 +31,7 @@ export function applyLiveQuality(
         : "The test is just starting. I am waiting for paired forecasts and observations."
       : pl
         ? `Porównałem ${model.samples} ${forecastWord(model.samples)} z późniejszymi pomiarami. Widzialność poniżej 550 m wystąpiła ${model.positiveReadings} ${model.positiveReadings === 1 ? "raz" : "razy"}.`
-        : `I compared ${model.samples} forecasts with later measurements. Visibility was below 550 m on ${model.positiveReadings} occasions.`;
+        : `I compared ${model.samples} forecasts with later measurements. Visibility was below 550 m ${model.positiveReadings === 1 ? "once" : `${model.positiveReadings} times`}.`;
   const caution = pl
     ? "Z tych liczb nie da się jeszcze wskazać najlepszej prognozy. Kilka kolejnych pomiarów może opisywać tę samą mgłę. Potrzeba więcej różnych sytuacji, również z innych pór roku."
     : "These results are preliminary: consecutive readings from the same episode are not independent. Evaluation requires many distinct events across different seasons.";

@@ -16,6 +16,7 @@ const display = localFont({
 });
 export const metadata: Metadata = {
   metadataBase: new URL(site),
+  other: { "google-adsense-account": "ca-pub-2158235492134914" },
   title: { default: "KRK.flights", template: "%s | KRK.flights" },
   icons: { icon: "/icon.svg", apple: "/app-icon-192.png" },
   manifest: "/manifest.webmanifest",
@@ -39,6 +40,11 @@ export default async function RootLayout({
   return (
     <html lang={locale}>
       <head>
+        <script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2158235492134914"
+          crossOrigin="anonymous"
+        />
         <Script
           id="krk-consent-default"
           strategy="beforeInteractive"
