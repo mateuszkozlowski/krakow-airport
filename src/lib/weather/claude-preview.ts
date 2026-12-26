@@ -174,7 +174,8 @@ export function renderClaudePreview(
     : dep.conditions;
   const initialSummary = (() => {
     if (initialOutlook.tone !== "visibility" || !initialConditions) return "";
-    const { visibility, weather } = initialConditions;
+    const { visibility } = initialConditions;
+    const weather = initialConditions.weather.filter((code) => !/^(?:VC|RE)/.test(code));
     const precipitation = weather.some((code) => /RA|DZ/.test(code))
       ? locale === "pl" ? "deszcz" : "rain"
       : weather.some((code) => /SN|SG|PL/.test(code))

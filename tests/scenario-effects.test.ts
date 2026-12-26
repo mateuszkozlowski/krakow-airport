@@ -48,11 +48,47 @@ test("PROB, TEMPO and BECMG retain their separate meanings", () => {
 
 test("animation is bounded, independent of probability, and respects reduced motion", () => {
   assert.equal(gfx.scenarioProgress(0, "tempo", false).strength, 0);
-  assert.ok(gfx.scenarioProgress(6, "tempo", false).strength > .9);
+  assert.ok(gfx.scenarioProgress(5, "tempo", false).strength > .9);
   assert.equal(gfx.scenarioProgress(20, "tempo", false).active, false);
   assert.equal(gfx.scenarioProgress(20, "tempo", false).strength, 0);
   const reduced = gfx.scenarioProgress(0, "prob", true);
   assert.equal(reduced.active, false);
   assert.equal(reduced.strength, .22);
   assert.equal(gfx.scenarioProgress(300, "prob", true).strength, reduced.strength);
+});
+
+
+test("temporary weather moves across the scene before clearing", () => {
+  const start = gfx.scenarioProgress(.2, "tempo", false);
+  const middle = gfx.scenarioProgress(5.2, "tempo", false);
+  const end = gfx.scenarioProgress(10.2, "tempo", false);
+  assert.equal(start.travel, 0);
+  assert.ok(middle.travel > .45 && middle.travel < .55);
+  assert.equal(end.travel, 1);
+  assert.equal(end.strength, 0);
+  assert.equal(end.active, false);
+});
+
+test("forecast descriptions include local precipitation without inventing nearby rain", () => {
+  for (const [file, rain, drizzle, fog] of [
+    ["nowa", "gęstą mgłę i deszcz", "marznącą mżawkę i gęstą mgłę", "gęstą mgłę"],
+    ["home", "dense fog and rain", "freezing drizzle and dense fog", "dense fog"],
+  ] as const) {
+    const html = readFileSync(`prototypes/claude/${file}.html`, "utf8");
+    const lines = ["const P=", "const has=", "function phrase(", "function calm("]
+      .map((prefix) => html.split("\n").find((line) => line.startsWith(prefix)));
+    assert.ok(lines.every(Boolean), file);
+    const phrase = runInNewContext(
+      `(function(){const W=Grafika;${lines.join("\n")};return phrase})()`,
+      context,
+    ) as (conditions: object, assessment: object, accusative: number) => string;
+    const reasons = { reasons: ["veryLowVisibility"] };
+    assert.equal(phrase({ visibility: 400, weather: ["FG", "RA"] }, reasons, 1), rain);
+    assert.equal(phrase({ visibility: 400, weather: ["FG", "FZDZ"] }, { reasons: ["freezingRain", "veryLowVisibility"] }, 1), drizzle);
+    assert.equal(phrase({ visibility: 400, weather: ["FG", "VCRA"] }, reasons, 1), fog);
+    assert.equal(
+      phrase({ visibility: 400, weather: ["FG", "RA", "SN"] }, reasons, 1),
+      file === "nowa" ? "gęstą mgłę, deszcz i śnieg" : "dense fog, rain and snow",
+    );
+  }
 });

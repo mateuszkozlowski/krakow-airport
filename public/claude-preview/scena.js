@@ -91,9 +91,11 @@ void main(){vec2 u=gl_FragCoord.xy*r,o=u-.5;float e=dot(o,o),far=exp(-abs((1.-u.
  vec3 f=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);c=mix(c,f,.36);c=c/(1.+max(c-.88,0.)*.25);
  // A soft passing bank illustrates the selected alternative, not a local measurement.
  float top=1.-u.y;
- vec2 vap=vec2(u.x*5.-atravel*1.2,top*6.);
+ float cloudX=1.70-atravel*2.40;
+ vec2 vap=vec2((u.x-cloudX)*5.,top*6.);
  float billow=.55*v(vap)+.45*v(vap*2.1+3.);
- float bank=smoothstep(-.20,.16,u.x-(1.16-atravel*1.72)+(billow-.5)*.34);
+ float dx=u.x-cloudX+(billow-.5)*.18;
+ float bank=smoothstep(-.55,-.32,dx)*(1.-smoothstep(.32,.55,dx));
  float horizon=exp(-abs(top-Y)*2.7),sky=1.-smoothstep(Y-.18,Y+.08,top);
  float fxalpha=astrength*bank;c=mix(c,c*vec3(.70,.75,.81),fxalpha*acloud*sky*(.55+billow*.65));
  vec3 mist=mix(vec3(.18,.22,.28),vec3(.71,.75,.77),day)*(.84+.32*billow);
@@ -163,7 +165,7 @@ class Scena{constructor(cv,base=''){this.cv=cv;const g=this.g=cv.getContext('web
   const d=(v)=>Math.max(1,Math.round(v)),w1=d(w/2),h1=d(h/2),w2=d(w/9),h2=d(h/9),A=this.rtg(1,w1,h1),B=this.rtg(2,w1,h1),C=this.rtg(3,w2,h2),E=this.rtg(4,w2,h2);
   pass(this.bl,A.f,w1,h1,[['S',s0.t]],{d:[1.3/w1,0],r:[1/w1,1/h1],th:.52+.36*s.day});pass(this.bl,B.f,w1,h1,[['S',A.t]],{d:[0,1.3/h1],r:[1/w1,1/h1],th:0});
   pass(this.bl,C.f,w2,h2,[['S',B.t]],{d:[1.5/w2,0],r:[1/w2,1/h2],th:0});pass(this.bl,E.f,w2,h2,[['S',C.t]],{d:[0,1.5/h2],r:[1/w2,1/h2],th:0});
-  const fx=alt&&alt.mode!=='becmg'?alt:null;pass(this.cp,null,W,Hh,[['S',s0.t],['P',B.t],['Q',E.t]],{r:[1/W,1/Hh],px,day:s.day,fog:Math.min(1,780/V),Y:G.y,afog:fx?.fog||0,arain:fx?.rain||0,asnow:fx?.snow||0,acloud:fx?.cloud||0,astorm:fx?.storm||0,astrength:(progress?.strength||0)*(fx?.mode==='prob'?.72:1),atravel:progress?.travel||0,atime:alt?.age||0});g.activeTexture(g.TEXTURE0)}
+  const fx=alt;pass(this.cp,null,W,Hh,[['S',s0.t],['P',B.t],['Q',E.t]],{r:[1/W,1/Hh],px,day:s.day,fog:Math.min(1,780/V),Y:G.y,afog:fx?.fog||0,arain:fx?.rain||0,asnow:fx?.snow||0,acloud:fx?.cloud||0,astorm:fx?.storm||0,astrength:(progress?.strength||0)*(fx?.mode==='prob'?.72:1),atravel:progress?.travel||0,atime:alt?.age||0});g.activeTexture(g.TEXTURE0)}
  at(D){const g=this.gt||this.geo;return g.y*this.cv.clientHeight+g.h*g.f/D}}
 window.Scena=Scena;window.slonce=sun;
 })();
