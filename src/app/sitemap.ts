@@ -28,8 +28,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
       ...(updatedPages[path] ? { lastModified: updatedPages[path] } : {}),
       alternates: {
         languages: {
-          "pl-PL": `${site}${translatedPath(path, locale, "pl")}`,
-          "en-GB": `${site}${translatedPath(path, locale, "en")}`,
+          pl: `${site}${translatedPath(path, locale, "pl")}`,
+          en: `${site}${translatedPath(path, locale, "en")}`,
           "x-default": `${site}${translatedPath(path, locale, "pl")}`,
         },
       },

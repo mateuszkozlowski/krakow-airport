@@ -122,8 +122,13 @@ export function outlookReason(
   const assessment = alternative?.[operation] ?? period[operation];
   const labels: Record<string, [string, string]> = {
     freezingRain: ["Marznący opad", "Freezing precipitation"],
+    funnelCloud: ["Trąba powietrzna", "Funnel cloud"],
+    volcanicAsh: ["Pył wulkaniczny", "Volcanic ash"],
     windShear: ["Nagła zmiana wiatru", "Sudden wind changes"],
     thunderstorm: ["Burze", "Thunderstorms"],
+    hail: ["Grad", "Hail"],
+    squall: ["Szkwał", "Squall"],
+    dustStorm: ["Burza pyłowa", "Dust storm"],
     heavySnow: ["Intensywny śnieg", "Heavy snow"],
     lowRvr: ["Słaba widzialność wzdłuż pasa", "Poor runway visibility"],
     veryLowVisibility: ["Słaba widzialność", "Poor visibility"],

@@ -24,5 +24,5 @@ export function proxy(request: NextRequest) {
   return NextResponse.next({ request: { headers } });
 }
 export const config = {
-  matcher: ["/((?!api|_next|favicon.ico|icon.svg|robots.txt|sitemap.xml).*)"],
+  matcher: ["/((?!api|_next|favicon.ico|icon.svg|robots.txt|ads.txt|sitemap.xml).*)"],
 };

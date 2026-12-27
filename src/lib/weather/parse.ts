@@ -14,7 +14,7 @@ import type {
   IMetarDated,
 } from "metar-taf-parser";
 import type { Conditions, Observation, Period, Rvr, Scenario } from "./model";
-import { assess, defaultConfig, type RiskConfig } from "./engine";
+import { assess, configAt, defaultConfig, type RiskConfig } from "./engine";
 
 export function parseRvr(raw: string): Rvr[] {
   const result: Rvr[] = [];
@@ -57,7 +57,8 @@ export function normalize(
       : "message" in p && typeof p.message === "string"
         ? p.message
         : "";
-  const zeroCeiling = /\b(?:BKN|OVC|VV)000\b/.test(raw);
+  // A ceiling inside a METAR trend or remark is not the current one.
+  const zeroCeiling = /\b(?:BKN|OVC|VV)000\b/.test("message" in p ? raw.split(/\s+(?:BECMG|TEMPO|NOSIG|RMK)\b/)[0] : raw);
   const ceiling = zeroCeiling
     ? 0
     : p.verticalVisibility !== undefined
@@ -113,6 +114,27 @@ export function observation(raw: string, issued: string): Observation {
   conditions.dewpoint = p.dewPoint ?? null;
   // EPKK has one runway, designated 07/25. Ignore unrelated runway groups.
   conditions.rvr = parseRvr(raw).filter((reading) => /^(?:07|25)$/.test(reading.runway));
+  // The parser drops unusual groups such as TSFZRA. Split them into known codes,
+  // otherwise freezing rain in a storm would look like good weather.
+  const known = /^(?:DZ|RA|SN|SG|PL|GR|GS|UP|FG|FC|SQ)$/;
+  for (const token of raw.split(/\s+(?:BECMG|TEMPO|NOSIG|RMK)\b/)[0].split(/\s+/)) {
+    const [, sign, body] = /^([+-]?)((?:[A-Z]{2}){2,5})$/.exec(token) ?? [];
+    if (!body || conditions.weather.includes(token)) continue;
+    const pairs = body.match(/../g)!;
+    if (!pairs.every((pair) => /^(?:TS|FZ|SH)$/.test(pair) || known.test(pair)) || !pairs.some((pair) => known.test(pair))) continue;
+    if (pairs.includes("TS")) conditions.weather.push("TS");
+    let freezing = false;
+    for (const pair of pairs) {
+      if (pair === "FZ") freezing = true;
+      else if (known.test(pair)) {
+        conditions.weather.push(`${sign}${freezing ? "FZ" : ""}${pair}`);
+        freezing = false;
+      }
+    }
+  }
+  // The parser does not expose the wind-shear group of a METAR.
+  if (/\bWS (?:ALL RWYS?|R(?:WY)?(?:07|25))\b/.test(raw.split(/\s+(?:BECMG|TEMPO|NOSIG|RMK)\b/)[0]))
+    conditions.windShear = true;
   return { at: new Date(issued).toISOString(), raw, conditions };
 }
 export function parseTaf(raw: string, issued: string): IForecastContainer {
@@ -231,6 +253,6 @@ export function forecastPeriods(
       start: new Date(t).toISOString(),
       end: new Date(sorted[i + 1]).toISOString(),
       source: "TAF",
-      ...forecastAt(taf, new Date(t), config),
+      ...forecastAt(taf, new Date(t), configAt(config, t)),
     }));
 }

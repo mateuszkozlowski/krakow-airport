@@ -28,6 +28,8 @@ export interface Conditions {
   windShear?: boolean;
   snowfallCm?: number | null;
   cape?: number | null;
+  /** Effective cloud cover in per cent; only the DWD forecast provides it. */
+  cloudCover?: number | null;
 }
 export interface Assessment {
   level: Level | null;
@@ -77,4 +79,6 @@ export interface Snapshot {
   ensemble: { at: string; members: number; favourable: number }[];
   taf: { raw: string; issued: string; end: string } | null;
   fogSignal: "increasing" | "possible" | null;
+  /** Official IMGW warnings for the airport district; absent if unavailable. */
+  warnings?: { event: string; degree: 1 | 2 | 3; from: string; to: string }[];
 }

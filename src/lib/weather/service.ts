@@ -2,12 +2,14 @@ import "server-only";
 import { cached } from "@/lib/cache";
 import {
   assess,
+  cat2From,
+  configAt,
   defaultConfig,
   qualifyForecastAssessment,
   type RiskConfig,
 } from "./engine";
 import { observation, parseTaf, forecastPeriods } from "./parse";
-import { mergeForecastCoverage } from "./forecast";
+import { mergeForecastCoverage, withModelTemperature } from "./forecast";
 import type {
   Conditions,
   Observation,
@@ -15,6 +17,8 @@ import type {
   SourceStatus,
   Period,
 } from "./model";
+import { fetchMosmix, mosmixPeriods } from "./mosmix";
+import { fetchWarnings } from "./imgw";
 import { ensembleSignals, type EnsembleData } from "./ensemble";
 type RawMetar = { rawOb: string; obsTime: number };
 type RawTaf = { rawTAF: string; issueTime: string };
@@ -109,6 +113,8 @@ export function configuredRisk(): RiskConfig {
     arrivalRvr: numeric("AIRPORT_ARRIVAL_RVR_ADVISORY_M", 550, 2000),
     departureRvr: numeric("AIRPORT_DEPARTURE_RVR_ADVISORY_M", 350, 2000),
     ceilingFt: numeric("AIRPORT_CEILING_ADVISORY_FT", 200, 1000),
+    // "off" or another date, should the start of CAT II be postponed.
+    cat2From: process.env.AIRPORT_CAT2_FROM || cat2From,
   };
 }
 type ModelData = {
@@ -133,6 +139,21 @@ function modelEnabled() {
     process.env.OPEN_METEO_DISABLED !== "true" &&
     (process.env.SITE_COMMERCIAL !== "true" || !!process.env.OPEN_METEO_API_KEY)
   );
+}
+async function mosmixForecast(): Promise<{ status: SourceStatus; periods: Period[] }> {
+  const { data, fetchedAt } = await cached("mosmix", fetchMosmix, 12 * 3600, 1800);
+  const now = new Date();
+  if (now.getTime() - fetchedAt >= 3600000) throw new Error("Stale MOSMIX");
+  const periods = mosmixPeriods(data, now, configuredRisk());
+  if (periods.length < 24) throw new Error("Incomplete MOSMIX");
+  return {
+    status: {
+      state: "fresh",
+      fetchedAt: new Date(fetchedAt).toISOString(),
+      detail: "DWD MOSMIX · 12566 Kraków-Balice",
+    },
+    periods,
+  };
 }
 async function model(): Promise<ModelData> {
   const key = process.env.OPEN_METEO_API_KEY;
@@ -169,7 +190,7 @@ async function ensemble(): Promise<EnsembleData> {
 function modelPeriods(
   data: ModelData,
   now: Date,
-  config: RiskConfig,
+  baseConfig: RiskConfig,
 ): Period[] {
   const h = data.hourly;
   if (
@@ -196,6 +217,7 @@ function modelPeriods(
       start >= now.getTime() + 48 * 3600000
     )
       return [];
+    const config = configAt(baseConfig, start);
     const code = h.weather_code?.[i];
     const weather =
       code === 95 || code === 96 || code === 99
@@ -275,14 +297,28 @@ const missing = (detail: string): SourceStatus => ({
 export async function getWeather(options: { aviationOnly?: boolean } = {}): Promise<Snapshot> {
   const config = configuredRisk();
   const useModel = !options.aviationOnly && modelEnabled();
-  const [m, t, n, e] = await Promise.allSettled([
+  // DWD MOSMIX covers the hours after the TAF. Open-Meteo is only a backup, so
+  // its licence limits matter only when the German service is down.
+  const useMosmix =
+    !options.aviationOnly && process.env.DWD_MOSMIX_DISABLED !== "true";
+  const primary = useMosmix
+    ? mosmixForecast().catch((error) => {
+        console.error("MOSMIX unavailable", error);
+        return null;
+      })
+    : Promise.resolve(null);
+  const [m, t, n, e, x, w] = await Promise.allSettled([
     cached("metar", metars),
     cached("taf", tafs),
-    useModel
-      ? cached("model", model, 6 * 3600, 900)
-      : Promise.resolve(null),
+    primary.then((ready) =>
+      useModel && !ready ? cached("model", model, 6 * 3600, 900) : null,
+    ),
     useModel && process.env.ENSEMBLE_DISABLED !== "true"
       ? cached("ensemble", ensemble, 12 * 3600, 3600)
+      : Promise.resolve(null),
+    primary,
+    !options.aviationOnly && process.env.IMGW_WARNINGS_DISABLED !== "true"
+      ? cached("imgw-warnings", fetchWarnings, 6 * 3600, 900)
       : Promise.resolve(null),
   ]);
   // The snapshot is assembled after fetching, so its timestamp must not
@@ -346,7 +382,13 @@ export async function getWeather(options: { aviationOnly?: boolean } = {}): Prom
   let modelStatus: SourceStatus = useModel
     ? missing("Open-Meteo")
     : { state: "disabled", fetchedAt: null, detail: "Open-Meteo" };
-  if (n.status === "fulfilled" && n.value) {
+  if (x.status === "fulfilled" && x.value) {
+    modelStatus = x.value.status;
+    forecast = mergeForecastCoverage(
+      withModelTemperature(forecast, x.value.periods, config),
+      x.value.periods,
+    );
+  } else if (n.status === "fulfilled" && n.value) {
     try {
       const valid = now.getTime() - n.value.fetchedAt < 3600000;
       modelStatus = {
@@ -356,7 +398,7 @@ export async function getWeather(options: { aviationOnly?: boolean } = {}): Prom
       };
       if (valid) {
         const periods = modelPeriods(n.value.data, now, config);
-        forecast = mergeForecastCoverage(forecast, periods);
+        forecast = mergeForecastCoverage(withModelTemperature(forecast, periods, config), periods);
       }
     } catch {
       modelStatus = missing("Open-Meteo");
@@ -420,8 +462,8 @@ export async function getWeather(options: { aviationOnly?: boolean } = {}): Prom
     forecast,
     ensemble: ensemblePoints,
     current: {
-      arrival: assess(current, "arrival", config),
-      departure: assess(current, "departure", config),
+      arrival: assess(current, "arrival", configAt(config, now)),
+      departure: assess(current, "departure", configAt(config, now)),
     },
     sources: {
       metar: metarStatus,
@@ -431,5 +473,9 @@ export async function getWeather(options: { aviationOnly?: boolean } = {}): Prom
     },
     taf,
     fogSignal,
+    // An old copy could miss a warning or show a cancelled one, so say nothing.
+    ...(w.status === "fulfilled" && w.value && now.getTime() - w.value.fetchedAt < 2 * 3600000
+      ? { warnings: w.value.data }
+      : {}),
   };
 }

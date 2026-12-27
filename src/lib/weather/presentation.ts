@@ -121,6 +121,8 @@ export interface PassengerOutlook {
   /** The probability (%) of something worse than the headline. */
   chance?: number;
   tone?: "visibility" | "chance";
+  /** The headline quotes an IMGW warning instead of promising good weather. */
+  warning?: boolean;
 }
 
 // A 30–40% chance (PROB) is described below the headline, not in it, and a
@@ -169,7 +171,9 @@ export function passengerOutlook(
   locale: Locale,
 ): PassengerOutlook {
   const outlook = flightOutlook(period, operation, locale);
-  if (outlook.level !== null)
+  const unknownCeiling = period?.source === "model" && operation === "arrival" &&
+    period.arrival.level === null && period.arrival.reasons.includes("missingCeiling");
+  if (outlook.level !== null && !unknownCeiling)
     return likelyHeadline(period, operation, locale, outlook);
   const visibility = period?.conditions.visibility;
   if (
@@ -179,10 +183,24 @@ export function passengerOutlook(
     (period.arrival.level === 1 ||
       (period.arrival.level === null &&
         period.arrival.reasons.includes("missingCeiling"))) &&
-    period.scenarios.length === 0 &&
     visibility != null && Number.isFinite(visibility)
   ) {
-    return {
+    // The DWD forecast gives the chance of fog. Below 50% it stays under the
+    // headline, exactly like a 30–40% chance in the airport forecast.
+    const worst = period.scenarios
+      .filter((s) => s.probability !== null && (s.arrival.level ?? 0) > 1)
+      .sort((a, b) => b.arrival.level! - a.arrival.level!)[0];
+    if (worst)
+      return {
+        level: worst.arrival.level,
+        headline: 1,
+        message: locale === "pl"
+          ? "Pogoda raczej nie utrudni lądowania."
+          : "Weather is unlikely to disrupt landings.",
+        chance: worst.probability!,
+        tone: "chance",
+      };
+    if (period.scenarios.every((s) => s.arrival.level === 1)) return {
       level: null,
       message:
         locale === "pl"
@@ -282,9 +300,9 @@ export function runwayTrend(trend: string | null, locale: Locale) {
 export function weatherSymbol(c: Conditions) {
   if (c.weather.some((w) => w.includes("TS")))
     return { icon: "storm", key: "storm" } as const;
-  if (c.weather.some((w) => /FZ(RA|DZ)/.test(w)))
+  if (c.weather.some((w) => /FZ(RA|DZ|UP)/.test(w)))
     return { icon: "rain", key: "ice" } as const;
-  if (c.weather.some((w) => /SN|SG|PL/.test(w)))
+  if (c.weather.some((w) => /SN|SG|PL|GS/.test(w)))
     return { icon: "snow", key: "snow" } as const;
   // Poor visibility alone does not establish fog; keep that distinction in labels.
   if (c.weather.some((w) => w.includes("FG")))
