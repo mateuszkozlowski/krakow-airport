@@ -7,7 +7,7 @@ import { observation } from "../src/lib/weather/parse";
 import { currentView } from "../src/lib/weather/current-view";
 import { shareForecastPeriod } from "../src/lib/weather/forecast";
 import { passengerOutlook } from "../src/lib/weather/presentation";
-import type { Locale, Snapshot } from "../src/lib/weather/model";
+import type { Conditions, Locale, Snapshot } from "../src/lib/weather/model";
 
 const now = Date.parse("2026-12-25T12:00:00Z");
 const iso = (ms: number) => new Date(ms).toISOString();
@@ -280,13 +280,14 @@ test("fog and ILS guides publish the figures from the reproducible analysis", ()
     for (const value of facts.winterFogPercentByHour) assert.ok(html.includes(`>${number.format(value)}%</td>`), String(value));
     assert.ok(html.includes(JSON.stringify(facts.monthFogPercentByHour)));
     assert.match(html, /<select id="wm">/);
-    assert.equal((html.match(/<option value="\d+">/g) || []).length, 12);
+    assert.equal((html.match(/<option value="\d+">/g) || []).length, 20);
+    assert.match(html, /<select id="wh">/);
     assert.match(html, /role="status"/);
     assert.match(html, /Iowa Environmental Mesonet/);
     assert.equal(facts.episodesOverHour.nightMedianEnd, 7.5);
-    assert.equal(facts.episodesOverHour.nightP90End, 11);
-    assert.match(html, locale === "pl" ? /do 7:30, a w dziewięciu na dziesięć do 11:00/ : /by 7:30 half the time, and by 11:00 nine times out of ten/);
-    assert.match(html, locale === "pl" ? /43 godziny/ : /43 hours/);
+    assert.equal(facts.episodesOverHour.nightP90End, 10.5);
+    assert.match(html, locale === "pl" ? /do 7:30, a w dziewięciu na dziesięć do 10:30/ : /by 7:30 half the time, and by 10:30 nine times out of ten/);
+    assert.match(html, locale === "pl" ? /43,5 godziny/ : /43\.5 hours/);
   }
   for (const [locale, file, path] of [
     ["pl", "ils-balice.html", "/pl/ils-balice"],
@@ -325,8 +326,7 @@ test("fog guidance gives the measured clearing time and never promises one", () 
     ["en", "fog-at-krakow-airport.html", "/en/fog-at-krakow-airport"],
   ] as const) {
     const html = decorateClaudeDocument(readFileSync(`prototypes/claude/${file}`, "utf8"), locale, { path, production: true });
-    assert.doesNotMatch(html, /10:30/);
-    assert.match(html, /11:00/);
+    assert.match(html, /10:30/);
     assert.match(html, locale === "pl" ? /trzyma cały dzień/ : /fog lasts all day/);
   }
 });
@@ -415,4 +415,49 @@ test("arrivals are shown first by default, while explicit departures remain sele
       assert.ok(html.includes(outcome.message));
     }
   }
+});
+
+test("insights show measured trend and qualified RVR only with fresh observations", async () => {
+  const { weatherInsights } = await import("../src/lib/weather/insights");
+  const data = snapshot();
+  const readings = [
+    observation("EPKK 251100Z 07804KT 3000 BKN010 04/03 Q1013", iso(now - 3600000)),
+    observation("EPKK 251130Z 07804KT 1500 BKN005 04/03 Q1013", iso(now - 1800000)),
+    observation("EPKK 251200Z 07804KT 0500 R25/M0600V1200U FG BKN002 04/03 Q1013", iso(now)),
+  ];
+  data.observed = readings[2];
+  data.history = readings;
+  const insights = weatherInsights(data, "pl", now);
+  assert.equal(insights.trend, "spadła w ciągu 1 godz.");
+  assert.equal(insights.rvr, "Wzdłuż pasa 25: poniżej 600 – 1200 m");
+  const template = readFileSync("prototypes/claude/nowa.html", "utf8");
+  const current = renderClaudePreview(data, now, "pl", template, { production: true, kind: "home" });
+  assert.match(current, /<p class="runway-reading" id="runway-reading">Wzdłuż pasa 25:/);
+  assert.match(current, /<small>spadła w ciągu 1 godz\.<\/small>/);
+  const future = renderClaudePreview(data, now, "pl", template, { production: true, kind: "home", initialAt: iso(now + 3600000) });
+  assert.match(future, /<p class="runway-reading" id="runway-reading" hidden>/);
+  data.sources.metar = { ...data.sources.metar, state: "stale" };
+  assert.equal(weatherInsights(data, "pl", now).rvr, null);
+  assert.equal(weatherInsights(data, "pl", now).trend, null);
+});
+
+test("next change respects TAF continuity and never infers fog from visibility alone", async () => {
+  const { forecastChanges } = await import("../src/lib/weather/insights");
+  const data = snapshot();
+  const clear = { ...observed.conditions, visibility: 9999, ceiling: 5000, weather: [] };
+  const fog = { ...observed.conditions, visibility: 500, weather: ["FG"] };
+  const period = (conditions: Conditions, start: number, end: number) => ({
+    start: iso(now + start * 3600000), end: iso(now + end * 3600000), conditions,
+    arrival: assess(conditions, "arrival"), departure: assess(conditions, "departure"), scenarios: [], source: "TAF" as const,
+  });
+  data.forecast = [period(clear, 0, 1), period(fog, 1, 2), period(clear, 2, 5)];
+  const changes = forecastChanges(data, "arrival", "pl", now);
+  assert.deepEqual(changes.map((item) => item.kind), ["fog", "better"]);
+  assert.match(changes[0].text, /Możliwa mgła/);
+  data.forecast[1].conditions.weather = [];
+  assert.equal(forecastChanges(data, "arrival", "pl", now)[0].kind, "worse");
+  data.forecast[1].start = iso(now + 1.5 * 3600000);
+  assert.equal(forecastChanges(data, "arrival", "pl", now).some((item) => item.kind === "worse"), false);
+  data.sources.taf = { ...data.sources.taf, state: "stale" };
+  assert.deepEqual(forecastChanges(data, "arrival", "pl", now), []);
 });

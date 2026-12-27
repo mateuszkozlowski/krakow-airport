@@ -189,16 +189,16 @@
   ]
  ],
  "episodesOverHour": {
-  "count": 407,
+  "count": 413,
   "medianHours": 4,
-  "p90Hours": 11.5,
-  "nightCount": 332,
+  "p90Hours": 10.5,
+  "nightCount": 339,
   "nightMedianEnd": 7.5,
-  "nightEndedByNoonPercent": 96,
-  "nightP90End": 11,
+  "nightEndedByNoonPercent": 97,
+  "nightP90End": 10.5,
   "longestHours": 43.5,
   "longestFrom": "2020-12-19 13:00",
-  "longestUntil": "2020-12-21 08:00"
+  "longestUntil": "2020-12-21 08:30"
  },
  "rvr": {
   "below550": 2204,

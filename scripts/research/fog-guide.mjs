@@ -34,19 +34,27 @@ const daysByMonth = Array(12).fill(0), daysByYear = {};
 for (const r of fogDays.values()) { daysByMonth[r.month - 1]++; daysByYear[r.year] = (daysByYear[r.year] ?? 0) + 1; }
 const share = (test) => { const s = all.filter(test); return round((100 * s.filter((r) => r.fog).length) / s.length); };
 const hours = [0, 3, 5, 8, 10, 12, 14, 18, 21], winter = [10, 11, 12, 1];
-// Epizod: kolejne pomiary z mgłą, z przerwą do 60 minut. Długość do pierwszego pomiaru bez mgły.
+// Keep only episodes bounded by a non-fog reading at each end, with no gaps over an hour.
 const episodes = [];
-for (let i = 0, open = null; i < all.length; i++) {
-  const r = all[i];
-  if (r.fog) { if (open && r.at - open.last <= 3600000 + 1) open.last = r.at; else { open = { start: r.at, last: r.at, hour: r.hour }; episodes.push(open); } }
+let open = null, previous = null;
+for (const r of all) {
+  const gap = previous ? r.at - previous.at : Infinity;
+  if (gap > 3600000 + 1) open = null;
+  if (r.fog) {
+    if (!open) open = { start: r.at, last: r.at, hour: r.hour, boundedStart: !!previous && !previous.fog && gap <= 3600000 + 1 };
+    open.last = r.at;
+  } else if (open) {
+    if (open.boundedStart) episodes.push({ ...open, end: r.at, length: (r.at - open.start) / 3600000 });
+    open = null;
+  }
+  previous = r;
 }
-for (const e of episodes) e.length = (e.last - e.start) / 3600000 + 0.5;
 const long = episodes.filter((e) => e.length > 1), q = (v, p) => v.sort((a, b) => a - b)[Math.floor(p * (v.length - 1))];
 const night = long.filter((e) => e.hour >= 18 || e.hour < 7);
 // Godzina końca liczona od północy dnia, w którym mgła miała minąć rano. 34 to 10:00 następnego dnia.
 const morningEnd = night.map((e) => {
   const morning = e.hour >= 18 ? e.start + 12 * 3600000 : e.start;
-  const day = zone.format(morning).slice(0, 10), [endDay, t] = zone.format(e.last + 1800000).split(" ");
+  const day = zone.format(morning).slice(0, 10), [endDay, t] = zone.format(e.end).split(" ");
   return 24 * Math.round((Date.parse(endDay) - Date.parse(day)) / 86400000) + +t.slice(0, 2) + +t.slice(3) / 60;
 });
 const longest = long.reduce((a, b) => (b.length > a.length ? b : a));
@@ -57,6 +65,6 @@ console.log(JSON.stringify({
   fogDaysByYear: daysByYear, hours, winterFogPercentByHour: hours.map((h) => share((r) => winter.includes(r.month) && r.hour === h)),
   monthFogPercentByHour: Array.from({ length: 12 }, (_, m) => hours.map((h) => share((r) => r.month === m + 1 && r.hour === h))),
   episodesOverHour: { count: long.length, medianHours: q(long.map((e) => e.length), 0.5), p90Hours: q(long.map((e) => e.length), 0.9),
-    nightCount: night.length, nightMedianEnd: q(morningEnd, 0.5), nightEndedByNoonPercent: round((100 * morningEnd.filter((h) => h <= 12).length) / night.length, 0), nightP90End: q(morningEnd, 0.9), longestHours: longest.length, longestFrom: zone.format(longest.start), longestUntil: zone.format(longest.last) },
+    nightCount: night.length, nightMedianEnd: q(morningEnd, 0.5), nightEndedByNoonPercent: round((100 * morningEnd.filter((h) => h <= 12).length) / night.length, 0), nightP90End: q(morningEnd, 0.9), longestHours: longest.length, longestFrom: zone.format(longest.start), longestUntil: zone.format(longest.end) },
   rvr: { below550: half.length, from300to549: half.filter((r) => r.rvr >= 300).length, below300: half.filter((r) => r.rvr < 300).length },
 }, null, 1));
