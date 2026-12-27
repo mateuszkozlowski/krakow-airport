@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { withTrip } from "../src/lib/trip-links";
+import { airHelpUrls } from "../src/lib/partners";
 
 test("a guide round trip keeps the selected UTC instant and operation", () => {
   const trip = new URLSearchParams({
@@ -39,7 +40,8 @@ test("trip details never follow external, protocol-relative or same-page anchor 
     operation: "arrival",
   });
   for (const href of [
-    "https://www.airhelp.com/pl/",
+    airHelpUrls.pl,
+    airHelpUrls.en,
     "//example.org/path",
     "/\\example.org/path",
     "#expenses",

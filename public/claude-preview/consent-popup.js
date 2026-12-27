@@ -107,7 +107,7 @@
     } else if (choice === true && prior !== true) location.reload();
   });
   document.addEventListener("click", (event) => {
-    const a = event.target.closest('a[href*="airhelp.com"]');
+    const a = event.target.closest('a[href*="airhelp.com"], a[href*="airhelp.pl"][rel~="sponsored"]');
     if (a && enabled && choice === true && gaId)
       window.gtag("event", "affiliate_click", {
         partner: "airhelp",
