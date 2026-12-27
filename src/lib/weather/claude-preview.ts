@@ -1,5 +1,6 @@
 import { claudeRoutes } from "../claude-routes";
 import { currentView } from "./current-view";
+import { weatherInsights } from "./insights";
 import { updatedPages } from "../page-dates";
 import { productAboutContent } from "./product-about";
 import { shareForecastPeriod } from "./forecast";
@@ -53,6 +54,9 @@ function patch(html: string, from: string | RegExp, to: string | ((match: string
   const next = typeof to === "string" ? html.replace(from, () => to) : html.replace(from, to);
   if (next === html) console.error(`Claude template patch missed: ${String(from).slice(0, 90)}`);
   return next;
+}
+function htmlText(value: string) {
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 function safeJson(value: unknown) {
   return JSON.stringify(value).replace(/</g, "\\u003c");
@@ -164,6 +168,7 @@ export function renderClaudePreview(
   );
   const initial = initialIndex > 0 ? initialIndex : 0;
   const initialOp = options.operation === "departure" ? "dep" : "arr";
+  const insights = weatherInsights(snapshot, locale, now);
   const initialOutlook = results[initial][initialOp];
   const initialMessage = initialOutlook.message;
   const initialPeriod = initial
@@ -216,8 +221,8 @@ export function renderClaudePreview(
         ]
   )
     .map(
-      ([label, value]) =>
-        `<div><dt>${label}</dt><dd class="v">${value}</dd></div>`,
+      ([label, value], index) =>
+        `<div><dt>${label}</dt><dd class="v">${value}${index === 0 && !initial && insights.trend ? `<small>${htmlText(insights.trend)}</small>` : ""}</dd></div>`,
     )
     .join("");
   if (options.production && (initial || options.operation === "departure")) {
@@ -245,6 +250,14 @@ export function renderClaudePreview(
       '<dl class="dt" id="dt"></dl>',
       `<dl class="dt" id="dt">${cells}</dl>`,
     );
+  const rvr = !initial ? insights.rvr : null;
+  if (rvr) html = html.replace('<p class="runway-reading" id="runway-reading" hidden></p>', `<p class="runway-reading" id="runway-reading">${htmlText(rvr)}</p>`);
+  const change = insights.changes[initialOp].find((item) => Date.parse(item.at) > (initial ? selectedMs : now));
+  if (change) {
+    const query = new URLSearchParams({ at: change.at, operation: initialOp === "arr" ? "arrival" : "departure" });
+    html = html.replace('<a class="next-change" id="next-change" hidden></a>', `<a class="next-change" id="next-change" href="/${locale}?${htmlText(query.toString())}">${htmlText(change.text)}</a>`);
+  }
+  html = html.replace('let KRK_INSIGHTS={"trend":null,"rvr":null,"changes":{"arr":[],"dep":[]}};', `let KRK_INSIGHTS=${safeJson(insights)};`);
   // Preserve the submitted HTML and its visual code on disk; replace only the
   // prototype's hard-coded data at response time with the application's model.
   html = patch(
@@ -332,13 +345,13 @@ async function krkRefreshWeather(){
  try{
   const u=new URL('/api/claude-preview',location.origin);u.searchParams.set('lang',document.documentElement.lang==='en'?'en':'pl');u.searchParams.set('operation',op==='arr'?'arrival':'departure');if(cur)u.searchParams.set('at',new Date(H[cur].t).toISOString());
   const response=await fetch(u,{cache:'no-store',signal:AbortSignal.timeout(15000)});if(!response.ok)throw Error('weather');const body=await response.text();
-  const raw=body.match(/^const D=([^\n]*);$/m),res=body.match(/^const KRK_RESULTS=([^\n]*);$/m),obs=body.match(/^let KRK_OBS=([^\n]*);$/m);if(!raw||!res||!obs)throw Error('weather');
-  const rows=JSON.parse(raw[1]),scores=JSON.parse(res[1]);if(!Array.isArray(rows)||rows.length!==scores.length||rows.length<1)throw Error('weather');
+  const raw=body.match(/^const D=([^\n]*);$/m),res=body.match(/^const KRK_RESULTS=([^\n]*);$/m),obs=body.match(/^let KRK_OBS=([^\n]*);$/m),ins=body.match(/^let KRK_INSIGHTS=([^\n]*);$/m);if(!raw||!res||!obs||!ins)throw Error('weather');
+  const rows=JSON.parse(raw[1]),scores=JSON.parse(res[1]),insights=JSON.parse(ins[1]);if(!insights||!insights.changes||!Array.isArray(insights.changes.arr)||!Array.isArray(insights.changes.dep))throw Error('weather');if(!Array.isArray(rows)||rows.length!==scores.length||rows.length<1)throw Error('weather');
   const selected=cur?H[cur].t:null;const next=rows.map(([t,src,ens,d,a,c,sc],i)=>{const q=new Date(new Date(t).toLocaleString('en-US',{timeZone:'Europe/Warsaw'}));return{t,src,ens,h:q.getHours(),hm:q.getHours()+':'+String(q.getMinutes()).padStart(2,'0'),d:q.getDate(),w:q.getDay(),c:cond(c),dep:ev(d),arr:ev(a),sc:sc.map(([k,p,c,d,a])=>({k,p,c:cond(c),dep:ev(d),arr:ev(a)})),model:scores[i]}});
-  H.splice(0,H.length,...next);N=H.length;KRK_OBS=JSON.parse(obs[1]);const found=selected===null?0:H.findIndex((x,i)=>i>0&&x.t===selected);cur=found<0?0:found;
+  H.splice(0,H.length,...next);N=H.length;KRK_OBS=JSON.parse(obs[1]);KRK_INSIGHTS=insights;const found=selected===null?0:H.findIndex((x,i)=>i>0&&x.t===selected);cur=found<0?0:found;
   HS.innerHTML=H.map((x,i)=>'<i style="--i:'+i+'"></i>').join('');lw=0;populateWhen();draw();if(selected!==null&&found<0)keep();krkLastRefresh=Date.now();
  }catch(e){
-  if(Date.now()-krkLastRefresh>=600000){const message=document.documentElement.lang==='en'?'Weather data unavailable':'Brak aktualnych danych o pogodzie';H.forEach(x=>{x.model={dep:{level:null,message},arr:{level:null,message}};x.c=cond([null,null,[],null,null,null,null,null]);x.dep=ev([null,['missing'],null]);x.arr=ev([null,['missing'],null]);x.sc=[]});KRK_OBS=null;draw()}
+  if(Date.now()-krkLastRefresh>=600000){const message=document.documentElement.lang==='en'?'Weather data unavailable':'Brak aktualnych danych o pogodzie';H.forEach(x=>{x.model={dep:{level:null,message},arr:{level:null,message}};x.c=cond([null,null,[],null,null,null,null,null]);x.dep=ev([null,['missing'],null]);x.arr=ev([null,['missing'],null]);x.sc=[]});KRK_OBS=null;KRK_INSIGHTS={trend:null,rvr:null,changes:{arr:[],dep:[]}};draw()}
  }finally{krkRefreshing=false}
 }
 window.krkRefreshWeather=krkRefreshWeather;setInterval(krkRefreshWeather,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-krkLastRefresh>=300000)krkRefreshWeather()});
@@ -391,6 +404,9 @@ export function decorateClaudeDocument(
   options: ClaudeDocumentOptions = {},
 ) {
   let html = productAboutContent(template, options.path, locale);
+  if (options.kind !== "home") {
+    html = html.replace("</head>", '<style>header>div{height:56px;max-width:1280px;width:100%}header .lg{font:600 20px "Space Grotesk",Geist,Arial,sans-serif;letter-spacing:-.03em}header .lg i{color:#d3dfeb}@media(min-width:900px){header>div{height:72px}header .lg{font-size:23px}}</style></head>');
+  }
   if (options.kind === "home") {
     const title = locale === "pl"
       ? "Mgła i pogoda na lotnisku Kraków-Balice | KRK.flights"
