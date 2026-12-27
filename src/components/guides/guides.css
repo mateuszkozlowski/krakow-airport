@@ -389,3 +389,8 @@
   border-radius: 8px;
   background: #9be7d914;
 }
+
+.passenger-guide .partner-offer { border: 0; padding: 0; }
+.passenger-guide .partner-offer > p:not(.partner-action) { margin-top: 12px; font-size: 15px; line-height: 1.6; }
+.passenger-guide .partner-action { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 12px; margin-top: 8px; }
+.passenger-guide .partner-action .partner-label { margin: 0; font-size: 12px; }

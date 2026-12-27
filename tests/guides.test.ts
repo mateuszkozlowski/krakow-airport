@@ -186,6 +186,15 @@ test("the recovered partner link retains its identity and disclosures sit beside
       assert.ok(affiliate, file);
       assert.equal(affiliate[1].replaceAll("&amp;", "&"), airHelpUrls[locale], file);
       assert.match(affiliate[0], /rel="[^"]*sponsored/);
+      const offerBlock = html.match(/<aside class="ah"[^>]*>[\s\S]*?<\/aside>/)?.[0];
+      assert.ok(offerBlock, file);
+      assert.match(offerBlock, locale === "pl" ? /Reklama · link partnerski/ : /Advertisement · affiliate link/);
+      assert.match(offerBlock, locale === "pl" ? /bez prowizji/ : /without a commission/);
+      assert.match(offerBlock, /35%/);
+      assert.match(offerBlock, /50%/);
+      assert.ok(offerBlock.indexOf('class="ah-self"') < offerBlock.indexOf('a_aid='), file);
+      assert.match(offerBlock, locale === "pl" ? /href="(?:prawa-pasazera\.html)?#samodzielnie"/ : /href="(?:passenger-rights\.html)?#direct"/);
+      assert.doesNotMatch(offerBlock, /mogę otrzymać prowizję|I may earn a commission/);
     }
   }
   const offer = readFileSync("src/components/guides/AirHelpOffer.tsx", "utf8");
