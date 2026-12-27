@@ -34,7 +34,10 @@ export async function GET(request: Request) {
       days: recent && { from: recent.from, hours: recent.hours },
     };
     return Response.json(body, {
-      headers: { "Cache-Control": "public, max-age=60, s-maxage=120, stale-while-revalidate=120" },
+      headers: {
+        "Cache-Control": "public, max-age=60, s-maxage=120, stale-while-revalidate=120",
+        "Vercel-CDN-Cache-Control": "public, s-maxage=120, stale-while-revalidate=120",
+      },
     });
   } catch (error) {
     console.error("App forecast failed", error);
