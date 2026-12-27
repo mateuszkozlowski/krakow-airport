@@ -490,7 +490,7 @@ export function decorateClaudeDocument(
   );
   html = html.replace(
     "</body>",
-    `<link rel="stylesheet" href="/claude-preview/consent-popup.css"><script src="/claude-preview/consent-popup.js" data-analytics="${options.production ? "on" : "off"}" data-ga-id="${options.gaId && /^G-[A-Z0-9]+$/.test(options.gaId) ? options.gaId : ""}"></script></body>`,
+    `<link rel="stylesheet" href="/claude-preview/consent-popup.css"><script src="/claude-preview/consent-popup.js?v=20261227-1" data-analytics="${options.production ? "on" : "off"}" data-ga-id="${options.gaId && /^G-[A-Z0-9]+$/.test(options.gaId) ? options.gaId : ""}"></script></body>`,
   );
   html = html.replace(/<aside class="ad"[^>]*>[\s\S]*?<\/aside>/g, "");
   html = html.replace(

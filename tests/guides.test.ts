@@ -9,7 +9,7 @@ import {
   reviewedAt,
 } from "../src/lib/guides";
 import { translatedPath } from "../src/lib/routes";
-import { airHelpUrl } from "../src/lib/partners";
+import { airHelpUrls } from "../src/lib/partners";
 import { slugs as weatherSlugs } from "../src/lib/weather/copy";
 import sitemap from "../src/app/sitemap";
 import { updatedPages } from "../src/lib/page-dates";
@@ -163,12 +163,31 @@ test("sitemap review dates describe reviewed guides rather than every site page"
 });
 
 test("the recovered partner link retains its identity and disclosures sit beside the offer", () => {
-  const url = new URL(airHelpUrl);
-  assert.equal(url.protocol, "https:");
-  assert.equal(url.hostname, "www.airhelp.com");
-  assert.equal(url.searchParams.get("a_aid"), "krkflights");
-  assert.equal(url.searchParams.get("a_bid"), "2f59c947");
-  assert.equal(url.searchParams.get("utm_campaign"), "aff-krkflights");
+  for (const [locale, host, path, bid] of [
+    ["pl", "www.airhelp.pl", "/", "2f59c947"],
+    ["en", "www.airhelp.com", "/en-int/", "7f1ca9fa"],
+  ] as const) {
+    const url = new URL(airHelpUrls[locale]);
+    assert.equal(url.protocol, "https:");
+    assert.equal(url.hostname, host);
+    assert.equal(url.pathname, path);
+    assert.equal(url.searchParams.get("a_aid"), "krkflights");
+    assert.equal(url.searchParams.get("a_bid"), bid);
+    assert.equal(url.searchParams.get("utm_campaign"), "aff-krkflights");
+    assert.equal(url.searchParams.get("utm_medium"), "affiliate");
+    assert.equal(url.searchParams.get("utm_source"), "pap");
+    assert.equal(url.searchParams.get("utm_content"), "");
+    const files = locale === "pl"
+      ? ["opozniony-lot", "odwolany-lot", "prawa-pasazera"]
+      : ["delayed-flight", "cancelled-flight", "passenger-rights"];
+    for (const file of files) {
+      const html = readFileSync(`prototypes/claude/${file}.html`, "utf8");
+      const affiliate = html.match(/<a\b[^>]*href="([^"]*a_aid=[^"]*)"[^>]*>/);
+      assert.ok(affiliate, file);
+      assert.equal(affiliate[1].replaceAll("&amp;", "&"), airHelpUrls[locale], file);
+      assert.match(affiliate[0], /rel="[^"]*sponsored/);
+    }
+  }
   const offer = readFileSync("src/components/guides/AirHelpOffer.tsx", "utf8");
   assert(offer.includes('rel="sponsored noopener noreferrer"'));
   assert(offer.includes("Reklama · link partnerski"));

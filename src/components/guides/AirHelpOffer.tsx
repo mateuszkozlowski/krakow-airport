@@ -1,7 +1,7 @@
 "use client";
 import { sendGAEvent } from "@next/third-parties/google";
 import type { Locale } from "@/lib/weather/model";
-import { airHelpUrl } from "@/lib/partners";
+import { airHelpUrls } from "@/lib/partners";
 import { consentSnapshot } from "@/components/site/consent-store";
 
 export function AirHelpOffer({
@@ -27,7 +27,7 @@ export function AirHelpOffer({
       </p>
       <a
         className="partner-link"
-        href={airHelpUrl}
+        href={airHelpUrls[locale]}
         rel="sponsored noopener noreferrer"
         target="_blank"
         onClick={() => {
