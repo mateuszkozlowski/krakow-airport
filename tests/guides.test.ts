@@ -126,11 +126,11 @@ test("the sitemap lists guides once, with language alternates, and omits the ret
   ])
     assert(!urls.includes(`https://www.krk.flights${old}`));
   for (const entry of entries) {
-    assert(entry.alternates?.languages?.["pl-PL"]);
-    assert(entry.alternates?.languages?.["en-GB"]);
+    assert(entry.alternates?.languages?.pl);
+    assert(entry.alternates?.languages?.en);
     assert.equal(
       entry.alternates?.languages?.["x-default"],
-      entry.alternates?.languages?.["pl-PL"],
+      entry.alternates?.languages?.pl,
     );
     const locale = new URL(entry.url).pathname.startsWith("/pl") ? "pl" : "en";
     const path = new URL(entry.url).pathname;
@@ -139,7 +139,7 @@ test("the sitemap lists guides once, with language alternates, and omits the ret
       assert(urls.includes(alternate));
       assert.equal(
         entry.alternates?.languages?.[
-          targetLocale === "pl" ? "pl-PL" : "en-GB"
+          targetLocale
         ],
         alternate,
       );

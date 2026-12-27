@@ -24,7 +24,7 @@ test("forecast descriptions include local precipitation without inventing nearby
     assert.equal(phrase({ visibility: 400, weather: ["FG", "VCRA"] }, reasons, 1), fog);
     assert.equal(
       phrase({ visibility: 400, weather: ["FG", "RA", "SN"] }, reasons, 1),
-      file === "nowa" ? "gęstą mgłę, deszcz i śnieg" : "dense fog, rain and snow",
+      file === "nowa" ? "gęstą mgłę i śnieg z deszczem" : "dense fog, and rain and snow",
     );
   }
 });

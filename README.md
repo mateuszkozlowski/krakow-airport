@@ -4,7 +4,7 @@ Serwis o pogodzie na lotnisku Kraków-Balice (EPKK). Ocena warunków jest osobna
 
 Poradniki PL/EN obejmują mgłę, opóźnienie, odwołanie, przekierowanie, opiekę i reklamację. Indeks jest pod `/pl/poradniki` i `/en/guides`. Treści mają autora, źródła i datę sprawdzenia. Oznaczone linki AirHelp zachowują identyfikator partnera `krkflights`.
 
-Strona używa METAR/TAF NOAA, Open-Meteo oraz opcjonalnego CheckWX. Źródła i sekrety pozostają na serwerze. Strony renderują treść po stronie serwera. Planów dostawców ani ich zmiennych nie zmieniono w ramach prac nad poradnikami; afiliacja wymaga odpowiednich warunków komercyjnego korzystania z usług.
+Strona używa METAR/TAF NOAA, prognozy DWD MOSMIX (stacja 12566), ostrzeżeń IMGW-PIB, Open-Meteo jako zapasu oraz opcjonalnego CheckWX. Źródła i sekrety pozostają na serwerze. Strony renderują treść po stronie serwera. Planów dostawców ani ich zmiennych nie zmieniono w ramach prac nad poradnikami; afiliacja wymaga odpowiednich warunków komercyjnego korzystania z usług.
 
 ```bash
 npm ci

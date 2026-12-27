@@ -28,13 +28,13 @@ export function applyLiveQuality(
     : model.samples === 0
       ? pl
         ? "Test dopiero się zaczyna. Czekam na wspólne porównania prognoz z pomiarami."
-        : "The test is just starting. I am waiting for paired forecasts and observations."
+        : "The test is just starting. I am waiting for the first measurements to compare."
       : pl
         ? `Porównałem ${model.samples} ${forecastWord(model.samples)} z późniejszymi pomiarami. Widzialność poniżej 550 m wystąpiła ${model.positiveReadings} ${model.positiveReadings === 1 ? "raz" : "razy"}.`
-        : `I compared ${model.samples} forecasts with later measurements. Visibility was below 550 m ${model.positiveReadings === 1 ? "once" : `${model.positiveReadings} times`}.`;
+        : `I compared ${model.samples} forecasts with later measurements. Visibility was below 550 m ${model.positiveReadings === 1 ? "once" : model.positiveReadings === 2 ? "twice" : `${model.positiveReadings} times`}.`;
   const caution = pl
     ? "Z tych liczb nie da się jeszcze wskazać najlepszej prognozy. Kilka kolejnych pomiarów może opisywać tę samą mgłę. Potrzeba więcej różnych sytuacji, również z innych pór roku."
-    : "These results are preliminary: consecutive readings from the same episode are not independent. Evaluation requires many distinct events across different seasons.";
+    : "These numbers can't show yet which forecast is best. Several measurements in a row may describe the same fog. I need more separate events, from other seasons too.";
   const table =
     shadow.available && model.samples >= 30
       ? `<div class="tb"><table class="m"><thead><tr><th scope="col">${pl ? "Prognoza" : "Forecast"}</th><th scope="col">${pl ? "Błąd" : "Error"}</th><th scope="col">${pl ? "Fałszywe alarmy" : "False alarms"}</th><th scope="col">${pl ? "Pominięcia" : "Misses"}</th></tr></thead><tbody>${(

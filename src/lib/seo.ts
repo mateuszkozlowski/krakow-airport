@@ -14,8 +14,8 @@ export function seo(
     alternates: {
       canonical: `${site}${paths[locale]}`,
       languages: {
-        "pl-PL": `${site}${paths.pl}`,
-        "en-GB": `${site}${paths.en}`,
+        pl: `${site}${paths.pl}`,
+        en: `${site}${paths.en}`,
         "x-default": `${site}${paths.pl}`,
       },
     },

@@ -139,8 +139,8 @@ test("trip metadata carries normalized time and direction into both image URLs w
       `https://www.krk.flights/${locale}`,
     );
     assert.deepEqual(metadata.alternates?.languages, {
-      "pl-PL": "https://www.krk.flights/pl",
-      "en-GB": "https://www.krk.flights/en",
+      pl: "https://www.krk.flights/pl",
+      en: "https://www.krk.flights/en",
       "x-default": "https://www.krk.flights/pl",
     });
   }

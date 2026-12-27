@@ -1,4 +1,4 @@
-import { qualifyForecastAssessment } from "./engine";
+import { assess, defaultConfig, qualifyForecastAssessment, type RiskConfig } from "./engine";
 import type { Assessment, Conditions, Period, Snapshot } from "./model";
 
 type ForecastSnapshot = Pick<Snapshot, "forecast" | "sources" | "taf">;
@@ -27,6 +27,31 @@ export function mergeForecastCoverage(taf: Period[], model: Period[]): Period[] 
     })));
   }
   return [...primary, ...fallback].sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
+}
+
+// A TAF carries no hourly temperature, so de-icing would vanish between the
+// METAR and the model hours. Borrow temperature and dew point from the model
+// for departures only; visibility, cloud, wind and weather stay as in the TAF.
+export function withModelTemperature(taf: Period[], model: Period[], config: RiskConfig = defaultConfig): Period[] {
+  return taf.map((period) => {
+    const at = Date.parse(period.start);
+    const hour = model.find((m) => Date.parse(m.start) <= at && at < Date.parse(m.end))?.conditions;
+    if (!hour || hour.temperature === null || period.conditions.temperature !== null) return period;
+    // Whole degrees near the 3 °C limit, as in METAR, so 3.1 °C does not switch
+    // de-icing off for one hour. Around zero the exact value decides about frost.
+    const temperature = hour.temperature > 1 ? Math.round(hour.temperature) : hour.temperature;
+    const fill = (c: Conditions): Conditions => ({ ...c, temperature, dewpoint: hour.dewpoint });
+    const conditions = fill(period.conditions);
+    return {
+      ...period,
+      conditions,
+      departure: assess(conditions, "departure", config),
+      scenarios: period.scenarios.map((scenario) => {
+        const c = fill(scenario.conditions);
+        return { ...scenario, conditions: c, departure: assess(c, "departure", config) };
+      }),
+    };
+  });
 }
 
 function freshForecast(

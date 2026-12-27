@@ -81,8 +81,8 @@ test("Claude preview uses the existing current and forecast assessments, includi
     }
     assert.equal(results.at(-1).dep.level, null);
     assert.ok(html.includes('src="/claude-preview/consent-popup.js?v=20261227-1"'));
-    assert.match(html, /src="grafika\.js\?v=20261226-4"/);
-    assert.match(html, /src="scena\.js\?v=20261227-1"/);
+    assert.match(html, /src="grafika\.js\?v=20261227-4"/);
+    assert.match(html, /src="scena\.js\?v=20261227-4"/);
     assert.doesNotMatch(html, /Jeśli się pojawi|If so, flights may be delayed/);
     assert.notEqual(
       html.match(/const D=([^\n]*);/)?.[1],
@@ -120,7 +120,7 @@ test("original guide templates retain their content, real links, and indexing me
     );
     assert.ok(!html.includes('<aside class="ad"'), route.path);
     assert.ok(
-      !/href=["'][^"']+\.html(?:[#?][^"']*)?["']/.test(html),
+      !/href=["'](?!https:)[^"']+\.html(?:[#?][^"']*)?["']/.test(html),
       route.path,
     );
     assert.ok(!html.includes('src="zgoda.js"'), route.path);
@@ -228,7 +228,7 @@ test("runway scene uses the selected forecast and exact time in both languages",
     const source = readFileSync(`prototypes/claude/${filename}.html`, "utf8");
     const html = renderClaudePreview(snapshot(), now, locale, source);
     assert.ok(html.includes("z=W.scene(x.c)"));
-    assert.ok(html.includes("sc?.set(x.c,x.t)"));
+    assert.ok(/sc\?\.set\(\{\.\.\.x\.c,rag:[^}]+\},x\.t\)/.test(html));
     assert.ok(!html.includes("sc?.set(H[0].c,H[0].t)"));
     assert.ok(html.includes('id="vis-base"'));
     assert.ok(html.includes('id="vis-alt"'));
@@ -316,7 +316,7 @@ test("quality chart uses paired scores and explains the TAF approximation", asyn
     assert.match(html, /class="quality-chart"/);
     assert.match(html, /class="quality-track" aria-hidden="true"/);
     assert.ok(html.includes(locale === "pl" ? "TAF (przybliżenie)" : "TAF (approximation)"));
-    assert.ok(html.includes(locale === "pl" ? "tę samą mgłę" : "not independent"));
+    assert.ok(html.includes(locale === "pl" ? "tę samą mgłę" : "the same fog"));
   }
 });
 

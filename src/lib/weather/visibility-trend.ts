@@ -5,6 +5,8 @@ export function visibilityTrend(
   history: Observation[],
   observed: Observation | null,
   now: string,
+  minimum = 300,
+  lowMinimum = 100,
 ) {
   if (!observed) return null;
   if (
@@ -47,7 +49,9 @@ export function visibilityTrend(
   const values = points.map((o) => Math.min(10000, o.conditions.visibility!));
   const first = values[0],
     last = values.at(-1)!;
-  const threshold = Math.max(300, Math.max(first, last) * 0.2);
+  // Below 1,000 (m or ft) a small change decides whether aircraft can land.
+  const high = Math.max(first, last);
+  const threshold = Math.max(high < 1000 ? lowMinimum : minimum, high * 0.2);
   const changes = values.slice(1).map((v, i) => v - values[i]);
   const fluctuating =
     changes.some((v) => v > threshold) && changes.some((v) => v < -threshold);

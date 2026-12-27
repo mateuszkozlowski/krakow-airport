@@ -31,3 +31,6 @@ import "./precipitation-descriptions.test";
 import "./history-schedule.test";
 
 import "./scene-sunset.test";
+import "./official-sources.test";
+import "./odd-weather.test";
+import "./forecast-details.test";
