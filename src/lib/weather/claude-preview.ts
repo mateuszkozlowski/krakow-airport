@@ -322,7 +322,7 @@ export function renderClaudePreview(
   html = patch(
     html,
     "try{sc=new Scena($('c'))}catch(e){console.error(e);sc=null}",
-    "try{sc=new Scena($('c'))}catch(e){console.error(e);sc=null}if(!sc?.ok)$('c').style.visibility='hidden';$('c').addEventListener('webglcontextlost',()=>{if(sc)sc.ok=false;$('c').style.visibility='hidden'});",
+    "try{sc=new Scena($('c'))}catch(e){console.error(e);sc=null}if(!sc?.ok)$('c').style.visibility='hidden';$('c').addEventListener('webglcontextlost',()=>{if(sc)sc.ok=false;$('c').style.visibility='hidden';draw()});",
   );
   // Refresh only the prototype's data; the supplied DOM, CSS and scene stay intact.
   html = patch(
