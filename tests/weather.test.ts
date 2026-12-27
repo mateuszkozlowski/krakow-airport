@@ -389,3 +389,26 @@ test("push endpoints block SSRF and invalid key lengths", () => {
     false,
   );
 });
+
+test("RVR limits and variability affect the current assessment without inventing exact values", () => {
+  const at = (group: string, operation: "arrival" | "departure" = "arrival") => assess(metar(`00000KT 9999 R25/${group} NSC`), operation);
+  assert.equal(at("0550").level, 3);
+  assert.equal(at("M0550").level, 4);
+  assert.equal(at("0350", "departure").level, 3);
+  assert.equal(at("M0350", "departure").level, 4);
+  assert.equal(at("P2000").level, 1);
+  assert.equal(at("M2000").level, null);
+  assert.equal(at("M0600").level, null);
+  assert.equal(at("P0325", "departure").level, null);
+  assert.equal(at("P0350", "departure").level, 3);
+  assert.equal(at("P0325V0340", "departure").level, 4);
+  assert.equal(at("0400V1200").level, 4);
+  assert.equal(at("1200V2000").level, 2);
+});
+
+test("only current EPKK runway RVR groups count, never groups in remarks or trends", () => {
+  assert.deepEqual(parseRvr("EPKK R25/0400 TEMPO R25/0100 RMK R07/0050").map(r => r.min), [400]);
+  const c = metar("00000KT 9999 R20/0100 NSC");
+  assert.deepEqual(c.rvr, []);
+  assert.equal(assess(c, "arrival").basis, "visibility");
+});

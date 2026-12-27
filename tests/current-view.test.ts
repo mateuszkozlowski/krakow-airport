@@ -196,3 +196,25 @@ test("a fresh but unassessable measurement does not become a good forecast", () 
   assert.match(view.message, /^Visibility:/);
   assert.strictEqual(view.conditions, data.observed!.conditions);
 });
+
+test("an ambiguous upper RVR bound is shown as a bound, not an assurance from general visibility", () => {
+  const data = snapshot("07804KT 9999 R25/M2000 NSC 12/08");
+  const view = currentView(data, "arrival", "pl", now);
+  assert.equal(view.level, null);
+  assert.equal(view.message, "Możliwe utrudnienia przy lądowaniu.");
+  assert.equal(view.assessment.basis, "rvr");
+  const near = snapshot("07804KT 9999 R25/M0600 NSC 12/08");
+  assert.equal(currentView(near, "arrival", "pl", now).level, null);
+  assert.equal(currentView(near, "arrival", "pl", now).message, "Możliwe utrudnienia przy lądowaniu.");
+  const hazard = snapshot("07804KT 9999 R25/M0600 BKN001 12/08");
+  assert.equal(currentView(hazard, "arrival", "pl", now).level, 4);
+});
+
+test("unrelated or malformed RVR cannot override the airport's reported reading", () => {
+  const data = snapshot("07804KT 9999 R25/M2000 NSC 12/08");
+  data.observed!.conditions.rvr.unshift({ runway: "20", min: 50, max: null, minQualifier: null, maxQualifier: null, trend: null });
+  data.current.arrival = assess(data.observed!.conditions, "arrival");
+  const view = currentView(data, "arrival", "pl", now);
+  assert.equal(view.message, "Możliwe utrudnienia przy lądowaniu.");
+  assert.equal(view.level, null);
+});

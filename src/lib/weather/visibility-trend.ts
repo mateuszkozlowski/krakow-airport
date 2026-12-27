@@ -30,6 +30,7 @@ export function visibilityTrend(
       })
       .map((o) => [Date.parse(o.at), o]),
   );
+  if (unique.has(end)) unique.set(end, observed);
   const points = [...unique.values()].sort(
     (a, b) => Date.parse(a.at) - Date.parse(b.at),
   );
