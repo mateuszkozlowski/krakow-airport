@@ -7,6 +7,7 @@ import type {
   Snapshot,
 } from "./model";
 import { assessmentOutlook, visibilityText } from "./presentation";
+import { validRvrReadings } from "./rvr";
 
 export type CurrentView = {
   assessment: Assessment;
@@ -55,8 +56,13 @@ export function currentView(
         basis: "missing",
       };
   const outlook = assessmentOutlook(assessment, locale, operation);
+  const readings = validRvrReadings(observed?.conditions.rvr ?? []);
   const message = fresh
-    ? outlook.level === null && observed?.conditions.visibility != null
+    ? outlook.level === null && assessment.basis === "rvr" && readings.length
+      ? locale === "pl"
+        ? `Możliwe utrudnienia przy ${operation === "arrival" ? "lądowaniu" : "starcie"}.`
+        : `Disruption to ${operation === "arrival" ? "landings" : "take-offs"} is possible.`
+      : outlook.level === null && observed?.conditions.visibility != null
       ? `${locale === "pl" ? "Widzialność" : "Visibility"}: ${visibilityText(observed.conditions.visibility, locale)}`
       : outlook.message
     : state === "stale"

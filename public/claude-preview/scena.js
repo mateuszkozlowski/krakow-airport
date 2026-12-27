@@ -2,7 +2,7 @@
 (()=>{
 const VS=`attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
 const FS=`precision highp float;
-uniform vec2 R;uniform float px,t,F,H,Y,CX,Z,day,tw,sig,cloud,lowcloud,rain,snow,blow,hail,dust,shal,patchy,wind,flash,wetg,white,dry,funnel,bolt,storm,ice,fin,hsz,shw;uniform sampler2D A,B,C,M;uniform vec3 ar;
+uniform vec2 R;uniform float px,t,F,H,Y,CX,Z,day,tw,sig,cloud,lowcloud,rain,snow,blow,hail,dust,shal,patchy,wind,flash,wetg,white,dry,funnel,bolt,storm,ice,fin,hsz,shw,sunx,suny,sunset;uniform sampler2D A,B,C,M;uniform vec3 ar;
 float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+1.),f.x),f.y);}
 float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*ns(p);p=p*2.03+7.1;a*=.5;}return s;}
@@ -19,6 +19,9 @@ void main(){vec2 q=vec2(gl_FragCoord.x,R.y*px-gl_FragCoord.y)/px;float dy=q.y-Y,
   float g=dot(gS,vec3(.33));vec3 oc=A0*(.55+.95*g+.85*(fb(vec2(x*.0035/(s+.18)*.5+drift,1.4/(s+.13)-drift))-.5));
   if(storm>0.){float b=fb(vec2(x*.004+drift*.6,s*4.));oc*=mix(1.,.45+.8*b,storm);oc+=flash*vec3(.45,.5,.66)*b*exp(-abs(x-bolt)/170.);}
   col=mix(col,oc,cloud);
+  // The sun follows its real bearing relative to runway 25; clouds and fog
+  // can hide it. This is decorative, not a camera image.
+  if(sunset>0.){vec2 sp=vec2(x-F*sunx,-dy-F*suny);float rad=max(4.,F*.0075),d=length(sp),disc=1.-smoothstep(rad*.75,rad*1.1,d),halo=exp(-d/(rad*8.))*.46;col=mix(col,vec3(1.,.72,.42),clamp(sunset*(disc*.95+halo),0.,1.));}
   // A low reported ceiling is suggested near the horizon, not as ground fog.
   float lowBand=lowcloud*exp(-(-dy/max(Y,1.))*7.);
   col=mix(col,A0*(.78+.22*fb(vec2(x*.005,(-dy/max(Y,1.))*9.))),lowBand*.42);
@@ -107,7 +110,8 @@ function lights(){const o=[],T=112,end=T+2550,add=(x,d,z,c,i=1000,sp=60)=>o.push
  for(let d=30;d<=900;d+=30)for(const s of[-1,1])for(let k=0;k<3;k++)add(s*(10+k*1.5),T+d,0,W,500,30); // strefa przyziemienia
  for(let i=0;i<4;i++)add(-46-i*9,T+390,.6,i<2?W:RD,3000);return new Float32Array(o)}
 /* wysokość Słońca nad Balicami */
-function sun(date){const J=date/864e5+2440587.5-2451545,r=Math.PI/180,g=(357.529+.98560028*J)*r,L=(280.459+.98564736*J+1.915*Math.sin(g)+.02*Math.sin(2*g))*r,e=23.439*r,dc=Math.asin(Math.sin(e)*Math.sin(L)),ra=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L)),h=(280.46061837+360.98564737*J+19.785)*r-ra,f=50.078*r;return Math.asin(Math.sin(f)*Math.sin(dc)+Math.cos(f)*Math.cos(dc)*Math.cos(h))/r}
+function solar(date){const J=date/864e5+2440587.5-2451545,r=Math.PI/180,g=(357.529+.98560028*J)*r,L=(280.459+.98564736*J+1.915*Math.sin(g)+.02*Math.sin(2*g))*r,e=23.439*r,dc=Math.asin(Math.sin(e)*Math.sin(L)),ra=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L)),h=(280.46061837+360.98564737*J+19.785)*r-ra,f=50.078*r,el=Math.asin(Math.sin(f)*Math.sin(dc)+Math.cos(f)*Math.cos(dc)*Math.cos(h))/r,az=(Math.atan2(-Math.cos(dc)*Math.sin(h),Math.sin(dc)*Math.cos(f)-Math.cos(dc)*Math.sin(f)*Math.cos(h))/r+360)%360;return{el,az,evening:Math.sin(h)>0}}
+function sun(date){return solar(date).el}
 const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
 class Scena{constructor(cv,base=''){this.cv=cv;const g=this.g=cv.getContext('webgl',{antialias:false,alpha:false,preserveDrawingBuffer:true,powerPreference:'low-power'});this.ok=!!g;if(!g)return;
   const mk=(v,f)=>{const p=g.createProgram();for(const[t,s]of[[g.VERTEX_SHADER,v],[g.FRAGMENT_SHADER,f]]){const h=g.createShader(t);g.shaderSource(h,s);g.compileShader(h);if(!g.getShaderParameter(h,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(h));g.attachShader(p,h)}g.linkProgram(p);const u={},n=g.getProgramParameter(p,g.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const a=g.getActiveUniform(p,i).name;u[a]=g.getUniformLocation(p,a)}return{p,u}};
@@ -121,9 +125,11 @@ class Scena{constructor(cv,base=''){this.cv=cv;const g=this.g=cv.getContext('web
   new IntersectionObserver(e=>{this.vis=e[0].isIntersecting;this.kick()}).observe(cv);new ResizeObserver(()=>{this.dirty=1;this.kick()}).observe(cv);document.addEventListener('visibilitychange',()=>this.kick())}
  tex(c){const g=this.g,t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,1,1,0,g.RGBA,g.UNSIGNED_BYTE,new Uint8Array(c));for(const[k,v]of[[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE],[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR]])g.texParameteri(g.TEXTURE_2D,k,v);return t}
  up(t,im){const g=this.g;g.bindTexture(g.TEXTURE_2D,t);g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,true);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,im)}
- params(c,date){const el=sun(date),z=Grafika.scene(c);
+ params(c,date){const pos=solar(date),el=pos.el,z=Grafika.scene(c),offset=((pos.az-258+540)%360)-180,r=Math.PI/180;
   const day=sm(-7,5,el)*(1-.42*z.storm),tw=sm(-9,-1,el)*(1-sm(3,10,el));
-  return{lv:Math.log(z.v>=9999?26000:z.v),day,tw,cloud:z.cloud,lowcloud:z.ceil==null?0:1-sm(200,2500,z.ceil),rain:z.rain,snow:z.snow,blow:z.blow,hail:z.hail,dust:z.dust,shal:z.shallow,patchy:z.patch,wind:z.wind,storm:z.storm,funnel:z.funnel,ice:0,fin:z.fine,hsz:z.stone,shw:z.shower,wetg:z.rain>0?.55+.45*z.rain:0,dry:[11,0,1,2].includes(new Date(date).getUTCMonth())?1:0,white:0}}
+  const visible=pos.evening&&Math.abs(offset)<75&&c.cloudsKnown&&c.ceiling==null&&!z.rain&&!z.snow&&!z.storm?sm(2000,6000,z.v):0;
+  const sunset=visible*sm(-.5,1,el)*(1-sm(3,8,el));
+  return{sunx:Math.tan(Math.max(-75,Math.min(75,offset))*r),suny:Math.tan(Math.max(-8,Math.min(8,el))*r),sunset,lv:Math.log(z.v>=9999?26000:z.v),day,tw,cloud:z.cloud,lowcloud:z.ceil==null?0:1-sm(200,2500,z.ceil),rain:z.rain,snow:z.snow,blow:z.blow,hail:z.hail,dust:z.dust,shal:z.shallow,patchy:z.patch,wind:z.wind,storm:z.storm,funnel:z.funnel,ice:0,fin:z.fine,hsz:z.stone,shw:z.shower,wetg:z.rain>0?.55+.45*z.rain:0,dry:[11,0,1,2].includes(new Date(date).getUTCMonth())?1:0,white:0}}
  set(c,date,opt={}){if(!this.ok)return;this.to=this.params(c,date);
   if(!this.s||this.red||opt.now){this.s={...this.to}}this.dirty=1;this.kick()}
  view(g,now){this.gt=g;if(now||this.red||!this.s){this.geo={...g};this.gt=null}this.dirty=1;this.kick()}

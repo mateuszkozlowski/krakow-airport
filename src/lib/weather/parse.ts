@@ -20,7 +20,9 @@ export function parseRvr(raw: string): Rvr[] {
   const result: Rvr[] = [];
   const pattern =
     /(?:^|\s)R(\d{2}[LCR]?)\/([MP]?)(\d{4})(?:V([MP]?)(\d{4}))?(FT)?([UDN])?(?=\s|$)/g;
-  for (const m of raw.matchAll(pattern)) {
+  // RVR after a TREND or in remarks is not the current METAR measurement.
+  const body = raw.split(/\s+(?:BECMG|TEMPO|NOSIG|RMK)\b/)[0];
+  for (const m of body.matchAll(pattern)) {
     const factor = m[6] ? 0.3048 : 1;
     result.push({
       runway: m[1],
@@ -109,7 +111,8 @@ export function observation(raw: string, issued: string): Observation {
   const conditions = normalize(p);
   conditions.temperature = p.temperature ?? null;
   conditions.dewpoint = p.dewPoint ?? null;
-  conditions.rvr = parseRvr(raw);
+  // EPKK has one runway, designated 07/25. Ignore unrelated runway groups.
+  conditions.rvr = parseRvr(raw).filter((reading) => /^(?:07|25)$/.test(reading.runway));
   return { at: new Date(issued).toISOString(), raw, conditions };
 }
 export function parseTaf(raw: string, issued: string): IForecastContainer {

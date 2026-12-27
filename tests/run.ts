@@ -29,3 +29,5 @@ import "./grafika-source.test";
 import "./precipitation-descriptions.test";
 
 import "./history-schedule.test";
+
+import "./scene-sunset.test";

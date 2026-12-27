@@ -1,6 +1,7 @@
 import { claudeRoutes } from "../claude-routes";
 import { currentView } from "./current-view";
 import { weatherInsights } from "./insights";
+import { validRvrReadings } from "./rvr";
 import { updatedPages } from "../page-dates";
 import { productAboutContent } from "./product-about";
 import { shareForecastPeriod } from "./forecast";
@@ -25,9 +26,10 @@ function conditions(
   c: Conditions | null | undefined,
   cloudsReported = true,
 ) {
-  const runway = c?.rvr?.reduce(
+  const readings = validRvrReadings(c?.rvr ?? []);
+  const runway = readings.reduce(
     (best, item) => (!best || item.min < best.min ? item : best),
-    c.rvr[0],
+    readings[0],
   );
   return [
     c?.visibility ?? null,
@@ -222,7 +224,7 @@ export function renderClaudePreview(
   )
     .map(
       ([label, value], index) =>
-        `<div><dt>${label}</dt><dd class="v">${value}${index === 0 && !initial && insights.trend ? `<small>${htmlText(insights.trend)}</small>` : ""}</dd></div>`,
+        `<div><dt>${label}</dt><dd class="v">${value}${!initial && (index === 0 ? insights.trend : index === 1 ? insights.cloudTrend : null) ? `<small>${htmlText((index === 0 ? insights.trend : insights.cloudTrend)!)}</small>` : ""}</dd></div>`,
     )
     .join("");
   if (options.production && (initial || options.operation === "departure")) {
@@ -252,12 +254,7 @@ export function renderClaudePreview(
     );
   const rvr = !initial ? insights.rvr : null;
   if (rvr) html = html.replace('<p class="runway-reading" id="runway-reading" hidden></p>', `<p class="runway-reading" id="runway-reading">${htmlText(rvr)}</p>`);
-  const change = insights.changes[initialOp].find((item) => Date.parse(item.at) > (initial ? selectedMs : now));
-  if (change) {
-    const query = new URLSearchParams({ at: change.at, operation: initialOp === "arr" ? "arrival" : "departure" });
-    html = html.replace('<a class="next-change" id="next-change" hidden></a>', `<a class="next-change" id="next-change" href="/${locale}?${htmlText(query.toString())}">${htmlText(change.text)}</a>`);
-  }
-  html = html.replace('let KRK_INSIGHTS={"trend":null,"rvr":null,"changes":{"arr":[],"dep":[]}};', `let KRK_INSIGHTS=${safeJson(insights)};`);
+  html = html.replace('let KRK_INSIGHTS={"trend":null,"cloudTrend":null,"rvr":null,"rvrMarker":null};', `let KRK_INSIGHTS=${safeJson(insights)};`);
   // Preserve the submitted HTML and its visual code on disk; replace only the
   // prototype's hard-coded data at response time with the application's model.
   html = patch(
@@ -346,12 +343,12 @@ async function krkRefreshWeather(){
   const u=new URL('/api/claude-preview',location.origin);u.searchParams.set('lang',document.documentElement.lang==='en'?'en':'pl');u.searchParams.set('operation',op==='arr'?'arrival':'departure');if(cur)u.searchParams.set('at',new Date(H[cur].t).toISOString());
   const response=await fetch(u,{cache:'no-store',signal:AbortSignal.timeout(15000)});if(!response.ok)throw Error('weather');const body=await response.text();
   const raw=body.match(/^const D=([^\n]*);$/m),res=body.match(/^const KRK_RESULTS=([^\n]*);$/m),obs=body.match(/^let KRK_OBS=([^\n]*);$/m),ins=body.match(/^let KRK_INSIGHTS=([^\n]*);$/m);if(!raw||!res||!obs||!ins)throw Error('weather');
-  const rows=JSON.parse(raw[1]),scores=JSON.parse(res[1]),insights=JSON.parse(ins[1]);if(!insights||!insights.changes||!Array.isArray(insights.changes.arr)||!Array.isArray(insights.changes.dep))throw Error('weather');if(!Array.isArray(rows)||rows.length!==scores.length||rows.length<1)throw Error('weather');
+  const rows=JSON.parse(raw[1]),scores=JSON.parse(res[1]),insights=JSON.parse(ins[1]);if(!insights||typeof insights!=='object')throw Error('weather');if(!Array.isArray(rows)||rows.length!==scores.length||rows.length<1)throw Error('weather');
   const selected=cur?H[cur].t:null;const next=rows.map(([t,src,ens,d,a,c,sc],i)=>{const q=new Date(new Date(t).toLocaleString('en-US',{timeZone:'Europe/Warsaw'}));return{t,src,ens,h:q.getHours(),hm:q.getHours()+':'+String(q.getMinutes()).padStart(2,'0'),d:q.getDate(),w:q.getDay(),c:cond(c),dep:ev(d),arr:ev(a),sc:sc.map(([k,p,c,d,a])=>({k,p,c:cond(c),dep:ev(d),arr:ev(a)})),model:scores[i]}});
   H.splice(0,H.length,...next);N=H.length;KRK_OBS=JSON.parse(obs[1]);KRK_INSIGHTS=insights;const found=selected===null?0:H.findIndex((x,i)=>i>0&&x.t===selected);cur=found<0?0:found;
   HS.innerHTML=H.map((x,i)=>'<i style="--i:'+i+'"></i>').join('');lw=0;populateWhen();draw();if(selected!==null&&found<0)keep();krkLastRefresh=Date.now();
  }catch(e){
-  if(Date.now()-krkLastRefresh>=600000){const message=document.documentElement.lang==='en'?'Weather data unavailable':'Brak aktualnych danych o pogodzie';H.forEach(x=>{x.model={dep:{level:null,message},arr:{level:null,message}};x.c=cond([null,null,[],null,null,null,null,null]);x.dep=ev([null,['missing'],null]);x.arr=ev([null,['missing'],null]);x.sc=[]});KRK_OBS=null;KRK_INSIGHTS={trend:null,rvr:null,changes:{arr:[],dep:[]}};draw()}
+  if(Date.now()-krkLastRefresh>=600000){const message=document.documentElement.lang==='en'?'Weather data unavailable':'Brak aktualnych danych o pogodzie';H.forEach(x=>{x.model={dep:{level:null,message},arr:{level:null,message}};x.c=cond([null,null,[],null,null,null,null,null]);x.dep=ev([null,['missing'],null]);x.arr=ev([null,['missing'],null]);x.sc=[]});KRK_OBS=null;KRK_INSIGHTS={trend:null,cloudTrend:null,rvr:null,rvrMarker:null};draw()}
  }finally{krkRefreshing=false}
 }
 window.krkRefreshWeather=krkRefreshWeather;setInterval(krkRefreshWeather,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-krkLastRefresh>=300000)krkRefreshWeather()});
@@ -377,7 +374,6 @@ window.krkRefreshWeather=krkRefreshWeather;setInterval(krkRefreshWeather,300000)
   );
   // The scene follows the selected period, just as in the supplied prototype.
   // Use the exact selected instant (including minutes from an existing link).
-  html = patch(html, "sc?.set(x.c,x.t+(n?0:18e5))", "sc?.set(x.c,x.t)");
   html = patch(
     html,
     /\$\('c'\)\.setAttribute\('aria-label',`[^`]*`\);/,

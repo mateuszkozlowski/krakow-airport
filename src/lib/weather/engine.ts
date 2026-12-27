@@ -1,4 +1,5 @@
 import type { Assessment, Conditions, Level, Operation } from "./model";
+import { validRvrReadings } from "./rvr";
 
 // Advisory weather bands, NOT aircraft operating limits or an airport-open status.
 // METAR wind uses true north; runway 07/25 has approximately 078°/258° true.
@@ -45,33 +46,38 @@ export function assess(
       crosswind: null,
       basis: "missing",
     };
+  const readings = validRvrReadings(c.rvr);
   let level: Level | null =
-    c.visibility !== null || c.rvr.length || c.cavok ? 1 : null;
+    c.visibility !== null || readings.length || c.cavok ? 1 : null;
   const reasons: string[] = level === null ? ["missing"] : [];
-  const add = (value: Level, reason: string) => {
+  let independentLevel: Level = 1;
+  const add = (value: Level, reason: string, visibility = false) => {
     level = Math.max(level ?? 1, value) as Level;
+    if (!visibility) independentLevel = Math.max(independentLevel, value) as Level;
     if (!reasons.includes(reason)) reasons.push(reason);
   };
-  const basis = c.rvr.length
+  const basis = readings.length
     ? "rvr"
     : c.visibility !== null || c.cavok
       ? "visibility"
       : "missing";
   // The active runway and touchdown/midpoint/stop-end readings are not available.
   // Use the lowest reported reading cautiously and state this limitation in the UI.
-  const distance = c.rvr.length
-    ? Math.min(...c.rvr.map((r) => r.min))
+  // M means strictly less than the reported limit. A value exactly at a
+  // threshold is therefore in the more severe band, unlike an exact reading.
+  const distance = readings.length
+    ? Math.min(...readings.map((r) => r.minQualifier === "M" ? r.min - 0.001 : r.min))
     : c.visibility;
   const threshold =
     operation === "arrival" ? config.arrivalRvr : config.departureRvr;
   if (distance !== null) {
     if (distance < threshold)
-      add(4, basis === "rvr" ? "lowRvr" : "veryLowVisibility");
+      add(4, basis === "rvr" ? "lowRvr" : "veryLowVisibility", true);
     else if (distance < (operation === "arrival" ? 1000 : 550))
-      add(3, "lowVisibility");
-    else if (distance < 1500) add(2, "reducedVisibility");
+      add(3, "lowVisibility", true);
+    else if (distance < 1500) add(2, "reducedVisibility", true);
   }
-  if (c.rvr.some((r) => r.minQualifier === "M")) add(3, "rvrBound");
+  if (readings.some((r) => r.minQualifier === "M" && r.min <= 1500)) reasons.push("rvrBound");
   if (operation === "arrival" && c.ceiling !== null) {
     if (c.ceiling < config.ceilingFt) add(4, "veryLowCeiling");
     else if (c.ceiling < 500) add(3, "lowCeiling");
@@ -106,6 +112,17 @@ export function assess(
   else if (cross !== null && cross >= band - 10)
     add(2, c.wind?.variable ? "variableWind" : "crosswind");
   if (c.wind && (c.wind.gust ?? c.wind.speed) >= 40) add(2, "strongWind");
+  // A censored reading on both sides of the operating advisory threshold
+  // cannot establish which side applies. Keep a separately observed severe
+  // hazard, but never turn an ambiguous RVR into a definite coloured band.
+  const certainlyBelow = readings.some((r) =>
+    (r.minQualifier === "M" ? r.min <= threshold : r.minQualifier === null && r.min < threshold) ||
+    (r.max !== null && (r.maxQualifier === "M" ? r.max <= threshold : r.maxQualifier === null && r.max < threshold)),
+  );
+  const uncertain = readings.some((r) =>
+    r.minQualifier === "M" && r.min > threshold || r.minQualifier === "P" && r.min < threshold,
+  );
+  if (uncertain && !certainlyBelow && independentLevel < 4) level = null;
   return {
     level,
     reasons,

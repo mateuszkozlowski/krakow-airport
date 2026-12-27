@@ -82,3 +82,9 @@ test("visibility trend distinguishes a rebound from improvement and caps >=10km 
   capped[1].conditions.visibility = 12000;
   assert.equal(visibilityTrend(capped, capped[2], at)!.direction, "steady");
 });
+
+test("an observation correction at the same time is the latest trend point", () => {
+  const samples = [sample("2025-10-06T05:00:00.000Z", "2000"), sample("2025-10-06T05:30:00.000Z", "1000"), sample(at, "9999")];
+  const current = sample(at, "0400");
+  assert.equal(visibilityTrend(samples, current, at)?.direction, "worsening");
+});

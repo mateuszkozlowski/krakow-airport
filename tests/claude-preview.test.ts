@@ -7,7 +7,7 @@ import { observation } from "../src/lib/weather/parse";
 import { currentView } from "../src/lib/weather/current-view";
 import { shareForecastPeriod } from "../src/lib/weather/forecast";
 import { passengerOutlook } from "../src/lib/weather/presentation";
-import type { Conditions, Locale, Snapshot } from "../src/lib/weather/model";
+import type { Locale, Snapshot } from "../src/lib/weather/model";
 
 const now = Date.parse("2026-12-25T12:00:00Z");
 const iso = (ms: number) => new Date(ms).toISOString();
@@ -82,7 +82,7 @@ test("Claude preview uses the existing current and forecast assessments, includi
     assert.equal(results.at(-1).dep.level, null);
     assert.ok(html.includes('src="/claude-preview/consent-popup.js"'));
     assert.match(html, /src="grafika\.js\?v=20261226-4"/);
-    assert.match(html, /src="scena\.js\?v=20261226-4"/);
+    assert.match(html, /src="scena\.js\?v=20261227-1"/);
     assert.doesNotMatch(html, /Jeśli się pojawi|If so, flights may be delayed/);
     assert.notEqual(
       html.match(/const D=([^\n]*);/)?.[1],
@@ -428,36 +428,71 @@ test("insights show measured trend and qualified RVR only with fresh observation
   data.observed = readings[2];
   data.history = readings;
   const insights = weatherInsights(data, "pl", now);
-  assert.equal(insights.trend, "spadła w ciągu 1 godz.");
-  assert.equal(insights.rvr, "Wzdłuż pasa 25: poniżej 600 – 1200 m");
+  assert.equal(insights.trend, "↓ spadła w ciągu 1 godz.");
+  assert.equal(insights.cloudTrend, "↓ obniżyły się w ciągu 1 godz.");
+  assert.equal(insights.rvr, "Wzdłuż pasa 25: poniżej 600 – 1200 m ↑ w ciągu 10 min przed pomiarem");
   const template = readFileSync("prototypes/claude/nowa.html", "utf8");
   const current = renderClaudePreview(data, now, "pl", template, { production: true, kind: "home" });
   assert.match(current, /<p class="runway-reading" id="runway-reading">Wzdłuż pasa 25:/);
-  assert.match(current, /<small>spadła w ciągu 1 godz\.<\/small>/);
+  assert.match(current, /<small>↓ spadła w ciągu 1 godz\.<\/small>/);
+  assert.match(current, /<small>↓ obniżyły się w ciągu 1 godz\.<\/small>/);
+  assert.doesNotMatch(current, /id="next-change"/);
   const future = renderClaudePreview(data, now, "pl", template, { production: true, kind: "home", initialAt: iso(now + 3600000) });
   assert.match(future, /<p class="runway-reading" id="runway-reading" hidden>/);
   data.sources.metar = { ...data.sources.metar, state: "stale" };
   assert.equal(weatherInsights(data, "pl", now).rvr, null);
   assert.equal(weatherInsights(data, "pl", now).trend, null);
+  assert.equal(weatherInsights(data, "pl", now).cloudTrend, null);
 });
 
-test("next change respects TAF continuity and never infers fog from visibility alone", async () => {
-  const { forecastChanges } = await import("../src/lib/weather/insights");
+
+test("cloud trend is hidden if any recent ceiling is missing, and future hours do not carry trends", async () => {
+  const { weatherInsights } = await import("../src/lib/weather/insights");
   const data = snapshot();
-  const clear = { ...observed.conditions, visibility: 9999, ceiling: 5000, weather: [] };
-  const fog = { ...observed.conditions, visibility: 500, weather: ["FG"] };
-  const period = (conditions: Conditions, start: number, end: number) => ({
-    start: iso(now + start * 3600000), end: iso(now + end * 3600000), conditions,
-    arrival: assess(conditions, "arrival"), departure: assess(conditions, "departure"), scenarios: [], source: "TAF" as const,
-  });
-  data.forecast = [period(clear, 0, 1), period(fog, 1, 2), period(clear, 2, 5)];
-  const changes = forecastChanges(data, "arrival", "pl", now);
-  assert.deepEqual(changes.map((item) => item.kind), ["fog", "better"]);
-  assert.match(changes[0].text, /Możliwa mgła/);
-  data.forecast[1].conditions.weather = [];
-  assert.equal(forecastChanges(data, "arrival", "pl", now)[0].kind, "worse");
-  data.forecast[1].start = iso(now + 1.5 * 3600000);
-  assert.equal(forecastChanges(data, "arrival", "pl", now).some((item) => item.kind === "worse"), false);
-  data.sources.taf = { ...data.sources.taf, state: "stale" };
-  assert.deepEqual(forecastChanges(data, "arrival", "pl", now), []);
+  const observations = [
+    observation("EPKK 251100Z 07804KT 3000 BKN002 04/03 Q1013", iso(now - 3600000)),
+    observation("EPKK 251130Z 07804KT 5000 BKN006 04/03 Q1013", iso(now - 1800000)),
+    observation("EPKK 251200Z 07804KT 8000 BKN010 04/03 Q1013", iso(now)),
+  ];
+  data.observed = observations[2]; data.history = observations;
+  assert.equal(weatherInsights(data, "pl", now).cloudTrend, "↑ podniosły się w ciągu 1 godz.");
+  const html = renderClaudePreview(data, now, "pl", readFileSync("prototypes/claude/nowa.html", "utf8"), { initialAt: iso(now + 3600000), kind: "home" });
+  assert.doesNotMatch(html, /<small>↑ podniosły się w ciągu 1 godz\.<\/small>/);
+  observations[1].conditions.ceiling = null;
+  assert.equal(weatherInsights(data, "pl", now).cloudTrend, null);
+  observations[1].conditions.ceiling = 600;
+  observations[0].at = iso(now - 2 * 3600000);
+  assert.equal(weatherInsights(data, "pl", now).cloudTrend, null);
+});
+
+test("only an exact single runway-25 RVR may receive a scene marker", async () => {
+  const { weatherInsights } = await import("../src/lib/weather/insights");
+  const data = snapshot();
+  const at = (group: string) => {
+    data.observed = observation(`EPKK 251200Z 07804KT 4000 ${group} NSC 04/03 Q1013`, iso(now));
+    return weatherInsights(data, "pl", now);
+  };
+  assert.deepEqual(at("R25/0400D").rvrMarker, { value: 400 });
+  assert.match(at("R25/0400D").rvr!, /↓ w ciągu 10 min przed pomiarem/);
+  assert.equal(at("R25/M0400").rvrMarker, null);
+  assert.equal(at("R25/0400V0800").rvrMarker, null);
+  assert.equal(at("R07/0400").rvrMarker, null);
+  assert.equal(at("R25/0400 R07/0600").rvrMarker, null);
+});
+
+test("current RVR overrides general visibility consistently in the headline, timeline and scene marker", async () => {
+  const { weatherInsights } = await import("../src/lib/weather/insights");
+  const data = snapshot();
+  data.observed = observation("EPKK 251200Z 07804KT 9999 R25/0400D NSC 04/03 Q1013", iso(now));
+  data.current = { arrival: assess(data.observed.conditions, "arrival"), departure: assess(data.observed.conditions, "departure") };
+  assert.equal(data.current.arrival.level, 4);
+  assert.equal(data.current.arrival.basis, "rvr");
+  assert.deepEqual(weatherInsights(data, "pl", now).rvrMarker, { value: 400 });
+  const html = renderClaudePreview(data, now, "pl", readFileSync("prototypes/claude/nowa.html", "utf8"), { kind: "home" });
+  assert.match(html, /Pogoda może uniemożliwić lądowanie/);
+  assert.match(html, /Wzdłuż pasa 25: 400 m ↓ w ciągu 10 min przed pomiarem/);
+  const results = JSON.parse(html.match(/const KRK_RESULTS=(.*);\n/)![1]);
+  assert.equal(results[0].arr.level, 4);
+  data.sources.metar.state = "stale";
+  assert.equal(weatherInsights(data, "pl", now).rvrMarker, null);
 });

@@ -1,81 +1,58 @@
 import { currentView } from "./current-view";
-import { shareForecastPeriod } from "./forecast";
-import type { Locale, Operation, Period, Snapshot } from "./model";
-import { flightOutlook, runwayVisibility } from "./presentation";
+import type { Locale, Observation, Snapshot } from "./model";
+import { runwayVisibility } from "./presentation";
+import { validRvrReadings } from "./rvr";
 import { visibilityTrend } from "./visibility-trend";
 
-export type WeatherChange = { at: string; kind: "fog" | "worse" | "better"; text: string };
 export type WeatherInsights = {
   trend: string | null;
+  cloudTrend: string | null;
   rvr: string | null;
-  changes: { arr: WeatherChange[]; dep: WeatherChange[] };
+  rvrMarker: { value: number } | null;
 };
 
-function hasLocalFog(period: Period, operation: Operation, level: number) {
-  const groups = [{ conditions: period.conditions, assessment: period[operation] }, ...period.scenarios.map((s) => ({ conditions: s.conditions, assessment: s[operation] }))];
-  return groups.some(({ conditions, assessment }) =>
-    assessment.level === level &&
-    assessment.reasons.some((reason) => /^(?:veryLowVisibility|lowVisibility|reducedVisibility)$/.test(reason)) &&
-    conditions.weather.some((code) => /^[+-]?(?:MI|BC|PR|FZ)?FG$/.test(code)),
-  );
+// A clear or missing ceiling is not a measured cloud height. Reuse the same
+// coverage and freshness checks as visibility; ceiling values remain in feet.
+function ceilingTrend(history: Observation[], observed: Observation | null, now: string) {
+  const ceilingAsValue = (o: Observation): Observation => ({
+    ...o, conditions: { ...o.conditions, visibility: o.conditions.ceiling },
+  });
+  return visibilityTrend(history.map(ceilingAsValue), observed && ceilingAsValue(observed), now);
 }
 
-function changeText(kind: WeatherChange["kind"], at: string, locale: Locale) {
-  const date = new Date(at);
-  const time = new Intl.DateTimeFormat(locale === "pl" ? "pl-PL" : "en-GB", { timeZone: "Europe/Warsaw", hour: "2-digit", minute: "2-digit" }).format(date);
-  const day = new Intl.DateTimeFormat(locale === "pl" ? "pl-PL" : "en-GB", { timeZone: "Europe/Warsaw", day: "numeric", month: "short" }).format(date).replace(/\.$/, "");
+type Trend = NonNullable<ReturnType<typeof visibilityTrend>>;
+function describeTrend(trend: Trend | null, locale: Locale, clouds: boolean): string | null {
+  if (!trend || trend.direction === "steady") return null;
+  const duration = trend.minutes % 60 === 0
+    ? locale === "pl" ? `${trend.minutes / 60} godz.` : `${trend.minutes / 60} hr`
+    : `${trend.minutes} min`;
+  const arrow = { improving: "↑", worsening: "↓", variable: "↕" }[trend.direction];
   const label = locale === "pl"
-    ? { fog: "Możliwa mgła", worse: "Możliwe pogorszenie", better: "Możliwa poprawa" }[kind]
-    : { fog: "Fog possible", worse: "Conditions may worsen", better: "Conditions may improve" }[kind];
-  return `${label} · ${day}, ${time}`;
-}
-
-// Only compare contiguous, fresh TAF intervals. A boundary is a forecast
-// window, not a prediction that weather changes exactly at that instant.
-export function forecastChanges(snapshot: Snapshot, operation: Operation, locale: Locale, now: number): WeatherChange[] {
-  if (!Number.isFinite(now)) return [];
-  const result: WeatherChange[] = [];
-  let previous: { end: number; level: number } | null = null;
-  const periods = [...snapshot.forecast].sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
-  for (const period of periods) {
-    const start = Date.parse(period.start), end = Date.parse(period.end);
-    if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) { previous = null; continue; }
-    if (end <= now) continue;
-    if (start > now + 24 * 3600000) break;
-    const check = Math.max(start, now);
-    if (period.source !== "TAF" || shareForecastPeriod(snapshot, new Date(check).toISOString(), now) !== period || period.scenarios.some((s) => s[operation].level === null)) {
-      previous = null;
-      continue;
-    }
-    const level = flightOutlook(period, operation, locale).level;
-    if (level === null) { previous = null; continue; }
-    if (previous && previous.end === start && start > now && level !== previous.level && (level >= 2 || previous.level >= 2)) {
-      const kind = level < previous.level ? "better" : hasLocalFog(period, operation, level) ? "fog" : "worse";
-      const at = new Date(start).toISOString();
-      result.push({ at, kind, text: changeText(kind, at, locale) });
-    }
-    previous = { end, level };
-  }
-  return result;
+    ? clouds
+      ? { improving: "podniosły się", worsening: "obniżyły się", variable: "zmieniały wysokość" }[trend.direction]
+      : { improving: "wzrosła", worsening: "spadła", variable: "zmieniała się" }[trend.direction]
+    : clouds
+      ? { improving: "cloud base rose", worsening: "cloud base fell", variable: "cloud base varied" }[trend.direction]
+      : { improving: "rose", worsening: "fell", variable: "varied" }[trend.direction];
+  return locale === "pl" ? `${arrow} ${label} w ciągu ${duration}` : `${arrow} ${label} over ${duration}`;
 }
 
 export function weatherInsights(snapshot: Snapshot, locale: Locale, now: number): WeatherInsights {
   const fresh = currentView(snapshot, "arrival", locale, now).fresh;
-  const trend = fresh ? visibilityTrend(snapshot.history, snapshot.observed, new Date(now).toISOString()) : null;
-  let trendText: string | null = null;
-  if (trend && trend.direction !== "steady") {
-    const duration = trend.minutes % 60 === 0
-      ? locale === "pl" ? `${trend.minutes / 60} godz.` : `${trend.minutes / 60} hr`
-      : locale === "pl" ? `${trend.minutes} min` : `${trend.minutes} min`;
-    const label = locale === "pl"
-      ? { improving: "wzrosła", worsening: "spadła", variable: "zmieniała się" }[trend.direction]
-      : { improving: "rose", worsening: "fell", variable: "varied" }[trend.direction];
-    trendText = locale === "pl" ? `${label} w ciągu ${duration}` : `${label} over ${duration}`;
-  }
+  const at = fresh ? new Date(now).toISOString() : "";
+  const trend = fresh ? visibilityTrend(snapshot.history, snapshot.observed, at) : null;
+  const clouds = fresh ? ceilingTrend(snapshot.history, snapshot.observed, at) : null;
   const readings = fresh ? snapshot.observed?.conditions.rvr ?? [] : [];
-  const valid = readings.filter((r) => /^\d{2}[LCR]?$/.test(r.runway) && Number.isFinite(r.min) && r.min >= 0 && (r.max === null || Number.isFinite(r.max) && r.max >= r.min));
+  const valid = validRvrReadings(readings);
   const rvr = valid.length
-    ? `${locale === "pl" ? "Wzdłuż pasa" : "Along runway"} ${valid.map((r) => `${r.runway}: ${runwayVisibility(r, locale)}`).join(" · ")}`
+    ? `${locale === "pl" ? "Wzdłuż pasa" : "Along runway"} ${valid.map((r) => {
+      const direction = r.trend === "U" ? "↑" : r.trend === "D" ? "↓" : "";
+      return `${r.runway}: ${runwayVisibility(r, locale)}${direction ? locale === "pl" ? ` ${direction} w ciągu 10 min przed pomiarem` : ` ${direction} over 10 min before the report` : ""}`;
+    }).join(" · ")}`
     : null;
-  return { trend: trendText, rvr, changes: { arr: forecastChanges(snapshot, "arrival", locale, now), dep: forecastChanges(snapshot, "departure", locale, now) } };
+  // Only an exact, single reading for runway 25 can be placed at a precise
+  // distance in this runway-25 illustration. Bounds and ranges stay as text.
+  const one = valid.length === 1 ? valid[0] : null;
+  const rvrMarker = one && one.runway === "25" && one.max === null && one.minQualifier === null && one.min <= 1500 ? { value: one.min } : null;
+  return { trend: describeTrend(trend, locale, false), cloudTrend: describeTrend(clouds, locale, true), rvr, rvrMarker };
 }
