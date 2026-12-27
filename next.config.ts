@@ -14,6 +14,7 @@ const config: NextConfig = {
   outputFileTracingIncludes: {
     "/api/claude-page": ["./prototypes/claude/*.html"],
     "/api/claude-preview": ["./prototypes/claude/*.html"],
+    "/api/app": ["./prototypes/claude/*.html", "./public/claude-preview/grafika.js"],
   },
   async redirects() {
     return [
