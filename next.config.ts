@@ -96,6 +96,13 @@ const config: NextConfig = {
         ],
       },
       {
+        source: "/pobierz/wersja.json",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=300, must-revalidate" },
+          { key: "X-Robots-Tag", value: "noindex" },
+        ],
+      },
+      {
         source: "/claude-preview/:file(.*\\.(?:css|webp|jpg))",
         headers: [
           {

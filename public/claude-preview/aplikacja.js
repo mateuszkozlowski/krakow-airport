@@ -4,7 +4,8 @@
   const android = /Android/.test(navigator.userAgent);
   // An iPad introduces itself as a Mac with a touch screen.
   const ios = !android && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
-  if (ios) document.documentElement.classList.add("ios");
+  // The app page: a button on Android, a QR code on a computer, and a plain answer on an iPhone.
+  if (ios || android) document.documentElement.classList.add(ios ? "ios" : "android");
   const cookieChoice = () => {
     try {
       const saved = JSON.parse(localStorage.getItem("krk-analytics-consent-v2") || "null");
