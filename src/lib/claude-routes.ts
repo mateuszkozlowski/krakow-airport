@@ -80,6 +80,20 @@ export const claudeRoutes: ClaudeRoute[] = [
     kind: "info",
   },
   {
+    path: "/pl/aplikacja",
+    alternate: "/en/android-app",
+    locale: "pl",
+    filename: "aplikacja.html",
+    kind: "info",
+  },
+  {
+    path: "/en/android-app",
+    alternate: "/pl/aplikacja",
+    locale: "en",
+    filename: "android-app.html",
+    kind: "info",
+  },
+  {
     path: "/pl/prywatnosc",
     alternate: "/en/privacy",
     locale: "pl",

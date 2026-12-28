@@ -6,6 +6,7 @@ import { validRvrReadings } from "./rvr";
 import { updatedPages } from "../page-dates";
 import { productAboutContent } from "./product-about";
 import { addPartnerContent } from "./partner-content";
+import { addAppPromo } from "../app/promo";
 import { shareForecastPeriod } from "./forecast";
 import { passengerOutlook, visibilityText } from "./presentation";
 import { currentWarning, warningHeadline, warningLine } from "./imgw";
@@ -450,7 +451,7 @@ export function decorateClaudeDocument(
   locale: Locale,
   options: ClaudeDocumentOptions = {},
 ) {
-  let html = addPartnerContent(productAboutContent(template, options.path, locale), options.path, locale);
+  let html = addAppPromo(addPartnerContent(productAboutContent(template, options.path, locale), options.path, locale), options.path, locale);
   if (options.kind !== "home") {
     html = html.replace("</head>", '<style>header>div{height:56px;max-width:1280px;width:100%}header .lg{font:600 20px "Space Grotesk",Geist,Arial,sans-serif;letter-spacing:-.03em}header .lg i{color:#d3dfeb}@media(min-width:900px){header>div{height:72px}header .lg{font-size:23px}}</style></head>');
   }
