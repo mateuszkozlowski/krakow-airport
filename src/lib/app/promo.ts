@@ -6,17 +6,18 @@ const arrow = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h12M10 4
 const mark = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 16L16 2M5 2h11v11"/></svg>';
 const notice = (when: string, title: string, text: string) => `<li><i>${mark}</i><div><small>KRK.flights · ${when}</small><b>${title}</b><span>${text}</span></div></li>`;
 
-const css = `<link rel="stylesheet" href="/claude-preview/aplikacja.css?v=20261228-1"><script src="/claude-preview/aplikacja.js?v=20261228-1" defer></script>`;
+const css = `<link rel="stylesheet" href="/claude-preview/aplikacja.css?v=20261229-1"><script src="/claude-preview/aplikacja.js?v=20261229-1" defer></script>`;
 
-const section = `<section class="apka" id="aplikacja"><div class="apka-t"><h2>Lecisz później?</h2><p>Dodaj lot w aplikacji na Androida. Dzień wcześniej dostaniesz prognozę, a jeśli pogoda się pogorszy, telefon da Ci znać.</p><a class="apka-b" href="aplikacja.html?z=glowna">Zobacz aplikację${arrow}</a><p class="apka-q"><img src="/claude-preview/aplikacja/qr.svg" width="96" height="96" alt="Kod QR do strony aplikacji" loading="lazy"><span>Zeskanuj telefonem z&nbsp;Androidem</span></p></div><ul class="apka-n" aria-label="Przykładowe powiadomienia">${notice("19:00", "Kasia z Dublina: niewielka szansa na mgłę", "Przylot jutro o 9:20.")}${notice("6:10", "Nasz wylot: możliwe poważne utrudnienia", "Odlot dziś o 14:00.")}</ul></section>`;
+const section = `<section class="apka" id="aplikacja"><div class="apka-t"><h2>Lecisz później?</h2><p>Dodaj lot w aplikacji na Androida. Dzień wcześniej dostaniesz prognozę, a&nbsp;jeśli pogoda się pogorszy, telefon da Ci znać.</p><a class="apka-b" href="aplikacja.html?z=glowna">Zobacz aplikację${arrow}</a><p class="apka-q"><img src="/claude-preview/aplikacja/qr.svg" width="96" height="96" alt="Kod QR do strony aplikacji" loading="lazy"><span>Zeskanuj telefonem z&nbsp;Androidem</span></p></div><div class="apka-v"><img src="/claude-preview/aplikacja/telefon.webp" width="660" height="1247" alt="Ekran lotu w aplikacji: marznąca mgła może uniemożliwić lądowanie" loading="lazy"><ul class="apka-n" aria-label="Przykładowe powiadomienie">${notice("19:00", "Mama z Londynu: pogoda może uniemożliwić lądowanie", "Przylot jutro o 11:00.")}</ul></div></section>`;
 
 /** Links to the app on every page, a section on the Polish home page and one line in the fog guides. */
 export function addAppPromo(html: string, path: string | undefined, locale: Locale) {
   const own = path === "/pl/aplikacja" || path === "/en/android-app";
   if (own) html = fillPage(html);
   const footer = locale === "pl" ? '<a href="aplikacja.html?z=stopka">Aplikacja na Androida</a>' : '<a href="android-app.html?z=stopka">Android app</a>';
-  html = html.replace(/(<nav aria-label="(?:Stopka|Footer)">)/, `$1${footer}`);
+  if (!own) html = html.replace(/(<nav aria-label="(?:Stopka|Footer)">)/, `$1${footer}`);
   if (own || locale === "pl") html = html.replace("</head>", `${css}</head>`);
+  html = html.replace('<nav aria-label="Main">', '<nav aria-label="Main"><a class="apka-m" href="android-app.html?z=menu">App</a>');
   if (locale !== "pl") return html;
   html = html.replace('<nav aria-label="Na stronie">', '<nav aria-label="Na stronie"><a class="apka-m" href="aplikacja.html?z=menu">Aplikacja</a>');
   if (path === "/pl") html = html.replace('<div class="mo">', `<div class="mo">${section}`);
