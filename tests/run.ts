@@ -35,3 +35,5 @@ import "./scene-sunset.test";
 import "./official-sources.test";
 import "./odd-weather.test";
 import "./forecast-details.test";
+
+import "./partner-content.test";
