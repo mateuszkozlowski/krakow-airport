@@ -6,6 +6,7 @@ import Script from "next/script";
 import type { Metadata, Viewport } from "next";
 import { site } from "@/lib/seo";
 import { ConsentManager } from "@/components/site/ConsentManager";
+import { PartnerScriptLoader } from "@/components/site/PartnerScriptLoader";
 const geist = localFont({ src: "./fonts/GeistVF.woff", display: "swap" });
 const display = localFont({
   src: "./fonts/SpaceGrotesk-Variable.ttf",
@@ -56,6 +57,7 @@ export default async function RootLayout({
       <body className={`${geist.className} ${display.variable}`}>
         {children}
         <ConsentManager gaId={ga} locale={locale} />
+        <PartnerScriptLoader />
       </body>
     </html>
   );

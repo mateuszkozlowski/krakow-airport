@@ -1,4 +1,5 @@
 import { claudeRoutes } from "../claude-routes";
+import { partnerScriptTag } from "../partner-script";
 import { currentView } from "./current-view";
 import { weatherInsights } from "./insights";
 import { validRvrReadings } from "./rvr";
@@ -470,7 +471,7 @@ export function decorateClaudeDocument(
   );
   html = html.replace(
     "<head>",
-    '<head><meta name="google-adsense-account" content="ca-pub-2158235492134914"><script>window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag("consent","default",{analytics_storage:"denied",ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied"})</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2158235492134914" crossorigin="anonymous"></script><meta name="robots" content="noindex,nofollow"><base href="/claude-preview/">',
+    `<head><meta name="google-adsense-account" content="ca-pub-2158235492134914"><script>window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag("consent","default",{analytics_storage:"denied",ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied"})</script>${partnerScriptTag}<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2158235492134914" crossorigin="anonymous"></script><meta name="robots" content="noindex,nofollow"><base href="/claude-preview/">`,
   );
   const links: Record<string, string> = {
     "404.html": "/api/claude-preview?lang=pl",

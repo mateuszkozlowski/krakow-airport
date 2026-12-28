@@ -155,6 +155,18 @@ test("published pages include the requested AdSense account tag", async () => {
   }
 });
 
+test("published pages include the partner script once in the head", async () => {
+  const { claudeRoutes } = await import("../src/lib/claude-routes");
+  const { partnerScriptTag } = await import("../src/lib/partner-script");
+  for (const route of claudeRoutes) {
+    const original = readFileSync(`prototypes/claude/${route.filename}`, "utf8");
+    const html = decorateClaudeDocument(original, route.locale, { ...route, production: true });
+    const head = html.slice(html.indexOf("<head>"), html.indexOf("</head>"));
+    assert.equal(head.split(partnerScriptTag).length - 1, 1, route.path);
+    assert.equal(html.split(partnerScriptTag).length - 1, 1, route.path);
+  }
+});
+
 test("shared links retain exact minutes and use the requested model assessment", () => {
   const data = snapshot(),
     at = iso(now + 90 * 60000);
