@@ -10,6 +10,17 @@ const KEEP_SECONDS = 760 * 86400;
 const day = (t: number) => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Warsaw" }).format(t);
 const dayKey = (d: string) => `krk:app:dzien:${d}`;
 const RETURNS = "krk:app:powroty";
+const returnKey = (week: string) => `${RETURNS}:${week}`;
+
+/** ISO week for a UTC date, including the ISO year at year boundaries. */
+const isoWeek = (time: number) => {
+  const date = new Date(time);
+  date.setUTCHours(12, 0, 0, 0);
+  date.setUTCDate(date.getUTCDate() + 4 - (date.getUTCDay() || 7));
+  const year = date.getUTCFullYear();
+  const week = Math.ceil(((date.getTime() - Date.UTC(year, 0, 1, 12)) / DAY + 1) / 7);
+  return `${year}-W${String(week).padStart(2, "0")}`;
+};
 
 export const ACTIONS = ["added", "removed", "calendar", "axis", "guide", "sentEvening", "sentChange", "opened", "muted", "widget"] as const;
 export const SOURCES = ["glowna", "karta", "menu", "stopka", "poradnik", "qr", "strona"] as const;
@@ -61,11 +72,14 @@ const ADD = `local n=tonumber(ARGV[1])
 for i=0,n-1 do redis.call('HINCRBY',KEYS[1],ARGV[2+i*2],ARGV[3+i*2]) end
 if n>0 then redis.call('EXPIRE',KEYS[1],${KEEP_SECONDS}) end
 for i=2+n*2,#ARGV,2 do redis.call('HINCRBY',KEYS[2],ARGV[i],ARGV[i+1]) end
+if #ARGV>1+n*2 and redis.call('TTL',KEYS[2])<0 then redis.call('EXPIRE',KEYS[2],${KEEP_SECONDS}) end
 return 1`;
 const pairs = (c: Counts) => Object.entries(c).flatMap(([k, n]) => [k, n]);
 
 export async function addPing(p: Ping, now = Date.now(), store: typeof storage = storage) {
-  await store("EVAL", ADD, 2, dayKey(day(now)), RETURNS, Object.keys(p.counts).length, ...pairs(p.counts), ...pairs(p.returns));
+  const week = Object.keys(p.returns)[0]?.split(":")[0] ?? isoWeek(now);
+  const returns = Object.fromEntries(Object.entries(p.returns).map(([key, value]) => [key.slice(week.length + 1), value]));
+  await store("EVAL", ADD, 2, dayKey(day(now)), returnKey(week), Object.keys(p.counts).length, ...pairs(p.counts), ...pairs(returns));
 }
 export const addDownload = (source: string | null, now = Date.now(), store: typeof storage = storage) =>
   addPing({ counts: { [`file:${SOURCES.includes(source as (typeof SOURCES)[number]) ? source : "strona"}`]: 1 }, returns: {} }, now, store);
@@ -88,6 +102,11 @@ export type AppStats = { days: { day: string; counts: Counts }[]; returns: Count
 export async function readStats(length = 91, now = Date.now(), store: typeof storage = storage): Promise<AppStats> {
   const noon = Date.parse(`${day(now)}T12:00:00Z`);
   const days = Array.from({ length }, (_, i) => day(noon - (length - 1 - i) * DAY));
-  const rows = await store<unknown[]>("EVAL", "local o={} for i,k in ipairs(KEYS) do o[i]=redis.call('HGETALL',k) end return o", length + 1, ...days.map(dayKey), RETURNS);
-  return { days: days.map((d, i) => ({ day: d, counts: toCounts(rows[i]) })), returns: toCounts(rows[length]) };
+  const weeks = [...new Set(Array.from({ length: Math.ceil(760 / 7) + 1 }, (_, i) => isoWeek(noon - i * 7 * DAY)))];
+  const rows = await store<unknown[]>("EVAL", "local o={} for i,k in ipairs(KEYS) do o[i]=redis.call('HGETALL',k) end return o", length + weeks.length, ...days.map(dayKey), ...weeks.map(returnKey));
+  const returns: Counts = {};
+  weeks.forEach((week, i) => {
+    for (const [period, count] of Object.entries(toCounts(rows[length + i]))) returns[`${week}:${period}`] = count;
+  });
+  return { days: days.map((d, i) => ({ day: d, counts: toCounts(rows[i]) })), returns };
 }

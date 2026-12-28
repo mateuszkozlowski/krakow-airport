@@ -28,9 +28,11 @@ test("stored statistics carry no address and are read back per day", async () =>
   await addDownload("<x>", now, store);
   assert.equal(await mayCount("203.0.113.7", now, store), true);
   assert.equal(calls[0][3], "krk:app:dzien:2026-12-30");
+  assert.equal(calls[0][4], "krk:app:powroty:2026-W53");
+  assert.match(String(calls[0][1]), /EXPIRE',KEYS\[2\],65664000/);
   assert.ok(calls[1].includes("file:strona"));
   assert.doesNotMatch(JSON.stringify(calls), /203\.0\.113/);
-  const s = await readStats(91, now, (async () => Array.from({ length: 92 }, (_, i) => (i === 90 ? ["day", "4", "week", "2"] : i === 91 ? ["2026-W53:0", "3"] : []))) as never);
+  const s = await readStats(91, now, (async (...args: (string | number)[]) => Array.from({ length: Number(args[2]) }, (_, i) => (i === 90 ? ["day", "4", "week", "2"] : i === 91 ? ["0", "3"] : []))) as never);
   assert.equal(s.days.at(-1)!.day, "2026-12-30");
   assert.equal(s.days.at(-1)!.counts.day, 4);
   const html = statsPage(s);

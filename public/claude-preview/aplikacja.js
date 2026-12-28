@@ -5,9 +5,16 @@
   // An iPad introduces itself as a Mac with a touch screen.
   const ios = !android && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
   if (ios) document.documentElement.classList.add("ios");
+  const cookieChoice = () => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("krk-analytics-consent-v2") || "null");
+      if (saved?.version === 1 && typeof saved.analytics === "boolean" && Number.isFinite(saved.updatedAt) && saved.updatedAt <= Date.now() && Date.now() - saved.updatedAt < 180 * 86400000) return saved.analytics;
+    } catch {}
+    return null;
+  };
   document.addEventListener("click", (event) => {
     const a = event.target.closest('a[href*="/pl/aplikacja?z="], a[href*="/en/android-app?z="], a[href*="/api/app/pobierz"]');
-    if (a && typeof window.gtag === "function")
+    if (a && cookieChoice() === true && typeof window.gtag === "function")
       window.gtag("event", a.href.includes("/api/app/pobierz") ? "app_download" : "app_promo_click", { placement: new URL(a.href).searchParams.get("z") });
   });
   // The download remembers which link brought the visitor here.
@@ -35,7 +42,7 @@
     if (box || quiet()) return;
     // The question about cookies goes first. While the section is on the screen, the notice would repeat it.
     const seen = section.getBoundingClientRect();
-    if (document.querySelector(".preview-consent") || seen.top < innerHeight * 0.8) return;
+    if (cookieChoice() === null || document.querySelector(".preview-consent") || seen.top < innerHeight * 0.8) return;
     const [day, hour] = (range.getAttribute("aria-valuetext") || "").split(", ");
     if (!hour || range.value === "0") return;
     box = document.createElement("aside");
@@ -59,5 +66,11 @@
     box.addEventListener("touchmove", (e) => { if (y !== null && y - e.touches[0].clientY > 24) { y = null; close(90); } }, { passive: true });
   }
   const observer = new MutationObserver(() => { clearTimeout(wait); wait = setTimeout(show, 1600); });
+  document.addEventListener("click", (event) => {
+    if (event.target.closest(".preview-consent button[data-choice]")) {
+      clearTimeout(wait);
+      wait = setTimeout(show, 1600);
+    }
+  });
   addEventListener("load", () => setTimeout(() => observer.observe(range, { attributes: true, attributeFilter: ["aria-valuetext"] }), 600));
 })();

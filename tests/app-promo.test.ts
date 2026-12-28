@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
 import { claudeRoutes } from "../src/lib/claude-routes";
 import { addAppPromo } from "../src/lib/app/promo";
 import { decorateClaudeDocument } from "../src/lib/weather/claude-preview";
@@ -16,6 +17,34 @@ test("every page links to the app, and the section is only on the Polish home pa
   }
   for (const f of ["mgla-balice", "kiedy-mgla-balice", "burza-snieg-wiatr", "ile-wczesniej-na-lotnisku"])
     assert.ok(addAppPromo(read(`${f}.html`), `/pl/${f}`, "pl").includes("aplikacja.html?z=poradnik"), f);
+});
+
+test("app promotion sends analytics events only with a current explicit consent", () => {
+  const script = readFileSync("public/claude-preview/aplikacja.js", "utf8");
+  for (const [saved, expected] of [
+    [null, 0],
+    [JSON.stringify({ version: 1, analytics: false, updatedAt: Date.now() }), 0],
+    [JSON.stringify({ version: 1, analytics: true, updatedAt: Date.now() - 181 * 86400000 }), 0],
+    [JSON.stringify({ version: 1, analytics: true, updatedAt: Date.now() }), 1],
+  ] as const) {
+    const listeners: Record<string, (event: unknown) => void> = {};
+    const events: unknown[][] = [];
+    runInNewContext(script, {
+      navigator: { userAgent: "desktop", platform: "Linux" },
+      document: {
+        documentElement: { classList: { add() {} } },
+        addEventListener(type: string, handler: (event: unknown) => void) { listeners[type] = handler; },
+        getElementById() { return null; },
+        querySelector() { return null; },
+      },
+      window: { gtag: (...args: unknown[]) => events.push(args) },
+      localStorage: { getItem: () => saved },
+      location: { search: "" }, URL, URLSearchParams,
+      matchMedia: () => ({ matches: true }),
+    });
+    listeners.click({ target: { closest: () => ({ href: "https://www.krk.flights/pl/aplikacja?z=karta" }) } });
+    assert.equal(events.length, expected);
+  }
 });
 
 test("the app page offers one download, and the privacy anchors exist", () => {
