@@ -10,16 +10,26 @@ import { decorateClaudeDocument } from "../src/lib/weather/claude-preview";
 
 const read = (name: string) => readFileSync(`prototypes/claude/${name}`, "utf8");
 
-test("every page links to the app, and the section is only on the Polish home page", () => {
+test("every page links to the app, and both home pages have the section", () => {
   for (const r of claudeRoutes) {
     const html = addAppPromo(read(r.filename), r.path, r.locale);
+    const pl = r.locale === "pl", page = pl ? "aplikacja.html" : "android-app.html";
     const own = r.path === "/pl/aplikacja" || r.path === "/en/android-app";
-    assert.ok(own || html.includes(r.locale === "pl" ? "aplikacja.html?z=stopka" : "android-app.html?z=stopka"), r.path);
-    assert.equal((html.match(/id="aplikacja"><div class="apka-t">/g) ?? []).length, r.path === "/pl" ? 1 : 0, r.path);
-    assert.equal(html.includes("/claude-preview/aplikacja.js"), r.locale === "pl" || r.path === "/en/android-app", r.path);
+    assert.ok(own || html.includes(`${page}?z=stopka`), r.path);
+    assert.ok(html.includes(`${page}?z=menu`), r.path);
+    assert.ok(!html.includes(`${pl ? "android-app.html" : "aplikacja.html"}?z=`), r.path);
+    assert.equal((html.match(/<div class="apka-t">/g) ?? []).length, r.path === "/pl" || r.path === "/en" ? 1 : 0, r.path);
+    assert.equal((html.match(/\/claude-preview\/aplikacja\.js/g) ?? []).length, 1, r.path);
+    for (const [, src] of html.matchAll(/src="(\/claude-preview\/aplikacja\/[^"]+)"/g)) {
+      assert.ok(existsSync(`public${src}`), src);
+      // Screenshots and QR codes must match the language of the page.
+      assert.equal(/-en\.(?:webp|svg)$/.test(src), !pl, `${r.path} ${src}`);
+    }
   }
-  for (const f of ["mgla-balice", "kiedy-mgla-balice", "burza-snieg-wiatr", "ile-wczesniej-na-lotnisku"])
-    assert.ok(addAppPromo(read(`${f}.html`), `/pl/${f}`, "pl").includes("aplikacja.html?z=poradnik"), f);
+  for (const path of ["/pl/mgla-balice", "/pl/kiedy-mgla-balice", "/pl/burza-snieg-wiatr", "/pl/ile-wczesniej-na-lotnisku", "/en/fog-at-krakow-airport", "/en/fog-season-krakow-airport", "/en/storms-snow-wind-flights", "/en/how-early-krakow-airport"]) {
+    const r = claudeRoutes.find((x) => x.path === path)!;
+    assert.ok(addAppPromo(read(r.filename), path, r.locale).includes("?z=poradnik"), path);
+  }
 });
 
 test("app promotion sends analytics events only with a current explicit consent", () => {
