@@ -88,6 +88,14 @@ const config: NextConfig = {
         ],
       },
       {
+        source: "/pobierz/:file(.*\\.apk)",
+        headers: [
+          { key: "Content-Type", value: "application/vnd.android.package-archive" },
+          { key: "Content-Disposition", value: 'attachment; filename="krk-flights.apk"' },
+          { key: "Cache-Control", value: "public, max-age=300, must-revalidate" },
+        ],
+      },
+      {
         source: "/claude-preview/:file(.*\\.(?:css|webp|jpg))",
         headers: [
           {

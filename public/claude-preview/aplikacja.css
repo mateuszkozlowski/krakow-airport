@@ -1,0 +1,33 @@
+/* Promotion of the Android app: section on the home page, the notice and the app page. */
+.apka{position:relative;isolation:isolate;overflow:hidden;border-radius:28px;padding:20px;display:grid;gap:26px;background:#0f1d31}
+.apka::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#0f1d3100 12%,#0f1d31b3 44%,#0f1d31 62%),url(/claude-preview/kadry/w-550.webp) 50% 0/auto 64% no-repeat}
+.apka-t{order:2}.apka h2{font-size:27px;letter-spacing:-.035em}.apka-t>p{margin-top:8px;color:#dbe6f0;max-width:34em;text-wrap:pretty}
+.apka-b{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;margin-top:18px;padding:0 24px 0 20px;border-radius:26px;background:#7de7d4;color:#08201f!important;font-size:17px;font-weight:600;text-decoration:none!important;transition:background .18s,transform .18s}.apka-b:hover{background:#a8f2e2}.apka-b:active{transform:scale(.98)}.apka-b svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.apka-q{display:none}
+.apka-n{list-style:none;margin:0;padding:0;display:grid;gap:8px}.apka-n li{display:grid;grid-template-columns:36px 1fr;gap:12px;padding:14px 16px 15px 14px;border-radius:22px;background:#1d2f47f2;color:#eaf0f8;box-shadow:0 8px 24px #040b1540}.apka-n li::before{display:none!important}
+.apka-n i,.apka-c i{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#7de7d4;color:#0c2b2b}.apka-n i svg,.apka-c i svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.apka-n small{display:block;font-size:13px;line-height:1.35;color:#b4c6d8}.apka-n b{display:block;margin-top:1px;font-size:15px;line-height:1.35;font-weight:600}.apka-n span{display:block;font-size:15px;line-height:1.4;color:#d3dfeb}
+.apka-m{display:none!important}
+.ios .apka,.ios .apka-m{display:none!important}
+/* The notice. On a phone it comes down from the top, on a computer it waits in the corner with a QR code. */
+.apka-c{position:fixed;z-index:90;top:max(8px,env(safe-area-inset-top));left:8px;right:8px;display:grid;grid-template-columns:1fr 48px;align-items:center;border-radius:22px;background:#1d2f47;color:#eaf0f8;box-shadow:0 10px 34px #040b1599;transform:translateY(calc(-100% - 24px));visibility:hidden;transition:transform .42s cubic-bezier(.2,.9,.2,1),visibility 0s .42s;touch-action:pan-x;font:400 15px/1.3 Geist,"Helvetica Neue",Arial,sans-serif}
+.apka-c.on{transform:none;visibility:visible;transition-delay:0s}
+.apka-c a{display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:center;min-height:60px;padding:8px 0 8px 12px;color:inherit;text-decoration:none;border-radius:22px}.apka-c b{display:block;font-weight:600}.apka-c span{display:block;font-size:14px;color:#c4d3e3}.apka-c img,.apka-c em{display:none}
+.apka-c button{width:48px;height:48px;border:0;background:none;color:#c4d3e3;font-size:24px;line-height:1;cursor:pointer;border-radius:50%}.apka-c :focus-visible{outline:2px solid #7de7d4;outline-offset:-3px}
+@media(min-width:900px){
+.apka-m{display:grid!important}
+.apka{grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:48px;align-items:center;padding:44px 48px}.apka::before{background:linear-gradient(90deg,#0c1727eb 34%,#0c172799 62%,#0c172740),url(/claude-preview/kadry/w-550.webp) 50% 46%/cover}.apka-t{order:0}.apka h2{font-size:38px}.apka-t>p{font-size:18px}
+.apka-t .apka-q,.ap .apka-q{display:flex;align-items:center;gap:16px;margin-top:24px;font-size:15px;color:#dbe6f0}.apka-q span{max-width:9em}
+.apka-c{top:88px;left:auto;right:max(24px,calc((100vw - 1280px)/2 + 48px));width:348px;display:block;border-radius:24px;transform:translateX(calc(100% + 120px));touch-action:auto}
+.apka-c a{grid-template-columns:104px 1fr;gap:16px;padding:16px 44px 16px 16px;border-radius:24px}.apka-c i{display:none}.apka-c img{display:block;width:104px;height:104px;border-radius:12px;background:#fff;padding:6px}.apka-c b{font-size:16px}.apka-c span{margin-top:4px;font-size:15px;line-height:1.4}.apka-c em{display:inline-block;margin-top:8px;font-style:normal;font-weight:500;color:#a8f2e2}.apka-c a:hover em{text-decoration:underline;text-underline-offset:3px}
+.apka-c button{position:absolute;top:0;right:0}}
+.apka-q img{border-radius:14px;background:#fff;padding:7px}
+@media(prefers-reduced-motion:reduce){.apka-c{transition:none}}
+/* The page of the app. */
+.ap{display:grid;gap:56px;padding-top:26px;padding-bottom:20px}.ap h1{font:500 clamp(36px,9.4vw,60px)/1.04 "Space Grotesk",Geist,Arial,sans-serif;letter-spacing:-.045em;text-wrap:balance}.ap h2{font:500 27px/1.2 "Space Grotesk",Geist,Arial,sans-serif;letter-spacing:-.03em;margin:0 0 16px}
+.ap-h{display:grid;gap:34px}.ap-h .lead{max-width:32em}.ap-h .apka-b{min-height:56px;margin-top:24px;font-size:18px}.ap-h .ap-m{margin-top:14px;font-size:14px;color:#b4c6d8;text-wrap:pretty}.ap .apka-q img{width:112px;height:112px}
+.ap-p{display:grid;grid-template-columns:1fr 1fr;gap:14px;justify-content:center}.ap-p figure{margin:0}.ap-p img{display:block;width:100%;height:auto;border-radius:26px;border:5px solid #22354d;background:#22354d}.ap-p figcaption{margin-top:12px;text-align:center;font-size:14px;color:#c4d3e3}
+.ap-w{display:grid;gap:26px}.ap-l{list-style:none;margin:0;padding:0;display:grid;gap:20px}.ap-l b{display:block;font-weight:600;font-size:17px}.ap-l span{color:#c9d7e4;text-wrap:pretty}
+.ap ol{list-style:none;counter-reset:k;margin:0;padding:0;display:grid;gap:18px;max-width:42em}.ap ol li{counter-increment:k;display:grid;grid-template-columns:36px 1fr;gap:14px}.ap ol li::before{content:counter(k);display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#1e3650;font:500 17px/1 "Space Grotesk",Geist,sans-serif}.ap ol li>div{padding-top:5px}.ap .no{margin-top:18px;color:#c9d7e4;max-width:42em;text-wrap:pretty}
+.ap .qa{display:grid;gap:22px;max-width:42em}.ap .qa h3{margin:0 0 5px;font-size:17px;font-weight:600}.ap .qa p{color:#c9d7e4;text-wrap:pretty}.ap .qa a{color:#a8f2e2;text-decoration:underline;text-underline-offset:3px}
+@media(min-width:900px){.ap{gap:88px;padding-top:56px}.ap h2{font-size:32px;margin-bottom:22px}.ap-h{grid-template-columns:minmax(0,1fr) 520px;gap:64px;align-items:center}.ap-p{gap:20px}.ap-p figure:last-child{margin-top:48px}.ap-p img{border-radius:34px;border-width:7px}.ap-w{grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:64px;align-items:center}}

@@ -138,7 +138,7 @@ test("rendered prototype links resolve to the intended registered pages", async 
       const href = match[1];
       if (href.startsWith("#") || /^https?:/.test(href) || href.startsWith("mailto:") || href.startsWith("/claude-preview/") || href.includes("${")) continue;
       const pathname = new URL(href, "https://www.krk.flights/claude-preview/").pathname;
-      assert(paths.has(pathname) || pathname === "/icon.svg" || pathname === "/manifest.webmanifest", `${route.path}: ${href}`);
+      assert(paths.has(pathname) || pathname === "/icon.svg" || pathname === "/api/app/pobierz" || pathname === "/manifest.webmanifest", `${route.path}: ${href}`);
     }
     if (route.path === "/pl") assert.match(html, /href="\/pl\/kiedy-mgla-balice"/);
     if (route.path === "/en") assert.match(html, /href="\/en\/fog-season-krakow-airport"/);

@@ -37,3 +37,5 @@ import "./odd-weather.test";
 import "./forecast-details.test";
 
 import "./partner-content.test";
+import "./app-stats.test";
+import "./app-promo.test";

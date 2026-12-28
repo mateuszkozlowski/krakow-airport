@@ -17,6 +17,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         .filter((r) => r.locale === locale && r.kind === "guide")
         .map((r) => r.path),
       ...Object.values(slugs[locale]).map((slug) => `/${locale}/${slug}`),
+      locale === "pl" ? "/pl/aplikacja" : "/en/android-app",
       ...Object.values(informationSlugs[locale]).map(
         (slug) => `/${locale}/${slug}`,
       ),
