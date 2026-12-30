@@ -82,7 +82,7 @@ test("Claude preview uses the existing current and forecast assessments, includi
     assert.equal(results.at(-1).dep.level, null);
     assert.ok(html.includes('src="/claude-preview/consent-popup.js?v=20261227-1"'));
     assert.match(html, /src="grafika\.js\?v=20261227-4"/);
-    assert.match(html, /src="scena\.js\?v=20261227-4"/);
+    assert.match(html, /src="scena\.js\?v=20261229-1"/);
     assert.doesNotMatch(html, /Jeśli się pojawi|If so, flights may be delayed/);
     assert.notEqual(
       html.match(/const D=([^\n]*);/)?.[1],
@@ -289,12 +289,17 @@ test("fog and ILS guides publish the figures from the reproducible analysis", ()
     const html = page(file, locale, path);
     const number = new Intl.NumberFormat(locale === "pl" ? "pl-PL" : "en-GB", { minimumFractionDigits: 1 });
     for (const value of facts.fogDaysPerMonth) assert.ok(html.includes(`>${number.format(value)}</td>`), String(value));
-    for (const value of facts.winterFogPercentByHour) assert.ok(html.includes(`>${number.format(value)}%</td>`), String(value));
-    assert.ok(html.includes(JSON.stringify(facts.monthFogPercentByHour)));
-    assert.match(html, /<select id="wm">/);
-    assert.equal((html.match(/<option value="\d+">/g) || []).length, 20);
-    assert.match(html, /<select id="wh">/);
-    assert.match(html, /role="status"/);
+    // Hour map: every cell, both limits and the no-JavaScript default come from the same artifact.
+    const map = JSON.parse(readFileSync("src/lib/weather/artifacts/low-visibility.json", "utf8"));
+    for (const grid of [map.days, map.below550, map.below300]) assert.ok(html.includes(JSON.stringify(grid)));
+    const cells = html.match(/<div class="hc">([\s\S]*?)<\/div>/)![1].match(/<i class="c\d/g)!;
+    assert.equal(cells.length, 288);
+    cells.forEach((cell, i) => {
+      const count = map.below550[Math.floor(i / 24)][i % 24], percent = (100 * count) / map.days[Math.floor(i / 24)][i % 24];
+      assert.equal(+cell.at(-1)!, !count ? 0 : percent < 2 ? 1 : percent < 5 ? 2 : percent < 10 ? 3 : 4);
+    });
+    assert.ok(html.includes(`${map.below550[10][7]} ${locale === "pl" ? "z" : "of"} ${map.days[10][7]}`));
+    assert.equal((html.match(/<select id="hm-[mh]">/g) || []).length, 2);
     assert.match(html, /Iowa Environmental Mesonet/);
     assert.equal(facts.episodesOverHour.nightMedianEnd, 7.5);
     assert.equal(facts.episodesOverHour.nightP90End, 10.5);
