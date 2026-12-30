@@ -90,8 +90,8 @@ export const guides: Record<Locale, Record<GuideId, Guide>> = {
           id: "rozne-loty",
           title: "Dlaczego jeden samolot ląduje, a drugi nie?",
           paragraphs: [
-            "Znaczenie mają widoczność wzdłuż pasa, wysokość chmur, procedura podejścia, wyposażenie samolotu i uprawnienia załogi. Warunki mogą zmienić się między kolejnymi podejściami.",
-            "Widzialność ogólna w pomiarze METAR i widoczność na pasie, czyli RVR, to różne pomiary. Gdy dostępne jest RVR, pokazujemy je osobno. Sam próg 550 metrów nie rozstrzyga, czy dany samolot wyląduje.",
+            "Znaczenie mają widzialność wzdłuż pasa, wysokość chmur, procedura podejścia, wyposażenie samolotu i uprawnienia załogi. Warunki mogą zmienić się między kolejnymi podejściami.",
+            "Widzialność ogólna w pomiarze METAR i widzialność na pasie, czyli RVR, to różne pomiary. Gdy dostępne jest RVR, pokazujemy je osobno. Sam próg 550 metrów nie rozstrzyga, czy dany samolot wyląduje.",
           ],
           links: [
             {

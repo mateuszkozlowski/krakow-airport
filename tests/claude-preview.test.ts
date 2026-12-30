@@ -263,7 +263,7 @@ test("good visibility headline remains distinct from an unknown cloud ceiling", 
   period.arrival = assess(period.conditions, "arrival");
   period.departure = assess(period.conditions, "departure");
   for (const [locale, filename, headline, warning] of [
-    ["pl", "nowa", "Na razie nie widać utrudnień", "Dobra widoczność."],
+    ["pl", "nowa", "Na razie nie widać utrudnień", "Dobra widzialność."],
     ["en", "home", "No sign of disruption so far", "Good visibility."],
   ] as const) {
     const source = readFileSync(`prototypes/claude/${filename}.html`, "utf8");

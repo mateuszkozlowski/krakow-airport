@@ -253,11 +253,11 @@ export function renderClaudePreview(
         ? locale === "pl" ? "śnieg" : "snow"
         : "";
     const visible = visibility !== null && visibility >= 5000
-      ? locale === "pl" ? "dobra widoczność" : "good visibility"
+      ? locale === "pl" ? "dobra widzialność" : "good visibility"
       : visibility !== null && visibility >= 1500
         ? weather.includes("BR")
           ? locale === "pl" ? "lekkie zamglenie" : "light mist"
-          : locale === "pl" ? "nieco słabsza widoczność" : "slightly reduced visibility"
+          : locale === "pl" ? "nieco słabsza widzialność" : "slightly reduced visibility"
         : "";
     const summary = [precipitation, visible].filter(Boolean).join(", ");
     return summary ? `${summary[0].toLocaleUpperCase(locale)}${summary.slice(1)}.` : "";
