@@ -22,11 +22,13 @@ test("every sitemap page has valid localized internal links and anchors", () => 
   const errors: string[] = [];
   for (const [path, { html }] of docs) {
     const route = claudeRoutes.find((item) => item.path === path)!;
+    const baseHref = html.match(/<base\b[^>]*\bhref=["']([^"']+)["']/i)?.[1];
+    const base = new URL(baseHref ?? path, `https://www.krk.flights${path}`);
     for (const match of html.matchAll(/<a\b[^>]*\bhref=["']([^"']*)["'][^>]*>/gi)) {
       const href = match[1].replaceAll("&amp;", "&");
       if (!href || /^(?:mailto:|tel:)/i.test(href)) continue;
       let url: URL;
-      try { url = new URL(href, `https://www.krk.flights${path}`); }
+      try { url = new URL(href, base); }
       catch { errors.push(`${path}: invalid link ${href}`); continue; }
       if (!["www.krk.flights", "krk.flights"].includes(url.hostname)) continue;
       // Download is an API endpoint, not an indexable page.
@@ -45,4 +47,16 @@ test("every sitemap page has valid localized internal links and anchors", () => 
     }
   }
   assert.deepEqual(errors, []);
+});
+
+test("same-page links preserve and safely encode the app source query", () => {
+  for (const [path, anchor] of [["/pl/aplikacja", "instalacja"], ["/en/android-app", "install"]] as const) {
+    const route = claudeRoutes.find((item) => item.path === path)!;
+    const template = readFileSync(`prototypes/claude/${route.filename}`, "utf8");
+    const html = decorateClaudeDocument(template, route.locale, {
+      ...route, production: true, search: '?z=menu&note=%22%3E%3Csvg%3E',
+    });
+    assert.ok(html.includes(`href="${path}?z=menu&amp;note=%22%3E%3Csvg%3E#${anchor}"`), path);
+    assert.doesNotMatch(html, /href="[^"]*<svg>/);
+  }
 });
