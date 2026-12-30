@@ -22,7 +22,7 @@ Zachowane mocne strony: oficjalna tablica lotów, konkretne daty danych i rozdzi
 
 ## 3. Odczyt prognozy i niepewności — wyjaśniony
 
-Zamiast VRB: ikona i „Zmienny kierunek”; zamiast BECMG: „Stopniowa zmiana”; zamiast TEMPO: „Warunki chwilami”. PROB oznacza procentową szansę danych warunków pogodowych, z wyjaśnieniem, że nie jest szansą odwołania lotu. Wiatr jest w km/h; podstawa chmur w metrach. Kierunek opisuje, skąd wieje wiatr. Granice pomiarów widoczności na pasie pozostają zachowane jako „poniżej”/„ponad”. Brak pomiaru nie jest zastępowany dobrą pogodą.
+Zamiast VRB: ikona i „Zmienny kierunek”; zamiast BECMG: „Stopniowa zmiana”; zamiast TEMPO: „Warunki chwilami”. PROB oznacza procentową szansę danych warunków pogodowych, z wyjaśnieniem, że nie jest szansą odwołania lotu. Wiatr jest w km/h; podstawa chmur w metrach. Kierunek opisuje, skąd wieje wiatr. Granice pomiarów widzialności na pasie pozostają zachowane jako „poniżej”/„ponad”. Brak pomiaru nie jest zastępowany dobrą pogodą.
 
 Możliwe gorsze warunki mają osobne przerywane pasmo oraz opis w osi i w podsumowaniu wybranej godziny. Nie nadpisują prognozy podstawowej. Pełne scenariusze są w szczegółach. Kontrolowane przykłady, **nie rzeczywiste prognozy lotniska**: `/tmp/krk-design/10-simulated-fog.png`, `/tmp/krk-design/11-missing-data.png`, `/tmp/krk-design/12-final-scenario.png`. Aktualny ciągły wykres z kontrolowanym scenariuszem: `ux/simulated-fog.png`.
 

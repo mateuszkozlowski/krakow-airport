@@ -6,7 +6,7 @@ Przegląd 6 października 2026. Główny ekran ma odpowiadać „kiedy i co moż
 |---|---|---|
 | Ostatnie pomiary widzialności | Dodane: krótki trend i rozwijana historia | Widać, czy trudne warunki nasilają się lub poprawiają. Wymagane >=3 odczyty przez >=1 h, bez luk >45 min, świeży pomiar. Nie ekstrapolujemy końca mgły. Przy samych dobrych warunkach >=5 km blok się nie pokazuje. |
 | Okno poprawy z TAF | Wyróżnione tuż pod osią przy trudnych warunkach teraz | Istniejąca logika wymaga >=2 h kolejnych mniej trudnych warunków i sprawdza scenariusze. To poprawa pogody, nie godzina wznowienia operacji. |
-| Widoczność wzdłuż pasa i jej trend | Już dostępne, gdy raport podaje RVR | Cenniejsze od samej ogólnej widzialności. Nie znamy aktywnego pasa, uprawnień załogi ani wyposażenia konkretnego samolotu. |
+| Widzialność wzdłuż pasa i jej trend | Już dostępne, gdy raport podaje RVR | Cenniejsze od samej ogólnej widzialności. Nie znamy aktywnego pasa, uprawnień załogi ani wyposażenia konkretnego samolotu. |
 | Wilgotność, niskie chmury, wilgotność gruntu z modelu | Kandydat do eksperymentu, nie nowe kafelki | Fizycznie przydatny kontekst mgły. Nie ma jeszcze dowodu dodatkowej skuteczności dla EPKK; archiwalne prognozy muszą być dostępne przed czasem oceny. |
 | Profil wilgotności i wysokość warstwy mieszania | Sprawdzić osobną rodzinę modeli i brakujące dane | Próbne zapytanie ICON zwróciło same null dla wysokości warstwy. Nie zamieniać ich na zero. |
 | Radar/opady i wyładowania | Następny kierunek dla burz, warunkowy widok | Najbardziej użyteczne dla krótkiego horyzontu letniego. Nie wyjaśniają mgły. Na razie link do oficjalnej mapy zamiast niepotwierdzonej integracji danych. |

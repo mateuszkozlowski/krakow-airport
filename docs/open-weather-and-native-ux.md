@@ -12,7 +12,7 @@ Nazwa lotniska i bieżący pomiar mają wspólną wysokość tekstu i środek wi
 
 Tło nadal pochodzi wyłącznie z aktualnej obserwacji METAR i bieżącej pory dnia. Wybrana przyszła godzina nie zmienia fotografii. Źródło wymaga wieku obserwacji 0–90 minut i pobrania 0–10 minut; nieprawidłowe, przyszłe lub stare dane dają neutralne tło. Model i progi pogody nie zostały zmienione.
 
-Główne odczyty pojawiają się bezpośrednio pod osią. Wysokie lub niepodane chmury i bezwietrzny odczyt nie tworzą dużych liczników. Niskie chmury, widzialność, odczuwalny wiatr, raportowana widoczność pasa i zmienione warianty pozostają dostępne w odpowiednim kontekście. Zniknęły powtórzone oceny bieżące, pełna lista okresów i surowe komunikaty z głównej strony. Strony metodologii i jakości zachowują treść w zwykłych sekcjach.
+Główne odczyty pojawiają się bezpośrednio pod osią. Wysokie lub niepodane chmury i bezwietrzny odczyt nie tworzą dużych liczników. Niskie chmury, widzialność, odczuwalny wiatr, raportowana widzialność pasa i zmienione warianty pozostają dostępne w odpowiednim kontekście. Zniknęły powtórzone oceny bieżące, pełna lista okresów i surowe komunikaty z głównej strony. Strony metodologii i jakości zachowują treść w zwykłych sekcjach.
 
 Przy trudnych warunkach nad osią pojawia się wąska belka z kontekstem czasu i odnośnikiem „Co zrobić?”. Pierwszeństwo ma wybrany lot, następnie aktualny pomiar i najbliższe sześć godzin prognozy, również okres już trwający. Etykieta mgły wymaga zgłoszonego FG/BR; pozostałe zjawiska prowadzą do instrukcji na wypadek opóźnienia, bez stwierdzenia, że lot jest już opóźniony. Nieaktualne źródła, łagodne warunki i brak oceny nie uruchamiają komunikatu. Link zachowuje czas i kierunek podróży.
 

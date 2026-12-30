@@ -27,7 +27,7 @@ function snapshot(): Snapshot {
 }
 
 for (const [locale, file, fog, fine] of [
-  ["pl", "nowa", /mgła/i, /dobra widoczność/i],
+  ["pl", "nowa", /mgła/i, /dobra widzialność/i],
   ["en", "home", /fog/i, /good visibility/i],
 ] as const)
   test(`the app gets the page's own sentences (${locale})`, () => {
