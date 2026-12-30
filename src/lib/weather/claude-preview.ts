@@ -641,33 +641,19 @@ export function decorateClaudeDocument(
             url: site + options.path,
             inLanguage: locale,
           };
-    const breadcrumbs =
-      options.kind === "guide"
-        ? {
-            "@context": "https://schema.org",
-            "@type": "BreadcrumbList",
-            itemListElement: [
-              {
-                "@type": "ListItem",
-                position: 1,
-                name: "KRK.flights",
-                item: site + `/${locale}`,
-              },
-              {
-                "@type": "ListItem",
-                position: 2,
-                name: locale === "pl" ? "Poradniki" : "Guides",
-                item: site + (locale === "pl" ? "/pl/poradniki" : "/en/guides"),
-              },
-              {
-                "@type": "ListItem",
-                position: 3,
-                name: title.replace(/\s*\|\s*KRK\.flights$/, ""),
-                item: site + options.path,
-              },
-            ],
-          }
-        : null;
+    const methodology = options.path === "/pl/metodologia" || options.path === "/en/methodology";
+    const weatherCrumb = { name: locale === "pl" ? "Pogoda" : "Weather", item: site + `/${locale}` };
+    const methodCrumb = { name: locale === "pl" ? "O prognozie" : "About the forecast", item: site + (locale === "pl" ? "/pl/metodologia" : "/en/methodology") };
+    const trail = options.kind === "guide"
+      ? [weatherCrumb, { name: locale === "pl" ? "Poradniki" : "Guides", item: site + (locale === "pl" ? "/pl/poradniki" : "/en/guides") }, { name: title.replace(/\s*\|\s*KRK\.flights$/, ""), item: site + options.path }]
+      : options.kind === "quality"
+        ? [weatherCrumb, methodCrumb, { name: locale === "pl" ? "Jakość" : "Accuracy", item: site + options.path }]
+        : methodology ? [weatherCrumb, methodCrumb] : null;
+    const breadcrumbs = trail && {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: trail.map((crumb, index) => ({ "@type": "ListItem", position: index + 1, ...crumb })),
+    };
     html = html.replace(
       "</head>",
       `${meta}<script type="application/ld+json">${safeJson(schema)}</script>${breadcrumbs ? `<script type="application/ld+json">${safeJson(breadcrumbs)}</script>` : ""}</head>`,
