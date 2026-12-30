@@ -549,6 +549,15 @@ export function decorateClaudeDocument(
     "g",
   );
   html = html.replace(filenamePattern, (filename) => links[filename]);
+  const guidesUrl = locale === "pl" ? "/pl/poradniki" : "/en/guides";
+  const methodUrl = locale === "pl" ? "/pl/metodologia" : "/en/methodology";
+  html = html.replace(/<footer\b[^>]*>[\s\S]*?<\/footer>/, (footer) => {
+    if (footer.includes(`href="${guidesUrl}"`)) return footer;
+    return footer.replace(
+      `<a href="${methodUrl}">`,
+      `<a href="${guidesUrl}">${locale === "pl" ? "Poradniki" : "Guides"}</a><a href="${methodUrl}">`,
+    );
+  });
   const privacy =
     options.path === "/pl/prywatnosc" || options.path === "/en/privacy";
   html = html.replace(

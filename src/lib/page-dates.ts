@@ -5,8 +5,8 @@ import { claudeRoutes } from "./claude-routes";
 const other: Record<string, string> = {
   "/pl/metodologia": "2026-12-27",
   "/en/methodology": "2026-12-27",
-  "/pl/ils-balice": "2026-12-27",
-  "/en/ils-krakow-airport": "2026-12-27",
+  "/pl/ils-balice": "2026-12-30",
+  "/en/ils-krakow-airport": "2026-12-30",
   "/pl/aplikacja": "2026-12-28",
   "/en/android-app": "2026-12-28",
   "/pl/prywatnosc": "2026-12-28",
