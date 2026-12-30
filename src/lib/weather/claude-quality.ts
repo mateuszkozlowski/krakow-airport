@@ -74,43 +74,83 @@ export function applyLiveQuality(
     new RegExp(`<section id="${resultId}">[\\s\\S]*?<\\/section>`),
     `<section id="${resultId}"><h2>${heading}</h2><p>${summary}</p><p>${caution}</p>${chart}${table}<p>${explanation}</p></section>`,
   );
-  html = html.replace(/<title>[^<]*<\/title>/, pl
-    ? '<title>Model widzialności w Balicach. Jak sprawdza się prognoza? | KRK.flights</title>'
-    : '<title>Kraków Airport visibility model. How is the forecast doing? | KRK.flights</title>')
-    .replace(/<meta name="description" content="[^"]*"/, pl
-      ? '<meta name="description" content="Jak sprawdzam model widzialności w Balicach i porównuję go z prognozą lotniskową oraz późniejszymi pomiarami."'
-      : '<meta name="description" content="How the Kraków Airport visibility model compares with the airport forecast and later measurements."')
-    .replace(/<h1>[\s\S]*?<\/h1>/, pl
-      ? '<h1>Model widzialności w Balicach. Co już o nim wiadomo?</h1>'
-      : '<h1>Kraków Airport visibility model. What do we know so far?</h1>')
-    .replace(/<p class="lead">[\s\S]*?<\/p>/, pl
-      ? '<p class="lead">W ciągu dwóch godzin widzialność na lotnisku może się zmienić. Czy da się to przewidzieć na podstawie wcześniejszych pomiarów? Sprawdzam model dla Balic. Na razie jego wyników nie zobaczysz na osi pogody.</p>'
-      : '<p class="lead">I am testing a model that predicts visibility below 550 m. Poor visibility can have different causes. The model does not yet affect the weather assessment on the timeline.</p>')
-    .replace(/<section id="s0">[\s\S]*?<\/section>/, pl
-      ? '<section id="s0"><h2>Co przewiduje?</h2><p>Model próbuje odpowiedzieć na jedno pytanie: czy dwie godziny po pomiarze widzialność spadnie poniżej 550 metrów? Przygląda się między innymi temperaturze, punktowi rosy, wiatrowi i wcześniejszym pomiarom z lotniska. Bierze też pod uwagę zjawiska pogodowe i porę roku.</p><p>Słaba widzialność nie zawsze oznacza mgłę. Model bada samą widzialność, a nie przyczynę jej pogorszenia ani to, czy konkretny lot się odbędzie.</p></section>'
-      : '<section id="s0"><h2>What does it predict?</h2><p>Whether visibility will fall below 550 m two hours after an observation. It uses temperature, dew point, wind, earlier visibility readings, reported weather and the time of year.</p></section>')
-    .replace(/<section id="s1">[\s\S]*?<\/section>/, pl
-      ? '<section id="s1"><h2>Na czym się uczył?</h2><p>Podstawą było 105 029 przykładów z pomiarów w Balicach z lat 2018–2023. Dane z kolejnego roku posłużyły do kalibracji: sprawdzenia i dostosowania prawdopodobieństw podawanych przez model.</p><p>To pomiary z samego lotniska. Warunki w Balicach mogą się różnić od tych w centrum Krakowa.</p></section>'
-      : '<section id="s1"><h2>What was it trained on?</h2><p>On 105,029 examples from airport observations in 2018–2023. Data from 2024 was used to calibrate the predicted probability of low visibility.</p><p>Airport observations capture local conditions that may differ from central Kraków.</p></section>');
   html = html.replace("</head>", '<style>@media(min-width:900px){.gd .hero>:not(.cv){width:min(100%,680px);max-width:680px;margin-left:auto;margin-right:auto}.gd .cols{display:block}.gd .cols .toc{position:static;max-width:680px;margin:0 auto}.gd .cols article{max-width:680px;margin-inline:auto}}</style></head>');
   if (chart) html = html.replace("</head>", '<style>article .quality-chart{margin:22px 0;padding:20px 0;border-top:1px solid #d5e8f525;border-bottom:1px solid #d5e8f525}article .quality-chart figcaption{font-size:14px;color:#c4d3e3;margin-bottom:16px}article .quality-row{display:grid;grid-template-columns:180px 1fr auto;align-items:center;gap:14px;margin:12px 0;font-size:15px}article .quality-row strong{font-weight:500;min-width:52px;text-align:right;font-variant-numeric:tabular-nums}article .quality-track{height:6px;border-radius:4px;background:#d5e8f520;overflow:hidden}article .quality-track i{display:block;height:100%;border-radius:4px;background:#7de7d4}@media(max-width:599px){article .quality-row{grid-template-columns:1fr auto;gap:6px 12px}article .quality-track{grid-column:1/-1;grid-row:auto}article .quality-row strong{grid-column:2;grid-row:1}}</style></head>');
-  const forecasterId = pl ? "synoptyk" : "forecaster",
-    forecasterTitle = pl
-      ? "Jak sprawdza się prognoza lotniskowa?"
-      : "How good is the airport forecast?";
-  const forecaster = !quality.available
-    ? pl
-      ? "Historia tej oceny jest chwilowo niedostępna."
-      : "Evaluation history is temporarily unavailable."
-    : pl
-      ? `Osobno porównuję prognozę lotniskową z pomiarami dla progu 1000 metrów. Takich porównań jest ${quality.matched}. W ${quality.scored} z nich udało się przypisać liczbowe prawdopodobieństwo według przyjętej metody.`
-      : `I separately evaluate visibility below 1,000 m. ${quality.matched} forecasts were compared with observations; ${quality.scored} included a numeric probability.`;
   html = html.replace(
-    new RegExp(`<section id="${forecasterId}">[\\s\\S]*?<\\/section>`),
-    `<section id="${forecasterId}"><h2>${forecasterTitle}</h2><p>${forecaster}</p></section>`,
+    new RegExp(`(<section id="${pl ? "synoptyk" : "forecaster"}"><h2>[^<]*</h2>)[\\s\\S]*?</section>`),
+    (_, title: string) => `${title}${forecasterResults(quality, pl, now)}</section>`,
   );
-  html = html.replace(/<section id="s4">[\s\S]*?<\/section>/, pl
-    ? '<section id="s4"><h2>Kiedy model trafi na oś?</h2><p>Najpierw musi się sprawdzić w różnych warunkach i porach roku. Porównuję go z prognozą lotniskową oraz z prostym założeniem, że widzialność się nie zmieni. Potrzeba wielu osobnych przypadków słabej widzialności, nie tylko kolejnych pomiarów z jednej nocy.</p></section>'
-    : '<section id="s4"><h2>When will the model appear on the timeline?</h2><p>First it needs to be tested in different conditions and seasons. I compare it with the airport forecast and with the simple assumption that visibility will not change. That requires many separate low-visibility events, not just consecutive readings from one night.</p></section>');
   return html;
+}
+
+type Quality = Awaited<ReturnType<typeof getQuality>>;
+const day = 24 * 3600_000;
+
+/** Four counts instead of one percentage: calm hours would make almost any forecast look accurate. */
+function forecasterResults(q: Quality, pl: boolean, now: number) {
+  if (!q.available) return `<p>${pl ? "Historia tej oceny jest chwilowo niedostępna." : "Evaluation history is temporarily unavailable."}</p>`;
+  if (!q.scored || !q.since)
+    return `<p>${pl ? "Zbieram pierwsze porównania. Wyniki pojawią się tutaj w ciągu kilku godzin." : "I am collecting the first comparisons. Results will appear here within a few hours."}</p>`;
+  const date = (value: string | number, options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(pl ? "pl-PL" : "en-GB", { timeZone: "Europe/Warsaw", ...options }).format(new Date(value));
+  const full: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", year: "numeric" };
+  const hours = (n: number) => {
+    if (!pl) return `${n}&nbsp;${n === 1 ? "hour" : "hours"}`;
+    const form = new Intl.PluralRules("pl").select(n);
+    return `${n}&nbsp;${form === "one" ? "godzinę" : form === "few" ? "godziny" : "godzin"}`;
+  };
+  const days = Math.max(1, Math.ceil((now - Date.parse(q.since)) / day));
+  const skipped = q.matched - q.scored;
+  const counts: [string, number, string, string][] = pl
+    ? [
+        ["t", q.hits, "Trafione", "zapowiedziana słaba widzialność, i tak było"],
+        ["p", q.misses, "Przeoczone", "słaba widzialność bez ostrzeżenia"],
+        ["f", q.falseAlarms, "Fałszywe alarmy", "ostrzeżenie, a widzialność była lepsza"],
+        ["s", q.correctNegatives, "Spokojne", "bez ostrzeżenia i bez kłopotów"],
+      ]
+    : [
+        ["t", q.hits, "Hits", "poor visibility forecast, and it came"],
+        ["p", q.misses, "Misses", "poor visibility with no warning"],
+        ["f", q.falseAlarms, "False alarms", "a warning, but visibility was better"],
+        ["s", q.correctNegatives, "Calm", "no warning and no trouble"],
+      ];
+  const notes = [
+    !(q.hits + q.misses) &&
+      (pl
+        ? "W tym czasie widzialność ani razu nie spadła poniżej 1000 m, więc nie wiadomo jeszcze, czy prognoza by to wychwyciła."
+        : "Visibility never fell below 1,000 m in this time, so it is not clear yet whether the forecast would have caught it."),
+    days < 14 &&
+      (pl
+        ? `Porównuję od ${date(q.since, full)}. To za krótko, żeby ocenić prognozę.`
+        : `I have been comparing since ${date(q.since, full)}. That is too short to judge the forecast.`),
+    days >= 14 && (pl ? `Porównuję od ${date(q.since, full)}.` : `I have been comparing since ${date(q.since, full)}.`),
+    skipped > 0 &&
+      (pl
+        ? `Pomijam ${hours(skipped)}, w których prognoza nie dawała jednej liczby do porównania.`
+        : `I leave out ${hours(skipped)} when the forecast gave no single figure to compare.`),
+  ].filter(Boolean);
+  const metres = (n: number) => (n >= 9999 ? (pl ? "ponad 10 km" : "over 10 km") : `${n.toLocaleString(pl ? "pl-PL" : "en-GB")}&nbsp;m`);
+  const episodes = q.episodes.map((e) => {
+    // Each comparison describes a full hour, so the last one ends an hour later.
+    const from = Date.parse(e.from), to = Date.parse(e.to) + 3600_000;
+    const clock = (at: number) => date(at, { hour: "numeric", minute: "2-digit" }).replace(/^0(?=\d)/, "");
+    const low = e.hits + e.misses;
+    const text = !low
+      ? pl ? `Fałszywy alarm. Najniższa widzialność to ${metres(e.lowest)}.` : `False alarm. The lowest visibility was ${metres(e.lowest)}.`
+      : `${pl ? `Widzialność spadła do ${metres(e.lowest)}.` : `Visibility fell to ${metres(e.lowest)}.`} ${
+          !e.misses
+            ? pl ? "Prognoza to zapowiedziała." : "The forecast had warned about it."
+            : !e.hits
+              ? pl ? "Prognoza tego nie zapowiedziała." : "The forecast had not warned about it."
+              : pl ? `Prognoza zapowiedziała ${e.hits} z ${low} takich godzin.` : `The forecast had warned about ${e.hits} of ${low} such hours.`
+        }`;
+    return `<li><time datetime="${e.from}">${date(from, { day: "numeric", month: "long" })}, ${clock(from)}–${clock(to)}</time><span>${text}</span></li>`;
+  });
+  return `<p>${
+    pl
+      ? "Sprawdzam, co prognoza mówiła 2–3 godziny wcześniej. Granicą jest widzialność 1000 m. Jedna liczba to jedna godzina."
+      : "I check what the forecast said 2–3 hours earlier. The limit is visibility of 1,000 m. Each count is one hour."
+  }</p><dl class="qs">${counts.map(([c, n, name, about]) => `<div class="${c}"><dt><b>${name}</b>${about}</dt><dd>${n}</dd></div>`).join("")}</dl><p>${notes.join(" ")}</p>${
+    episodes.length ? `<h3>${pl ? "Ostatnie takie godziny" : "Most recent cases"}</h3><ul class="qe">${episodes.join("")}</ul>` : ""
+  }`;
 }

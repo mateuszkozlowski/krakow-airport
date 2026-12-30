@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { appDays, appHours } from "../src/lib/weather/app-forecast";
+import { appDays, appPage } from "../src/lib/weather/app-forecast";
 import { assess } from "../src/lib/weather/engine";
 import { observation } from "../src/lib/weather/parse";
 import type { Conditions, Snapshot } from "../src/lib/weather/model";
@@ -32,13 +32,16 @@ for (const [locale, file, fog, fine] of [
 ] as const)
   test(`the app gets the page's own sentences (${locale})`, () => {
     const template = readFileSync(`prototypes/claude/${file}.html`, "utf8");
-    const hours = appHours(snapshot(), now, locale, template, graphics);
+    const { hours, now: say } = appPage(snapshot(), now, locale, template, graphics);
     assert.equal(hours.length, 49);
     assert.equal(hours[0].t, now);
     assert.equal(hours[1].arr[0], 4);
     assert.match(hours[1].arr[2], fog);
     assert.match(hours[10].arr[2], fine);
     assert.equal(hours[10].arr[0], 1);
+    assert.match(say.arr!.headline, locale === "pl" ? /^Gęsta mgła do 18:00$/ : /^Dense fog until 18:00$/);
+    assert.equal(say.arr!.level, 4);
+    assert.deepEqual(say.arr!.next, []);
     for (const h of hours)
       for (const v of [h.dep, h.arr]) {
         assert.ok(v[1].length > 5);

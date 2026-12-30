@@ -39,6 +39,37 @@ export interface Quality {
   falseAlarms: number;
   correctNegatives: number;
   byLevel: { level: number; count: number; lowVisibility: number }[];
+  /** First and last compared hour. */
+  since: string | null;
+  last: string | null;
+  /** Hours with low visibility or a warning, joined when they follow each other. Newest first. */
+  episodes: Episode[];
+}
+export interface Episode {
+  from: string;
+  to: string;
+  hits: number;
+  misses: number;
+  falseAlarms: number;
+  /** Lowest measured visibility in metres. */
+  lowest: number;
+}
+/** Hours further apart than this are separate events. */
+const episodeGap = 2 * 3600_000;
+const maxEpisodes = 6;
+function joinHours(hours: { at: number; kind: "hits" | "misses" | "falseAlarms"; visibility: number }[]): Episode[] {
+  const episodes: Episode[] = [];
+  for (const { at, kind, visibility } of [...hours].sort((a, b) => a.at - b.at)) {
+    let last = episodes.at(-1);
+    if (!last || at - Date.parse(last.to) > episodeGap) {
+      last = { from: new Date(at).toISOString(), to: "", hits: 0, misses: 0, falseAlarms: 0, lowest: visibility };
+      episodes.push(last);
+    }
+    last.to = new Date(at).toISOString();
+    last[kind]++;
+    last.lowest = Math.min(last.lowest, visibility);
+  }
+  return episodes.reverse().slice(0, maxEpisodes);
 }
 export function evaluate(
   predictions: Prediction[],
@@ -54,7 +85,11 @@ export function evaluate(
     falseAlarms: 0,
     correctNegatives: 0,
     byLevel: [],
+    since: null,
+    last: null,
+    episodes: [],
   };
+  const events: Parameters<typeof joinHours>[0] = [];
   let squared = 0;
   const verify = verificationIndex(observations, now);
   for (const p of predictions) {
@@ -71,6 +106,8 @@ export function evaluate(
     if (!observed) continue;
     const outcome = observed.conditions.visibility! < 1000 ? 1 : 0;
     q.matched++;
+    if (!q.since || target < Date.parse(q.since)) q.since = new Date(target).toISOString();
+    if (!q.last || target > Date.parse(q.last)) q.last = new Date(target).toISOString();
     if (p.arrival !== null) {
       let row = q.byLevel.find((r) => r.level === p.arrival);
       if (!row) {
@@ -90,6 +127,8 @@ export function evaluate(
     const predicted = p.visibilityProbability >= 0.5;
     squared += (p.visibilityProbability - outcome) ** 2;
     q.scored++;
+    if (outcome || predicted)
+      events.push({ at: target, kind: !outcome ? "falseAlarms" : predicted ? "hits" : "misses", visibility: observed.conditions.visibility! });
     if (outcome) {
       if (predicted) q.hits++;
       else q.misses++;
@@ -99,6 +138,7 @@ export function evaluate(
     }
   }
   q.brier = q.scored ? squared / q.scored : null;
+  q.episodes = joinHours(events);
   q.byLevel.sort((a, b) => a.level - b.level);
   return q;
 }

@@ -1,6 +1,7 @@
 import { runInNewContext } from "node:vm";
 import { parseMosmix, unzipSingle, mosmixUrl } from "./mosmix";
 import { renderClaudePreview } from "./claude-preview";
+import type { Reports } from "./reports";
 import type { Locale, Snapshot } from "./model";
 
 // Forecast for the Android app. The app must say exactly what the page says, so
@@ -18,25 +19,35 @@ export type AppConditions = {
 };
 export type AppHour = { t: number; c: AppConditions; dep: AppVerdict; arr: AppVerdict };
 export type AppDays = { from: number; hours: ([fog: number, storm: number, snow: number] | null)[] };
+/** The sentence about now, and what is still ahead: `i` is an index in `hours`. */
+export type AppNow = {
+  level: number;
+  headline: string;
+  detail: string;
+  next: { i: number; level: number; text: string }[];
+};
 export type AppForecast = {
   version: 1;
   generatedAt: string;
   observedAt: string | null;
   hours: AppHour[];
   days: AppDays | null;
+  /** Added in app 1.5. Older versions ignore both. */
+  now: { dep: AppNow | null; arr: AppNow | null };
+  reports: Reports;
 };
 
 const start = "\nconst D=";
 // The last definition the sentences need.
 const last = "\nconst ok=";
 
-export function appHours(
+export function appPage(
   snapshot: Snapshot,
   now: number,
   locale: Locale,
   template: string,
   graphics: string,
-): AppHour[] {
+): Pick<AppForecast, "hours" | "now"> {
   const html = renderClaudePreview(snapshot, now, locale, template, {
     production: true,
     kind: "home",
@@ -59,12 +70,14 @@ export function appHours(
   runInNewContext(
     `${graphics}\nvar Grafika=window.Grafika||Grafika;{${definitions}
 const clean=h=>h.replace(/<svg[\\s\\S]*?<\\/svg>/g,"").replace(/<[^>]*>/g,"").trim();
-out=JSON.stringify(H.map((x,i)=>{const o={t:x.t,c:{visibility:x.c.visibility,ceiling:x.c.ceiling,weather:x.c.weather,wind:{direction:x.c.wind.direction,speed:x.c.wind.speed??0,gust:x.c.wind.gust},temperature:x.c.temperature,rvr:x.c.rvr??null,cloudsKnown:!!x.c.cloudsKnown,cloudCover:x.c.cloudCover??null}};
-for(const q of ["dep","arr"]){op=q;cur=i;const m=x.model[q];o[q]=[m.level,m.message,clean(why(x,rate(x)))]}return o}))}`,
+const hours=H.map((x,i)=>{const o={t:x.t,c:{visibility:x.c.visibility,ceiling:x.c.ceiling,weather:x.c.weather,wind:{direction:x.c.wind.direction,speed:x.c.wind.speed??0,gust:x.c.wind.gust},temperature:x.c.temperature,rvr:x.c.rvr??null,cloudsKnown:!!x.c.cloudsKnown,cloudCover:x.c.cloudCover??null}};
+for(const q of ["dep","arr"]){op=q;cur=i;const m=x.model[q];o[q]=[m.level,m.message,clean(why(x,rate(x)))]}return o}),now={dep:null,arr:null};
+cur=0;for(const q of ["dep","arr"]){op=q;const v=KRK_NOW[q];if(v)now[q]={level:v.level,headline:v.headline,detail:v.detail,next:upcoming().map(g=>({i:g.i,level:g.l,text:g.t}))}}
+out=JSON.stringify({hours,now})}`,
     context,
     { timeout: 1000 },
   );
-  return JSON.parse(context.out ?? "[]") as AppHour[];
+  return JSON.parse(context.out ?? "") as Pick<AppForecast, "hours" | "now">;
 }
 
 const rate = (kml: string, name: string, size: number) => {

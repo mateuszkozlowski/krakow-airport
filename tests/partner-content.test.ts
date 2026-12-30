@@ -48,7 +48,7 @@ test("fog guidance starts hidden and points to the existing localized guide", ()
   for (const [path, destination] of [["/pl", "/pl/mgla-balice"], ["/en", "/en/fog-at-krakow-airport"]] as const) {
     const html = page(path);
     assert.ok(html.includes(`id="fog-help" href="${destination}" hidden`));
-    assert.ok(html.includes("$('fog-help').hidden=!(r.l>=2&&fogHere)"));
+    assert.ok(html.includes("$('fog-help').hidden=!(late||r.l>=2&&fogHere)"));
   }
 });
 

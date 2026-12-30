@@ -2,8 +2,9 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { cached } from "@/lib/cache";
 import { claudeRoute } from "@/lib/claude-routes";
-import { appHours, fetchAppDays, type AppForecast } from "@/lib/weather/app-forecast";
+import { appPage, fetchAppDays, type AppForecast } from "@/lib/weather/app-forecast";
 import { getPublicWeather } from "@/lib/weather/public-snapshot";
+import { airportReports } from "@/lib/weather/reports";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -30,8 +31,9 @@ export async function GET(request: Request) {
       version: 1,
       generatedAt: new Date(now).toISOString(),
       observedAt: snapshot.observed?.at ?? null,
-      hours: appHours(snapshot, now, locale, template, graphics),
+      ...appPage(snapshot, now, locale, template, graphics),
       days: recent && { from: recent.from, hours: recent.hours },
+      reports: airportReports(snapshot, locale, now),
     };
     return Response.json(body, {
       headers: {

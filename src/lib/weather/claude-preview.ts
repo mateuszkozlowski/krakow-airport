@@ -10,6 +10,9 @@ import { addAppPromo } from "../app/promo";
 import { shareForecastPeriod } from "./forecast";
 import { passengerOutlook, visibilityText } from "./presentation";
 import { currentWarning, warningHeadline, warningLine } from "./imgw";
+import { assess, configAt, defaultConfig } from "./engine";
+import { airportReports } from "./reports";
+import { fogEnded, verdict, type Verdict } from "./verdict";
 import type { Assessment, Conditions, Locale, Snapshot } from "./model";
 
 const missing: Assessment = {
@@ -180,6 +183,28 @@ export function renderClaudePreview(
         results[i][op] = { ...outlook, message, warning: true };
     }
   }
+  const now48: { dep: Verdict | null; arr: Verdict | null } = { dep: null, arr: null };
+  for (const op of ["dep", "arr"] as const) {
+    const operation = op === "dep" ? "departure" : "arrival";
+    // An IMGW warning for this very moment already has its own headline.
+    if (results[0][op].warning) continue;
+    const at = (t: number) => shareForecastPeriod(snapshot, new Date(t).toISOString(), now);
+    const present = at(now);
+    now48[op] = verdict({
+      now, locale, operation, current: op === "dep" ? dep : arr,
+      present: present && { at: now, source: present.source, period: present, outlook: passengerOutlook(present, operation, locale) },
+      hours: data.flatMap((row, i) => {
+        const t = Number(row[0]);
+        if (!i || t % 3600000) return [];
+        const period = at(t);
+        return [{ at: t, source: period?.source ?? null, period, outlook: results[i][op] }];
+      }),
+      fogEnded: fogEnded(snapshot.history, now, (o) => assess(o.conditions, "arrival", configAt(defaultConfig, o.at))),
+    });
+    // The first bar and the headline show the same colour.
+    const level = now48[op]?.level;
+    if (level && level > (results[0][op].level ?? 0) && (dep.fresh || level > 1)) results[0][op] = { ...results[0][op], level, message: now48[op]!.headline };
+  }
   if (
     options.requested &&
     (!Number.isFinite(selectedMs) ||
@@ -202,7 +227,8 @@ export function renderClaudePreview(
   const initialOp = options.operation === "departure" ? "dep" : "arr";
   const insights = weatherInsights(snapshot, locale, now);
   const initialOutlook = results[initial][initialOp];
-  const initialMessage = initialOutlook.message;
+  const initialVerdict = initial ? null : now48[initialOp];
+  const initialMessage = initialVerdict?.headline ?? initialOutlook.message;
   const initialPeriod = initial
     ? shareForecastPeriod(snapshot, new Date(selectedMs).toISOString(), now)
     : null;
@@ -210,6 +236,7 @@ export function renderClaudePreview(
     ? initialPeriod?.conditions
     : dep.conditions;
   const initialSummary = (() => {
+    if (initialVerdict?.detail) return initialVerdict.detail;
     if (initialOutlook.tone !== "visibility" || !initialConditions) return "";
     const { visibility } = initialConditions;
     const weather = initialConditions.weather.filter((code) => !/^(?:VC|RE)/.test(code));
@@ -285,7 +312,7 @@ export function renderClaudePreview(
     .replace('<button id="dep">', `<button id="dep" aria-pressed="${initialOp === "dep"}">`)
     .replace(
       '<p class="hd" id="h"></p>',
-      `<p class="hd${initialMessage.length > 31 ? " long" : ""}" id="h"${initialOutlook.warning ? ' style="--t:var(--t2)"' : initialOutlook.tone === "visibility" ? ' style="--t:var(--t1)"' : ""}>${initialMessage}</p>`,
+      `<p class="hd${initialMessage.length > 31 ? " long" : ""}" id="h"${initialVerdict ? ` style="--t:var(--t${initialVerdict.level})"` : initialOutlook.warning ? ' style="--t:var(--t2)"' : initialOutlook.tone === "visibility" ? ' style="--t:var(--t1)"' : ""}>${initialMessage}</p>`,
     )
     .replace(
       '<p class="why" id="why"></p>',
@@ -310,7 +337,12 @@ export function renderClaudePreview(
   html = patch(
     html,
     /const D=\[[^\n]*;\n/,
-    `const D=${safeJson(data)};\nconst KRK_RESULTS=${safeJson(results)};\nconst KRK_INITIAL=${safeJson({ index: initial, op: initialOp })};\nlet KRK_OBS=${safeJson(dep.fresh && dep.observedAt ? new Intl.DateTimeFormat(locale === "pl" ? "pl-PL" : "en-GB", { timeZone: "Europe/Warsaw", hour: "2-digit", minute: "2-digit" }).format(new Date(dep.observedAt)) : null)};\n`,
+    `const D=${safeJson(data)};\nconst KRK_RESULTS=${safeJson(results)};\nconst KRK_INITIAL=${safeJson({ index: initial, op: initialOp })};\nlet KRK_OBS=${safeJson(dep.fresh && dep.observedAt ? new Intl.DateTimeFormat(locale === "pl" ? "pl-PL" : "en-GB", { timeZone: "Europe/Warsaw", hour: "numeric", minute: "2-digit" }).format(new Date(dep.observedAt)).replace(/^0(?=\d)/, "") : null)};\n`,
+  );
+  html = patch(
+    html,
+    "let KRK_NOW=null,KRK_REPORTS=null;",
+    `let KRK_NOW=${safeJson(now48)};\nlet KRK_REPORTS=${safeJson(airportReports(snapshot, locale, now))};`,
   );
   html = patch(
     html,
@@ -362,11 +394,11 @@ export function renderClaudePreview(
     "const P={",
     "function rate(x){const r=rawRate(x),model=x.model[op];if(r.l!==model.level){r.m=null;r.s=null}return {...r,l:model.level}}\nconst P={",
   );
-  html = patch(html, "hd=HEAD(r.l)", "hd=x.model[op].message");
+  html = patch(html, ":HEAD(r.l)", ":x.model[op].message");
   html = patch(
     html,
-    "$('h').style.setProperty('--t',`var(--t${r.l??0})`)",
-    "$('h').style.setProperty('--t',`var(--t${x.model[op].warning?2:({visibility:1,chance:0})[x.model[op].tone]??x.model[op].headline??r.l??0})`)",
+    "$('h').style.setProperty('--t',`var(--t${V?V.level:r.l??0})`)",
+    "$('h').style.setProperty('--t',`var(--t${V?V.level:x.model[op].warning?2:({visibility:1,chance:0})[x.model[op].tone]??x.model[op].headline??r.l??0})`)",
   );
   // Keep the text and timeline usable if WebGL is unavailable or lost.
   html = patch(
@@ -392,17 +424,17 @@ async function krkRefreshWeather(){
  try{
   const u=new URL('/api/claude-preview',location.origin);u.searchParams.set('lang',document.documentElement.lang==='en'?'en':'pl');u.searchParams.set('operation',op==='arr'?'arrival':'departure');if(cur)u.searchParams.set('at',new Date(H[cur].t).toISOString());
   const response=await fetch(u,{cache:'no-store',signal:AbortSignal.timeout(15000)});if(!response.ok)throw Error('weather');const body=await response.text();
-  const raw=body.match(/^const D=([^\n]*);$/m),res=body.match(/^const KRK_RESULTS=([^\n]*);$/m),obs=body.match(/^let KRK_OBS=([^\n]*);$/m),ins=body.match(/^let KRK_INSIGHTS=([^\n]*);$/m);if(!raw||!res||!obs||!ins)throw Error('weather');
+  const raw=body.match(/^const D=([^\n]*);$/m),res=body.match(/^const KRK_RESULTS=([^\n]*);$/m),obs=body.match(/^let KRK_OBS=([^\n]*);$/m),ins=body.match(/^let KRK_INSIGHTS=([^\n]*);$/m),say=body.match(/^let KRK_NOW=([^\n]*);$/m),rep=body.match(/^let KRK_REPORTS=([^\n]*);$/m);if(!raw||!res||!obs||!ins||!say||!rep)throw Error('weather');
   const rows=JSON.parse(raw[1]),scores=JSON.parse(res[1]),insights=JSON.parse(ins[1]);if(!insights||typeof insights!=='object')throw Error('weather');if(!Array.isArray(rows)||rows.length!==scores.length||rows.length<1)throw Error('weather');
   const selected=cur?H[cur].t:null;const next=rows.map(([t,src,ens,d,a,c,sc],i)=>{const q=new Date(new Date(t).toLocaleString('en-US',{timeZone:'Europe/Warsaw'}));return{t,src,ens,h:q.getHours(),hm:q.getHours()+':'+String(q.getMinutes()).padStart(2,'0'),d:q.getDate(),w:q.getDay(),c:cond(c),dep:ev(d),arr:ev(a),sc:sc.map(([k,p,c,d,a])=>({k,p,c:cond(c),dep:ev(d),arr:ev(a)})),model:scores[i]}});
   const wn=body.match(/<p class="wrn" id="wrn"[^>]*>(?:<a[^>]*>([^<]*)<\/a>)?<\/p>/),wl=$('wrn');if(wn&&wl){wl.hidden=!wn[1];wl.dataset.d=(wn[0].match(/data-d="(\d)"/)||[])[1]||'';wl.innerHTML=wn[1]?'<a href="https://meteo.imgw.pl/">'+wn[1]+'</a>':''}
-  H.splice(0,H.length,...next);N=H.length;KRK_OBS=JSON.parse(obs[1]);KRK_INSIGHTS=insights;const found=selected===null?0:H.findIndex((x,i)=>i>0&&x.t===selected);cur=found<0?0:found;
+  H.splice(0,H.length,...next);N=H.length;KRK_OBS=JSON.parse(obs[1]);KRK_INSIGHTS=insights;KRK_NOW=JSON.parse(say[1]);KRK_REPORTS=JSON.parse(rep[1]);showReports();const found=selected===null?0:H.findIndex((x,i)=>i>0&&x.t===selected);cur=found<0?0:found;
   HS.innerHTML=H.map((x,i)=>'<i style="--i:'+i+'"></i>').join('');lw=0;populateWhen();draw();if(selected!==null&&found<0)keep();krkLastRefresh=Date.now();clearTimeout(krkTimer);krkTimer=setTimeout(krkExpire,600000);
  }catch(e){
   krkExpire();
  } finally{krkRefreshing=false}
 }
-function krkExpire(){if(Date.now()-krkLastRefresh>=599000){const message=document.documentElement.lang==='en'?'Weather data unavailable':'Brak aktualnych danych o pogodzie';H.forEach(x=>{x.model={dep:{level:null,message},arr:{level:null,message}};x.c=cond([null,null,[],null,null,null,null,null]);x.dep=ev([null,['missing'],null]);x.arr=ev([null,['missing'],null]);x.sc=[]});KRK_OBS=null;KRK_INSIGHTS={trend:null,cloudTrend:null,rvr:null,rvrMarker:null};draw()}}
+function krkExpire(){if(Date.now()-krkLastRefresh>=599000){const message=document.documentElement.lang==='en'?'Weather data unavailable':'Brak aktualnych danych o pogodzie';H.forEach(x=>{x.model={dep:{level:null,message},arr:{level:null,message}};x.c=cond([null,null,[],null,null,null,null,null]);x.dep=ev([null,['missing'],null]);x.arr=ev([null,['missing'],null]);x.sc=[]});KRK_OBS=null;KRK_NOW=null;KRK_INSIGHTS={trend:null,cloudTrend:null,rvr:null,rvrMarker:null};draw()}}
 let krkTimer=setTimeout(krkExpire,600000);window.krkRefreshWeather=krkRefreshWeather;setInterval(krkRefreshWeather,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-krkLastRefresh>=300000)krkRefreshWeather()});
 `;
   html = patch(
