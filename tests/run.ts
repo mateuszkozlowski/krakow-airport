@@ -42,3 +42,7 @@ import "./app-promo.test";
 import "./verdict.test";
 import "./reports.test";
 import "./quality-episodes.test";
+
+import "./sitemap-links.test";
+
+import "./guide-linking.test";
