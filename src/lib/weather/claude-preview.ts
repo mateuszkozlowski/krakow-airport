@@ -473,6 +473,7 @@ export type ClaudeDocumentOptions = {
   initialAt?: string | null;
   operation?: "arrival" | "departure";
   path?: string;
+  search?: string;
   alternate?: string;
   kind?: "home" | "index" | "guide" | "info" | "quality";
   gaId?: string;
@@ -549,6 +550,14 @@ export function decorateClaudeDocument(
     "g",
   );
   html = html.replace(filenamePattern, (filename) => links[filename]);
+  if (options.path) {
+    // The asset base points at /claude-preview/, so fragment-only links must
+    // explicitly target the current page. Preserve its query (e.g. app source).
+    const query = new URLSearchParams(options.search ?? "").toString();
+    const destination = options.path + (query ? `?${query.replaceAll("&", "&amp;")}` : "");
+    html = html.replace(/(<a\b[^>]*\bhref=)(["'])#([^"']+)\2/gi,
+      (_, prefix: string, quote: string, fragment: string) => `${prefix}${quote}${destination}#${fragment}${quote}`);
+  }
   const guidesUrl = locale === "pl" ? "/pl/poradniki" : "/en/guides";
   const methodUrl = locale === "pl" ? "/pl/metodologia" : "/en/methodology";
   html = html.replace(/<footer\b[^>]*>[\s\S]*?<\/footer>/, (footer) => {

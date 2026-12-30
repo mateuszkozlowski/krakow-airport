@@ -50,6 +50,7 @@ export async function GET(request: Request) {
   const options = {
     production: true,
     path: route.path,
+    search: new URL(request.url).search,
     alternate: route.alternate,
     kind: route.kind,
     gaId,
