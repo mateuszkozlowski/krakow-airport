@@ -4,6 +4,8 @@ import { readFileSync } from "node:fs";
 import { evaluate, type Prediction } from "../src/lib/weather/quality";
 import { evaluateShadow } from "../src/lib/weather/shadow-quality";
 import { applyLiveQuality } from "../src/lib/weather/claude-quality";
+import { decorateClaudeDocument } from "../src/lib/weather/claude-preview";
+import { claudeRoutes } from "../src/lib/claude-routes";
 import type { Observation } from "../src/lib/weather/model";
 
 const start = Date.parse("2026-12-26T00:00:00Z"), hour = 3600000;
@@ -51,4 +53,50 @@ test("empty and calm periods say so", () => {
   const calm = evaluate(predictions.slice(4, 5), observations.slice(4, 5), now);
   assert.match(page("pl", calm), /ani razu nie spadła/);
   assert.match(page("en", calm), /never fell below/);
+});
+
+test("quality and methodology use the guide layout and matching localized breadcrumbs", () => {
+  for (const [locale, qualityPath, methodPath] of [
+    ["pl", "/pl/jakosc-prognozy", "/pl/metodologia"],
+    ["en", "/en/forecast-quality", "/en/methodology"],
+  ] as const) {
+    for (const path of [qualityPath, methodPath]) {
+      const route = claudeRoutes.find((r) => r.path === path)!;
+      const template = readFileSync(`prototypes/claude/${route.filename}`, "utf8");
+      const content = route.kind === "quality" ? page(locale, evaluate(predictions, observations, now)) : template;
+      const html = decorateClaudeDocument(content, locale, { ...route, production: true });
+      assert.match(html, /<main class="gd"><div class="hero"><div class="cv">/);
+      assert.match(html, /<div class="cols"><details class='toc'>/);
+      assert.doesNotMatch(html, /\.gd \.cols\{display:block\}/);
+      const crumb = html.match(/<nav class="crumb"[^>]*>[\s\S]*?<\/nav>/)![0];
+      assert.ok(crumb.includes(`href="/${locale}"`));
+      assert.ok(crumb.includes('aria-current="page"'));
+      if (route.kind === "quality") assert.ok(crumb.includes(`href="${methodPath}"`));
+      const json = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)]
+        .map((match) => JSON.parse(match[1]));
+      const trail = json.find((entry) => entry["@type"] === "BreadcrumbList");
+      assert.ok(trail);
+      assert.deepEqual(trail.itemListElement.map((item: { item: string }) => item.item),
+        [
+          `https://www.krk.flights/${locale}`,
+          `https://www.krk.flights${methodPath}`,
+          ...(route.kind === "quality" ? [`https://www.krk.flights${qualityPath}`] : []),
+        ]);
+      if (route.kind === "quality") {
+        const stats = html.match(/<dl class="qs">([\s\S]*?)<\/dl>/)![1];
+        assert.deepEqual([...stats.matchAll(/<dd>(\d+)<\/dd>/g)].map((match) => +match[1]), [2, 1, 2, 2]);
+      }
+    }
+  }
+});
+
+test("all passenger guides retain the shared guide header and breadcrumb links", () => {
+  for (const route of claudeRoutes.filter((r) => r.kind === "guide")) {
+    const source = readFileSync(`prototypes/claude/${route.filename}`, "utf8");
+    const html = decorateClaudeDocument(source, route.locale, { ...route, production: true });
+    assert.match(html, /<main class="gd"><div class="hero"><div class="cv">/, route.path);
+    const crumb = html.match(/<nav class="crumb"[^>]*>[\s\S]*?<\/nav>/)![0];
+    assert.ok(crumb.includes(`href="/${route.locale}"`), route.path);
+    assert.ok(crumb.includes(route.locale === "pl" ? 'href="/pl/poradniki"' : 'href="/en/guides"'), route.path);
+  }
 });
