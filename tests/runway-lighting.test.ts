@@ -21,7 +21,10 @@ test("runway 25 threshold, displaced portion and landing length follow the EPKK 
   assert.ok(edges.filter(q=>q.d<threshold).every(q=>q.r>.9&&q.g<.2));
   const center=p.filter(q=>q.x===0&&q.intensity===700);
   assert.equal(center.length,76);assert.ok(center.every(q=>q.d>=threshold&&q.d<=threshold+2280));
-  assert.ok(p.filter(q=>q.d===threshold-2&&q.g>.9).length>=20);
+  const green=p.filter(q=>q.d===threshold-2&&q.g>.9);
+  assert.equal(green.length,31);
+  // AIP AD 2.14 lists green wing bars for threshold 25: five lights and 10 m on each side.
+  for(const side of [-1,1]) assert.deepEqual(green.filter(q=>q.x*side>30).map(q=>Math.abs(q.x)),[31,33.5,36,38.5,41]);
 });
 test("taxiway lighting is left of runway 25 and uses blue edges with green centre",()=>{
   const p=geometry();
@@ -50,9 +53,13 @@ test("taxiway pavement follows the sourced paths and connects B with the runway"
   const lamps=geometry();
   const green=lamps.filter(q=>q.intensity===120);
   const distance=(q:Lamp,a:number[],b:number[])=>{const x=b[0]-a[0],d=b[1]-a[1],t=Math.max(0,Math.min(1,((q.x-a[0])*x+(q.d-a[1])*d)/(x*x+d*d)));return Math.hypot(q.x-a[0]-t*x,q.d-a[1]-t*d)};
+  assert.ok(green.every(q=>q.spacing<=15));
+  assert.ok(green.some(q=>q.r>.9&&q.x>-90) && green.filter(q=>q.r>.9).every(q=>q.x>-90));
+  const blueLamps=lamps.filter(q=>q.intensity===105);
+  assert.ok(blueLamps.every(q=>paths.every(p=>p.points.slice(1).every((b,i)=>distance(q,p.points[i],b)>p.width/2-1))),"no edge light stands on pavement");
   assert.ok(green.every(q=>paths.filter(p=>["A","B","F"].includes(p.name)).some(p=>p.points.slice(1).some((b,i)=>distance(q,p.points[i],b)<.1))));
   assert.ok(lamps.filter(q=>q.intensity===105).every(q=>q.intensity<700));
 });
 test("both localized homepages load the same updated scene",()=>{
-  for(const name of ["nowa","home"]) assert.match(readFileSync(`prototypes/claude/${name}.html`,"utf8"),/scena\.js\?v=20270101-1/);
+  for(const name of ["nowa","home"]) assert.match(readFileSync(`prototypes/claude/${name}.html`,"utf8"),/scena\.js\?v=20270101-2/);
 });

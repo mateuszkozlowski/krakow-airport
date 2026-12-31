@@ -23,7 +23,7 @@ const isoWeek = (time: number) => {
 };
 
 export const ACTIONS = ["added", "removed", "calendar", "axis", "guide", "sentEvening", "sentChange", "opened", "muted", "widget"] as const;
-export const SOURCES = ["glowna", "karta", "menu", "stopka", "poradnik", "qr", "strona"] as const;
+export const SOURCES = ["glowna", "karta", "menu", "stopka", "poradnik", "os", "qr", "strona"] as const;
 const FIRST = ["day", "week", "month", "alive"] as const;
 const BACK = ["1", "7", "30"] as const;
 
