@@ -10,7 +10,7 @@ export const mosmixUrl =
 
 const hour = 3600000;
 const elements = [
-  "TTT", "Td", "DD", "FF", "FX1", "ww", "VV", "VV10", "N05", "Neff", "RRS1c",
+  "TTT", "Td", "DD", "FF", "FX1", "ww", "wwM", "VV", "VV10", "N05", "Nl", "Neff", "RRS1c",
 ] as const;
 type Element = (typeof elements)[number];
 export type MosmixData = {

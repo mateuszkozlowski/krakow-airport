@@ -46,3 +46,7 @@ import "./quality-episodes.test";
 import "./sitemap-links.test";
 
 import "./guide-linking.test";
+
+import "./mosmix-comparison.test";
+import "./post-dedup.test";
+import "./history-retention.test";
