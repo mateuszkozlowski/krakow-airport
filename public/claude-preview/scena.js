@@ -37,11 +37,16 @@ void main(){vec2 q=vec2(gl_FragCoord.x,R.y*px-gl_FragCoord.y)/px;float dy=q.y-Y,
   if(gst>0.&&white<.6){float gw=ns(vec2(X*.030-wt*3.2*sign(wsd),L*.012+wt*.5)),g2=ns(vec2(X*.11-wt*7.*sign(wsd),L*.035));gr*=1.+gst*(.42*smoothstep(.45,.85,gw*.7+g2*.3)-.10)*smoothstep(900.,60.,D);}
   if(hail>0.){vec2 hv=vec2(X*2.8,L*.95),hc=floor(hv);float hp=step(1.-.13*hail,h1(hc))*smoothstep(.34,.16,length((fract(hv)-.3-.4*vec2(h1(hc+5.),h1(hc+8.)))*vec2(1.,.8)))*smoothstep(3.2,.3,fy);gr=mix(gr,vec3(.88,.91,.95)*mix(.35,1.,day),max(hp*.62,hail*.34*smoothstep(.42,.70,nz)*(.5+.5*fine)));}gr=mix(gr,vec3(.76,.82,.87)*(.72+.42*k),ice*(.50+.42*smoothstep(.30,.62,.5*fine+.5*nz)));
   vec3 as=mix(vec3(.20,.205,.21),vec3(.470,.475,.475)*lit,day)*(.93+.10*mix(ns(vec2(X*1.3,L*.25)),.5,smoothstep(2.,20.,fy))+.13*(mix(h1(floor(vec2(X*14.,L*5.))),.5,smoothstep(.10,.9,fy))-.35));{float pv=floor(X/7.5);as*=.95+.10*h1(vec2(pv,floor(L/260.)));as*=1.-.16*stripe(mod(X+3.75,7.5)-3.75,fx*.8+.04,.05)*smoothstep(1.6,.2,fx);as*=.94+.12*fb(vec2(X*.12,L*.018));as*=1.-.13*step(mod(L,7.5),.10+fy*.3)*smoothstep(1.4,.2,fy);as=mix(as,as*.86,step(.82,h1(vec2(pv,floor(L/37.5))))*.6);float sq=abs(X-7.5*pv-3.75-1.6*sin(L*.09+pv*9.)-.8*sin(L*.31+pv));as*=1.-.20*smoothstep(.07+fx,.02,sq)*step(.80,h1(vec2(pv,floor(L/22.))))*smoothstep(3.5,.5,fy);float rd=L-112.,rb=smoothstep(110.,330.,rd)*(1.-smoothstep(620.,1150.,rd))+.35*smoothstep(1900.,2300.,rd);float rs=exp(-pw2((abs(X)-4.6)/2.9))*(.62+.5*fb(vec2(X*1.7,L*.012)));as*=1.-.46*clamp(rb*rs,0.,1.);float st=fb(vec2(X*2.3+sin(L*.004)*2.,L*.0045));as*=1.-.62*smoothstep(.50,.68,st)*exp(-pw2(X/11.))*(.35+.65*smoothstep(40.,260.,rd))*(1.-.6*smoothstep(1000.,1500.,rd))*step(-20.,rd);float jg=fb(vec2(X*1.1,L*.006+3.));as*=1.-.56*smoothstep(300.,430.,rd+110.*(jg-.5))*(1.-smoothstep(700.,1050.,rd+260.*(jg-.5)))*smoothstep(8.5,4.5,abs(X)+7.*(jg-.5));}as*=mix(1.,.62,wetg);
-  float edge=stripe(X,fx+.1,30.),run=edge*smoothstep(-fy-.2,fy+.2,L+128.)*smoothstep(-fy,fy,2660.-L);
-  float sh=stripe(X,fx+.1,31.6)*smoothstep(-fy-1.5,fy+1.5,L+134.);vec3 g=mix(gr,as*.74,sh*.9);
+  float edge=stripe(X,fx+.1,30.),run=edge*smoothstep(-fy-.2,fy+.2,L+128.)*smoothstep(-fy,fy,2424.-L);
+  float sh=stripe(X,fx+.1,31.6)*smoothstep(-fy-1.5,fy+1.5,L+128.);vec3 g=mix(gr,as*.74,sh*.9);
+  // Schematic parallel taxiway, on the airport side of the runway. Its shape
+  // is illustrative, not an operational chart of individual taxiways.
+  float twy=stripe(X+88.,fx+.2,11.5)*smoothstep(330.-fy,380.+fy,L)*(1.-smoothstep(2320.-fy,2380.+fy,L));
+  for(int j=0;j<2;j++){float z=j==0?700.:1600.;float c=(L-z)-1.4*(-X-31.);float cn=stripe(c,fy+fx*1.4+1.,12.)*smoothstep(28.,45.,-X)*(1.-smoothstep(90.,105.,-X));twy=max(twy,cn);}
+  g=mix(g,as*.68,clamp(twy*(1.-run)*.85,0.,1.));
   float d=L-112.,far=smoothstep(8.,45.,fy),m=0.;
-  float ax0=abs(X),dash=mix(step(mod(d,50.),30.),.6,far);m+=stripe(X,fx*.7+.03,.45)*dash*step(60.,d);
-  m+=stripe(abs(X)-29.,fx*.7+.03,.45);m+=smoothstep(.9,.4,abs(d+1.))*step(abs(X),30.)*.8;
+  float ax0=abs(X),dash=mix(step(mod(d,50.),30.),.6,far);m+=stripe(X,fx*.7+.03,.45)*dash*step(60.,d)*step(d,2312.);
+  m+=stripe(abs(X)-29.,fx*.7+.03,.45)*step(L,2424.);m+=smoothstep(.9,.4,abs(d+1.))*step(abs(X),30.)*.8;
   float key=step(6.,d)*step(d,36.)*step(abs(abs(X)-14.),11.7)*step(.5,fract(abs(X)/3.6));m+=key*(1.-smoothstep(.8,3.,fx));
   if(d<-6.&&d>-232.){float a=mod(-d-8.,46.);m+=(stripe(X,fx*.7+.03,.45)*step(7.,a)*step(a,30.)+smoothstep(.75,.35,abs(ax0-a*.62))*step(a,7.5))*.85;}
   float aim=step(400.,d)*step(d,450.)*stripe(abs(X)-13.5,fx,4.);m+=aim;
@@ -140,16 +145,23 @@ void main(){vec2 u=gl_FragCoord.xy*r,o=u-.5;float e=dot(o,o),far=exp(-abs((1.-u.
  float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,.89);c+=vec3(-.004,.001,.010)*(1.-smoothstep(0.,.35,l))+vec3(.012,.004,-.010)*smoothstep(.55,1.,l)*day;c=c*.982+.008;
  vec2 g=floor(gl_FragCoord.xy/max(1.,px*.72));float z=(h(g+3.7)+h(g*1.37+17.3)-1.)*.62+(v(gl_FragCoord.xy/px*.62)-.5)*.55;c+=z*mix(.056,.021,day)*(.42+1.1*sqrt(max(l,0.))*(1.-.62*l));
  gl_FragColor=vec4(clamp(c,0.,1.),1.);}`;
-const W=[1,.76,.40],LED=[1,.92,.78],YL=[1,.56,.10],G=[.05,1,.36],RD=[1,.12,.10];
-function lights(){const o=[],T=112,end=T+2550,add=(x,d,z,c,i=1000,sp=60)=>o.push(x,d,z,i,...c,sp);
- for(let d=60;d<=2550;d+=60)for(const s of[-1,1])add(s*31,T+d,.4,2550-d<=600?YL:LED,1400);
- for(let d=15;d<2550;d+=30){const r=2550-d;add(0,T+d,0,r<=300?RD:r<=900&&Math.floor(d/30)%2?RD:W,700,30)}
+const W=[1,.76,.40],LED=[1,.92,.78],YL=[1,.56,.10],G=[.05,1,.36],RD=[1,.12,.10],BLU=[.035,.25,1.];
+function lights(){const o=[],T=112,start=T-238,end=T+2312,add=(x,d,z,c,i=1000,sp=60)=>o.push(x,d,z,i,...c,sp);
+ // AIP EPKK AD 2.13–2.14: displaced threshold 238 m, landing length
+ // 2312 m; edge lamps before threshold are red when viewed from approach.
+ for(let d=0;d<=2520;d+=60)for(const s of[-1,1])add(s*31,start+d,.4,d<240?RD:2520-d<=600?YL:LED,1400);
+ for(let d=30;d<=2280;d+=30){const r=2280-d;add(0,T+d,0,r<300?RD:r<900&&Math.floor(d/30)%2?RD:LED,700,30)}
  for(let x=-30;x<=30;x+=3)add(x,T-2,.2,G,1500);for(let x=-28;x<=28;x+=5.6)add(x,end,.3,RD);
- for(let n=1;n<=30;n++){for(let x=-2;x<=2;x++)add(x*1.35,T-30*n,.5,W,1000,30);
+ for(let n=1;n<=29;n++){for(let x=-2;x<=2;x++)add(x*1.35,T-30*n,.5,W,1000,30);
   if(n<=9)for(const s of[-1,1])for(let k=0;k<3;k++)add(s*(10+k*1.5),T-30*n,.4,RD,900,30); // czerwone rzędy boczne, ostatnie 270 m
   if(n==5)for(const s of[-1,1])for(let k=0;k<3;k++)add(s*(4.6+k*1.8),T-150,.5,W);
   if(n==10)for(const s of[-1,1])for(let x=5.5;x<=27;x+=4.3)add(s*x,T-300,.6,W)}
- for(let d=30;d<=900;d+=30)for(const s of[-1,1])for(let k=0;k<3;k++)add(s*(10+k*1.5),T+d,0,W,500,30); // strefa przyziemienia
+ for(let d=30;d<=900;d+=30)for(const s of[-1,1])for(let k=0;k<3;k++)add(s*(10+k*1.5),T+d,0,LED,500,30); // strefa przyziemienia
+ // Blue edge lights and a green centreline: an illustrative taxiway, not a
+ // report of live lamp status or the exact operating configuration at EPKK.
+ for(let d=270;d<=2550;d+=30){add(-76.5,T+d,.25,BLU,620,30);add(-99.5,T+d,.25,BLU,620,30);add(-88,T+d,.08,G,480,30)}
+ // Curved lead-offs stop short of the runway; no simulated stop-bar state.
+ for(const a of[700,1600])for(let x=45;x<=85;x+=6){const d=T+a+1.4*(x-31);add(-x,d,.08,G,420,12);add(-x,d-16,.22,BLU,450,12);add(-x,d+16,.22,BLU,450,12)}
  for(let i=0;i<4;i++)add(-46-i*9,T+390,.6,i<2?W:RD,3000);return new Float32Array(o)}
 /* wysokość Słońca nad Balicami */
 function solar(date){const J=date/864e5+2440587.5-2451545,r=Math.PI/180,g=(357.529+.98560028*J)*r,L=(280.459+.98564736*J+1.915*Math.sin(g)+.02*Math.sin(2*g))*r,e=23.439*r,dc=Math.asin(Math.sin(e)*Math.sin(L)),ra=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L)),h=(280.46061837+360.98564737*J+19.785)*r-ra,f=50.078*r,el=Math.asin(Math.sin(f)*Math.sin(dc)+Math.cos(f)*Math.cos(dc)*Math.cos(h))/r,az=(Math.atan2(-Math.cos(dc)*Math.sin(h),Math.sin(dc)*Math.cos(f)-Math.cos(dc)*Math.sin(f)*Math.cos(h))/r+360)%360;return{el,az,evening:Math.sin(h)>0}}
