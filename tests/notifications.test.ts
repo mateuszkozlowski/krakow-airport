@@ -44,6 +44,7 @@ function fixture(count: number, initialLevel = 3) {
     ]),
   );
   const pair = webpush.generateVAPIDKeys();
+  const claims = new Map<string, string>();
   let cursor: string | null = null;
   let delay = false;
   let sent = 0;
@@ -65,11 +66,17 @@ function fixture(count: number, initialLevel = 3) {
         .map((key) => rows.get(String(key).split(":").pop()!) ?? null);
     }
     if (command[0] === "SET") {
+      if (String(command[1]).startsWith("krk:v2:push:")) {
+        const key = String(command[1]);
+        if (command.includes("NX") && claims.has(key)) return Response.json({ result: null });
+        claims.set(key, String(command[2]));
+      }
       if (command[1] === "krk:v2:push-cursor") cursor = String(command[2]);
       if (String(command[1]).startsWith("krk:v2:subscription:"))
         rows.set(String(command[1]).split(":").pop()!, String(command[2]));
       result = "OK";
     }
+    if (command[0] === "DEL" && String(command[1]).startsWith("krk:v2:push:")) claims.delete(String(command[1]));
     if (command[0] === "DEL" && command[1] === "krk:v2:push-cursor")
       cursor = null;
     return Response.json({ result });
@@ -178,4 +185,13 @@ test("notification work stops at its time budget and resumes with deferred subsc
   } finally {
     f.restore();
   }
+});
+
+test("overlapping and repeated collector calls send each alert once", async () => {
+  const f = fixture(2, 1);
+  try {
+    await Promise.all([sendNotifications(f.snapshot), sendNotifications(f.snapshot)]);
+    await sendNotifications(f.snapshot);
+    assert.equal(f.sent(), 2);
+  } finally { f.restore(); }
 });

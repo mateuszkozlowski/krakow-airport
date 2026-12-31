@@ -1,7 +1,5 @@
 name: Collect weather and opted-in reminders
 on:
-  schedule:
-    - cron: '*/30 * * * *'
   workflow_dispatch:
 permissions: {}
 concurrency:

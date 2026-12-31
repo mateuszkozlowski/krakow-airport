@@ -4,7 +4,12 @@ import type { Observation, Snapshot } from "./model";
 import { evaluate, visibilityProbability, type Prediction } from "./quality";
 import { fogModel, shadowPrediction, type ShadowPrediction } from "./fog-shadow";
 import { evaluateShadow } from "./shadow-quality";
-const retention = 90 * 86400000;
+import { comparisonRecord } from "./mosmix-comparison";
+const retention = 400 * 86400000;
+const qualityWindow = 90 * 86400000;
+const ttl = 401 * 86400;
+export const comparisonKey = "krk:v2:comparison-records";
+export const collectionKey = "krk:v2:collection-slots";
 const observationsKey = "krk:v2:observations";
 const predictionsKey = "krk:v2:predictions";
 const shadowKey = "krk:v2:shadow-predictions";
@@ -43,7 +48,7 @@ export async function collect(snapshot: Snapshot, recordedAt = new Date().toISOS
       predictionsKey,
       hour,
       JSON.stringify(prediction),
-      91 * 86400,
+      ttl,
     );
   }
   // Same issued model, TAF and persistence target. Atomic first-write wins;
@@ -58,9 +63,16 @@ export async function collect(snapshot: Snapshot, recordedAt = new Date().toISOS
       shadowKey,
       Date.parse(shadow.recordedAt),
       JSON.stringify(shadow),
-      91 * 86400,
+      ttl,
     );
   }
+  const recorded = Date.parse(recordedAt);
+  const comparison = comparisonRecord(snapshot, recordedAt);
+  const slot = Math.floor(recorded / 1800000);
+  await storage("EVAL", "if redis.call('EXISTS',KEYS[1]) == 0 then redis.call('ZADD',KEYS[2],ARGV[1],ARGV[2]); redis.call('SET',KEYS[1],'1','EX',ARGV[3]); return 1 end return 0", 2,
+    `krk:v2:comparison-slot:${slot}`, comparisonKey, recorded, JSON.stringify(comparison), ttl);
+  // One successful history collection per half-hour, even across retries.
+  await storage("ZADD", collectionKey, "NX", recorded, String(slot));
   await Promise.all([
     storage(
       "ZREMRANGEBYSCORE",
@@ -70,9 +82,13 @@ export async function collect(snapshot: Snapshot, recordedAt = new Date().toISOS
     ),
     storage("ZREMRANGEBYSCORE", predictionsKey, "-inf", Date.now() - retention),
     storage("ZREMRANGEBYSCORE", shadowKey, "-inf", Date.now() - retention),
-    storage("EXPIRE", observationsKey, 91 * 86400),
-    storage("EXPIRE", predictionsKey, 91 * 86400),
-    storage("EXPIRE", shadowKey, 91 * 86400),
+    storage("EXPIRE", observationsKey, ttl),
+    storage("EXPIRE", predictionsKey, ttl),
+    storage("EXPIRE", shadowKey, ttl),
+    storage("ZREMRANGEBYSCORE", comparisonKey, "-inf", Date.now() - retention),
+    storage("EXPIRE", comparisonKey, ttl),
+    storage("ZREMRANGEBYSCORE", collectionKey, "-inf", Date.now() - retention),
+    storage("EXPIRE", collectionKey, ttl),
   ]);
 }
 export async function getQuality() {
@@ -87,16 +103,16 @@ export async function getQuality() {
       storage<string[]>(
         "ZRANGEBYSCORE",
         observationsKey,
-        Date.now() - retention,
+        Date.now() - qualityWindow,
         "+inf",
       ),
       storage<string[]>(
         "ZRANGEBYSCORE",
         predictionsKey,
-        Date.now() - retention,
+        Date.now() - qualityWindow,
         "+inf",
       ),
-      storage<string[]>("ZRANGEBYSCORE", shadowKey, Date.now() - retention, "+inf"),
+      storage<string[]>("ZRANGEBYSCORE", shadowKey, Date.now() - qualityWindow, "+inf"),
     ]);
     if (o.status !== "fulfilled")
       throw new Error("Quality history unavailable");
