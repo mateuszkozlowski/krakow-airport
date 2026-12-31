@@ -82,7 +82,7 @@ test("Claude preview uses the existing current and forecast assessments, includi
     assert.equal(results.at(-1).dep.level, null);
     assert.ok(html.includes('src="/claude-preview/consent-popup.js?v=20261227-1"'));
     assert.match(html, /src="grafika\.js\?v=20261227-4"/);
-    assert.match(html, /src="scena\.js\?v=20261231-1"/);
+    assert.match(html, /src="scena\.js\?v=20270101-1"/);
     assert.doesNotMatch(html, /Jeśli się pojawi|If so, flights may be delayed/);
     assert.notEqual(
       html.match(/const D=([^\n]*);/)?.[1],
