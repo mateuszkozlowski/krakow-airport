@@ -53,3 +53,5 @@ import "./history-retention.test";
 
 import "./forecast-diagnostics.test";
 import "./research-export.test";
+
+import "./runway-lighting.test";
