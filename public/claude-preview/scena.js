@@ -188,25 +188,30 @@ function lights(){const o=[],T=112,start=T-238,end=T+2312,add=(x,d,z,c,i=1000,sp
  // 2312 m; edge lamps before threshold are red when viewed from approach.
  for(let d=0;d<=2520;d+=60)for(const s of[-1,1])add(s*31,start+d,.4,d<240?RD:2520-d<=600?YL:LED,1400);
  for(let d=30;d<=2280;d+=30){const r=2280-d;add(0,T+d,0,r<300?RD:r<900&&Math.floor(d/30)%2?RD:LED,700,30)}
- for(let x=-30;x<=30;x+=3)add(x,T-2,.2,G,1500);for(let x=-28;x<=28;x+=5.6)add(x,end,.3,RD);
+ for(let x=-30;x<=30;x+=3)add(x,T-2,.2,G,1500);for(const s of[-1,1])for(let n=0;n<5;n++)add(s*(31+n*2.5),T-2,.3,G,1500); // WBAR: AIP AD 2.14
+ for(let x=-28;x<=28;x+=5.6)add(x,end,.3,RD);
  for(let n=1;n<=29;n++){for(let x=-2;x<=2;x++)add(x*1.35,T-30*n,.5,W,1000,30);
   if(n<=9)for(const s of[-1,1])for(let k=0;k<3;k++)add(s*(10+k*1.5),T-30*n,.4,RD,900,30); // czerwone rzędy boczne, ostatnie 270 m
   if(n==5)for(const s of[-1,1])for(let k=0;k<3;k++)add(s*(4.6+k*1.8),T-150,.5,W);
   if(n==10)for(const s of[-1,1])for(let x=5.5;x<=27;x+=4.3)add(s*x,T-300,.6,W)}
  for(let d=30;d<=900;d+=30)for(const s of[-1,1])for(let k=0;k<3;k++)add(s*(10+k*1.5),T+d,0,LED,500,30); // strefa przyziemienia
- // Sample along exactly the same paths used by the pavement shader. Avoid
- // putting taxiway edge lamps onto the runway or other taxiway pavement.
- const segments=TAXIWAYS.flatMap(path=>path.points.slice(1).map((b,i)=>({a:path.points[i],b,width:path.width,name:path.name})));
+ // Taxiways. Spacing follows ICAO Annex 14 / CS ADR-DSN.M.715 and M.720: centre
+ // line every 15 m and every 7.5 m on curves below 400 m, edges closer on curves.
+ // Within 90 m of the runway the centre line of A and F alternates green and
+ // yellow. AIP lists no centre line lights on C and D. Positions are illustrative.
+ const paths=[...TAXIWAYS.filter(p=>p.name=='B').reverse(),...TAXIWAYS.filter(p=>p.name!='B')];
+ const segments=paths.flatMap(path=>path.points.slice(1).map((b,i)=>({a:path.points[i],b,path})));
  const distance=(x,d,s)=>{const dx=s.b[0]-s.a[0],dd=s.b[1]-s.a[1],t=Math.max(0,Math.min(1,((x-s.a[0])*dx+(d-s.a[1])*dd)/(dx*dx+dd*dd)));return Math.hypot(x-s.a[0]-t*dx,d-s.a[1]-t*dd)};
- for(const path of TAXIWAYS){let offset=0;for(let i=1;i<path.points.length;i++){
-  const a=path.points[i-1],b=path.points[i],dx=b[0]-a[0],dd=b[1]-a[1],len=Math.hypot(dx,dd),nx=-dd/len,nd=dx/len;
-  for(let u=(30-offset%30)%30;u<len;u+=30){const x=a[0]+dx*u/len,d=a[1]+dd*u/len;
-   if(Math.abs(x)>34&&['A','B','F'].includes(path.name))add(x,d,.08,G,120,30);
-   for(const side of[-1,1]){const ex=x+side*nx*path.width/2,ed=d+side*nd*path.width/2;
-    if(Math.abs(ex)>34&&!segments.some(s=>s.name!==path.name&&distance(ex,ed,s)<s.width/2+1))add(ex,ed,.22,BLU,105,30);
-   }
-  }offset+=len;
- }}
+ const walk=(straight,curve,put)=>{let since=0,end=null;for(const path of paths){const P=path.points,n=P.length-1;
+  const len=i=>Math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]);
+  const bend=i=>{if(i<1||i>=n)return false;const ax=P[i][0]-P[i-1][0],ad=P[i][1]-P[i-1][1],bx=P[i+1][0]-P[i][0],bd=P[i+1][1]-P[i][1];return Math.abs(Math.atan2(ax*bd-ad*bx,ax*bx+ad*bd))*800>len(i-1)+len(i)};
+  if(!end||Math.hypot(P[0][0]-end[0],P[0][1]-end[1])>.05)since=straight(path)/2;end=P[n];
+  for(let i=0;i<n;i++){const l=len(i),step=path.name!='B'&&(bend(i)||bend(i+1))?curve:straight(path),dx=(P[i+1][0]-P[i][0])/l,dd=(P[i+1][1]-P[i][1])/l;let u=Math.max(0,step-since),last=-since;
+   for(;u<l;u+=step){put(path,P[i][0]+dx*u,P[i][1]+dd*u,dx,dd,step);last=u}since=l-last}}};
+ let k=0;walk(()=>15,7.5,(path,x,d,dx,dd,step)=>{if(['A','B','F'].includes(path.name)&&Math.abs(x)>32)add(x,d,.08,path.name!='B'&&Math.abs(x)<90&&k++%2?YL:G,120,step)});
+ const blue=[];walk(path=>path.name=='B'?30:20,10,(path,x,d,dx,dd,step)=>{for(const side of[-1,1]){const r=path.width/2+1,ex=x-side*dd*r,ed=d+side*dx*r;
+  if(Math.abs(ex)<34||segments.some(s=>distance(ex,ed,s)<s.path.width/2+(s.path==path?-.5:.5))||blue.some(q=>Math.hypot(ex-q[0],ed-q[1])<6))continue;
+  blue.push([ex,ed]);add(ex,ed,.22,BLU,105,step)}});
  for(let i=0;i<4;i++)add(-46-i*9,T+390,.6,i<2?W:RD,3000);return new Float32Array(o)}
 /* wysokość Słońca nad Balicami */
 function solar(date){const J=date/864e5+2440587.5-2451545,r=Math.PI/180,g=(357.529+.98560028*J)*r,L=(280.459+.98564736*J+1.915*Math.sin(g)+.02*Math.sin(2*g))*r,e=23.439*r,dc=Math.asin(Math.sin(e)*Math.sin(L)),ra=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L)),h=(280.46061837+360.98564737*J+19.785)*r-ra,f=50.078*r,el=Math.asin(Math.sin(f)*Math.sin(dc)+Math.cos(f)*Math.cos(dc)*Math.cos(h))/r,az=(Math.atan2(-Math.cos(dc)*Math.sin(h),Math.sin(dc)*Math.cos(f)-Math.cos(dc)*Math.sin(f)*Math.cos(h))/r+360)%360;return{el,az,evening:Math.sin(h)>0}}

@@ -31,7 +31,7 @@ const group = (rows: Row[], prefix: string) => {
   for (const r of rows) for (const [k, n] of Object.entries(r.counts)) if (k.startsWith(prefix)) out.set(k.slice(prefix.length), (out.get(k.slice(prefix.length)) ?? 0) + n);
   return out;
 };
-const SOURCE: Record<string, string> = { glowna: "Sekcja na głównej", karta: "Karta po wybraniu godziny", menu: "Menu", stopka: "Stopka", poradnik: "Poradniki", qr: "Kod QR", strona: "Strona aplikacji" };
+const SOURCE: Record<string, string> = { glowna: "Sekcja na głównej", karta: "Karta po wybraniu godziny", menu: "Menu", stopka: "Stopka", poradnik: "Poradniki", os: "Koniec osi godzin", qr: "Kod QR", strona: "Strona aplikacji" };
 const ACTION: [string, string][] = [["added", "Dodany lot"], ["removed", "Usunięty lot"], ["axis", "Przesunięta oś czasu"], ["calendar", "Otwarty kalendarz"], ["guide", "Otwarty poradnik"], ["widget", "Wejście z widżetu"], ["muted", "Wyciszony lot"]];
 const ANDROID: Record<string, string> = { 26: "8.0", 27: "8.1", 28: "9", 29: "10", 30: "11", 31: "12", 32: "12L", 33: "13", 34: "14", 35: "15", 36: "16", 37: "17" };
 
