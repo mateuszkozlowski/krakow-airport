@@ -100,6 +100,15 @@ void main(){vec2 q=vec2(gl_FragCoord.x,R.y*px-gl_FragCoord.y)/px;float dy=q.y-Y,
   g*=mix(.13+.10*white+.07*ice+.12*tw,.92+.08*white,day);g=mix(g,g*vec3(.72,.9,1.25),1.-day);{float hal=exp(-pw2((abs(X)-31.)/5.))*sh*(.35+.65*exp(-pw2((mod(d+30.,60.)-30.)/9.)));g+=vec3(1.,.9,.74)*hal*.11*(1.-day)*(.4+.6*nz);g+=vec3(.05,1.,.36)*exp(-abs(d+2.)/5.)*exp(-pw6(X/34.))*.16*(1.-day);}{float n1=1.-day,ps=exp(-pw2((mod(L-112.+15.,30.)-15.)/5.)),ap=step(L,111.)*step(-800.,L),td=smoothstep(112.,150.,L)*(1.-smoothstep(960.,1040.,L)),sd=exp(-pw2((abs(X)-11.5)/3.2));g+=n1*ps*(ap*(vec3(1.,.74,.40)*exp(-pw2(X/4.4))*.085+vec3(1.,.10,.07)*sd*step(-165.,L)*.075)+td*vec3(1.,.74,.40)*sd*.10)*(.55+.9*nz);}g=mix(g,g*vec3(.86,.66,.58),tw*.8*day);g*=1.-.26*day*smoothstep(F*.10,F*.62,dy);g+=vec3(1.,.56,.28)*tw*day*(1.-cloud)*sh*exp(-pw2((x-F*sunx*.35)/(F*.16)))*.16;
   float fres=wetg*(.1+.5*exp(-dy/70.))*(.55+.45*ns(vec2(X*.6,L*.4)));g=mix(g,A0*1.05,fres*mix(.45,1.,sh));
   g+=alb*vec3(1.,.93,.82)*ll*(1.-.45*wetg);g+=ice*(ll*1.6+day*.10)*smoothstep(.93,1.,ns(vec2(X*34.,L*19.)))*step(.72,h1(floor(vec2(X*9.,L*5.))))*smoothstep(.35,.04,fy)*vec3(.9,.97,1.);
+  // Illustrative low supports for approach-light bars beyond the paved runway.
+  // Their exact height and individual structure are not available in the AIP.
+  if(Z< -128.&&abs(x)<F*.055){float posts=0.;for(int i=9;i<=29;i++){
+   float ld=112.-30.*float(i)-Z;if(ld>75.){float sy=Y+H*F/ld,top=sy-1.6*F/ld;
+    float stem=(1.-smoothstep(.7,1.5,abs(x)))*step(top,q.y)*step(q.y,sy);
+    float bar=(1.-smoothstep(.7,1.5,abs(q.y-top)))*(1.-smoothstep(2.7*F/ld,3.0*F/ld,abs(x)));
+    posts=max(posts,max(stem,bar)*exp(-sig*ld));}}
+   g=mix(g,mix(vec3(.015,.020,.025),vec3(.16,.17,.17),day),posts*.75);
+  }
   g+=flash*vec3(.05,.06,.08);col=g;
   if(shal>.9)D*=.34;
  }
