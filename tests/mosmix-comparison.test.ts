@@ -224,6 +224,9 @@ test("a MOSMIX failure cannot stop aviation history, notifications or publicatio
     collect: async () => {
       calls.push("history");
     },
+    archiveAviation: async () => {
+      calls.push("aviation");
+    },
     collectMosmix: async () => {
       calls.push("mosmix");
       throw Error("storage unavailable");
@@ -238,7 +241,7 @@ test("a MOSMIX failure cannot stop aviation history, notifications or publicatio
     },
   });
   assert.equal(response.status, 200);
-  assert.deepEqual(calls, ["mosmix", "history", "push", "post"]);
+  assert.deepEqual(calls, ["history", "mosmix", "aviation", "push", "post"]);
 });
 
 test("all four horizons score the same target using only forecasts available at their cutoff", () => {
@@ -277,4 +280,31 @@ test("all four horizons score the same target using only forecasts available at 
     assert.equal(x.taf.samples, x.persistence.samples);
     assert.equal(x.persistence.hits, 1);
   }
+});
+
+test("failure of aviation archive does not block the collector or notifications", async () => {
+  const calls: string[] = [];
+  const response = await runCollection({
+    getWeather: async () => sample(),
+    collect: async () => {
+      calls.push("history");
+    },
+    collectMosmix: async () => {
+      calls.push("mosmix");
+    },
+    archiveAviation: async () => {
+      calls.push("aviation");
+      throw Error("unavailable");
+    },
+    sendNotifications: async () => {
+      calls.push("push");
+      return { sent: 0, failed: 0, disabled: true, deferred: 0 };
+    },
+    publishWeather: async () => {
+      calls.push("post");
+      return { enabled: false, published: false };
+    },
+  });
+  assert.equal(response.status, 200);
+  assert.deepEqual(calls, ["history", "mosmix", "aviation", "push", "post"]);
 });

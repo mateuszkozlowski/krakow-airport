@@ -2,18 +2,23 @@ import "server-only";
 import { hasStorage, storage } from "@/lib/cache";
 import type { Observation, Snapshot } from "./model";
 import { evaluate, visibilityProbability, type Prediction } from "./quality";
-import { fogModel, shadowPrediction, type ShadowPrediction } from "./fog-shadow";
+import {
+  fogModel,
+  shadowPrediction,
+  type ShadowPrediction,
+} from "./fog-shadow";
 import { evaluateShadow } from "./shadow-quality";
 import { comparisonRecord } from "./mosmix-comparison";
-const retention = 400 * 86400000;
 const qualityWindow = 90 * 86400000;
-const ttl = 401 * 86400;
 export const comparisonKey = "krk:v2:comparison-records";
 export const collectionKey = "krk:v2:collection-slots";
 const observationsKey = "krk:v2:observations";
 const predictionsKey = "krk:v2:predictions";
 const shadowKey = "krk:v2:shadow-predictions";
-export async function collect(snapshot: Snapshot, recordedAt = new Date().toISOString()) {
+export async function collect(
+  snapshot: Snapshot,
+  recordedAt = new Date().toISOString(),
+) {
   if (!hasStorage()) throw new Error("History storage unavailable");
   if (snapshot.history.length)
     await storage(
@@ -42,13 +47,12 @@ export async function collect(snapshot: Snapshot, recordedAt = new Date().toISOS
     };
     await storage(
       "EVAL",
-      "if redis.call('EXISTS',KEYS[1]) == 0 then redis.call('ZADD',KEYS[2],ARGV[1],ARGV[2]); redis.call('SET',KEYS[1],'1','EX',ARGV[3]); return 1 end return 0",
+      "if redis.call('EXISTS',KEYS[1]) == 0 then redis.call('ZADD',KEYS[2],ARGV[1],ARGV[2]); redis.call('SET',KEYS[1],'1'); return 1 end return 0",
       2,
       `krk:v2:prediction:${hour}`,
       predictionsKey,
       hour,
       JSON.stringify(prediction),
-      ttl,
     );
   }
   // Same issued model, TAF and persistence target. Atomic first-write wins;
@@ -57,39 +61,38 @@ export async function collect(snapshot: Snapshot, recordedAt = new Date().toISOS
   if (shadow) {
     await storage(
       "EVAL",
-      "if redis.call('EXISTS',KEYS[1]) == 0 then redis.call('ZADD',KEYS[2],ARGV[1],ARGV[2]); redis.call('SET',KEYS[1],'1','EX',ARGV[3]); return 1 end return 0",
+      "if redis.call('EXISTS',KEYS[1]) == 0 then redis.call('ZADD',KEYS[2],ARGV[1],ARGV[2]); redis.call('SET',KEYS[1],'1'); return 1 end return 0",
       2,
       `krk:v2:shadow-prediction:${shadow.id}`,
       shadowKey,
       Date.parse(shadow.recordedAt),
       JSON.stringify(shadow),
-      ttl,
     );
   }
   const recorded = Date.parse(recordedAt);
   const comparison = comparisonRecord(snapshot, recordedAt);
   const slot = Math.floor(recorded / 1800000);
-  await storage("EVAL", "if redis.call('EXISTS',KEYS[1]) == 0 then redis.call('ZADD',KEYS[2],ARGV[1],ARGV[2]); redis.call('SET',KEYS[1],'1','EX',ARGV[3]); return 1 end return 0", 2,
-    `krk:v2:comparison-slot:${slot}`, comparisonKey, recorded, JSON.stringify(comparison), ttl);
+  await storage(
+    "EVAL",
+    "if redis.call('EXISTS',KEYS[1]) == 0 then redis.call('ZADD',KEYS[2],ARGV[1],ARGV[2]); redis.call('SET',KEYS[1],'1'); return 1 end return 0",
+    2,
+    `krk:v2:comparison-slot:${slot}`,
+    comparisonKey,
+    recorded,
+    JSON.stringify(comparison),
+  );
   // One successful history collection per half-hour, even across retries.
   await storage("ZADD", collectionKey, "NX", recorded, String(slot));
-  await Promise.all([
-    storage(
-      "ZREMRANGEBYSCORE",
+  // Clear the expiry left by older deployments; preserve the existing data.
+  await Promise.all(
+    [
       observationsKey,
-      "-inf",
-      Date.now() - retention,
-    ),
-    storage("ZREMRANGEBYSCORE", predictionsKey, "-inf", Date.now() - retention),
-    storage("ZREMRANGEBYSCORE", shadowKey, "-inf", Date.now() - retention),
-    storage("EXPIRE", observationsKey, ttl),
-    storage("EXPIRE", predictionsKey, ttl),
-    storage("EXPIRE", shadowKey, ttl),
-    storage("ZREMRANGEBYSCORE", comparisonKey, "-inf", Date.now() - retention),
-    storage("EXPIRE", comparisonKey, ttl),
-    storage("ZREMRANGEBYSCORE", collectionKey, "-inf", Date.now() - retention),
-    storage("EXPIRE", collectionKey, ttl),
-  ]);
+      predictionsKey,
+      shadowKey,
+      comparisonKey,
+      collectionKey,
+    ].map((key) => storage("PERSIST", key)),
+  );
 }
 export async function getQuality() {
   const emptyShadow = () => ({
@@ -112,17 +115,27 @@ export async function getQuality() {
         Date.now() - qualityWindow,
         "+inf",
       ),
-      storage<string[]>("ZRANGEBYSCORE", shadowKey, Date.now() - qualityWindow, "+inf"),
+      storage<string[]>(
+        "ZRANGEBYSCORE",
+        shadowKey,
+        Date.now() - qualityWindow,
+        "+inf",
+      ),
     ]);
     if (o.status !== "fulfilled")
       throw new Error("Quality history unavailable");
-    const observations = o.value.map((value) => JSON.parse(value) as Observation);
+    const observations = o.value.map(
+      (value) => JSON.parse(value) as Observation,
+    );
     let legacy = { available: false, ...evaluate([], []) };
     if (p.status === "fulfilled") {
       try {
         legacy = {
           available: true,
-          ...evaluate(p.value.map((s) => JSON.parse(s) as Prediction), observations),
+          ...evaluate(
+            p.value.map((s) => JSON.parse(s) as Prediction),
+            observations,
+          ),
         };
       } catch {
         // Legacy evaluation failure cannot hide the experimental comparison.

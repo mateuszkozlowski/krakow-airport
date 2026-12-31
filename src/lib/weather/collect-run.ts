@@ -2,6 +2,7 @@ import "server-only";
 import { getWeather } from "./service";
 import { collect } from "./history";
 import { collectMosmix } from "./mosmix-archive";
+import { archiveAviation } from "./aviation-archive";
 import { sendNotifications } from "./notifications";
 import { publishWeather } from "@/lib/twitter";
 
@@ -9,6 +10,7 @@ const dependencies = {
   getWeather,
   collect,
   collectMosmix,
+  archiveAviation,
   sendNotifications,
   publishWeather,
 };
@@ -26,11 +28,12 @@ export async function runCollection(deps: typeof dependencies = dependencies) {
       );
     // MOSMIX runs independently: an unavailable archive must not prevent
     // observations, TAF, push notifications, or publication from proceeding.
-    const mosmix = deps.collectMosmix().catch(() => undefined);
     await deps.collect(snapshot);
+    const mosmix = deps.collectMosmix().catch(() => undefined);
+    const aviation = deps.archiveAviation(snapshot).catch(() => undefined);
     const notifications = await deps.sendNotifications(snapshot, deadline);
     const publication = await deps.publishWeather(snapshot);
-    await mosmix;
+    await Promise.all([mosmix, aviation]);
     return Response.json(
       { collected: true, notifications, publication },
       {

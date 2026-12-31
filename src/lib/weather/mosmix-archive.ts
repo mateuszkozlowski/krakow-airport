@@ -15,8 +15,6 @@ const fields = [
   "FF",
   "DD",
 ] as const;
-const ttl = 401 * 86400;
-const retention = 400 * 86400000;
 
 export function archiveMosmix(
   data: MosmixData,
@@ -72,16 +70,12 @@ export async function saveMosmixRun(run: MosmixArchive) {
     throw new Error("Invalid MOSMIX receipt time");
   await storage(
     "EVAL",
-    "if redis.call('EXISTS',KEYS[1]) == 0 then redis.call('ZADD',KEYS[2],ARGV[1],ARGV[2]); redis.call('SET',KEYS[1],'1','EX',ARGV[3]); return 1 end return 0",
+    "if redis.call('EXISTS',KEYS[1]) == 0 then redis.call('ZADD',KEYS[2],ARGV[1],ARGV[2]); redis.call('SET',KEYS[1],'1'); return 1 end return 0",
     2,
     `krk:v2:mosmix-issue:${run.issued}`,
     mosmixArchiveKey,
     recorded,
     JSON.stringify(run),
-    ttl,
   );
-  await Promise.all([
-    storage("ZREMRANGEBYSCORE", mosmixArchiveKey, "-inf", recorded - retention),
-    storage("EXPIRE", mosmixArchiveKey, ttl),
-  ]);
+  await storage("PERSIST", mosmixArchiveKey);
 }
