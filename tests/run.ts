@@ -50,3 +50,6 @@ import "./guide-linking.test";
 import "./mosmix-comparison.test";
 import "./post-dedup.test";
 import "./history-retention.test";
+
+import "./forecast-diagnostics.test";
+import "./research-export.test";

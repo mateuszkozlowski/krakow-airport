@@ -8,7 +8,7 @@ import { assess } from "../src/lib/weather/engine";
 import type { Snapshot } from "../src/lib/weather/model";
 
 // A fake Upstash with atomic EVAL and sorted sets; never contacts live services.
-test("retries keep the first MOSMIX issue and one successful collection per half-hour, with 400-day retention", async () => {
+test("retries keep the first MOSMIX issue and one successful collection per half-hour, without deleting or expiring archived data", async () => {
   const oldUrl = process.env.UPSTASH_REDIS_REST_URL,
     oldToken = process.env.UPSTASH_REDIS_REST_TOKEN;
   const fetchBefore = globalThis.fetch,
@@ -113,30 +113,27 @@ test("retries keep the first MOSMIX issue and one successful collection per half
     stats = await getMosmixQuality(now);
     assert.equal(stats.collection.last24h, 2);
     assert.equal(z("krk:v2:comparison-records").size, 2);
-    assert.ok(
-      commands.some(
-        (c) =>
-          c[0] === "EXPIRE" &&
-          c[1] === "krk:v2:observations" &&
-          c[2] === 401 * 86400,
-      ),
-    );
-    assert.ok(
-      commands.some(
-        (c) =>
-          c[0] === "EXPIRE" &&
-          c[1] === "krk:v2:mosmix-runs" &&
-          c[2] === 401 * 86400,
-      ),
-    );
-    assert.ok(
-      commands.some(
-        (c) =>
-          c[0] === "ZREMRANGEBYSCORE" &&
-          c[1] === "krk:v2:observations" &&
-          c[3] === Date.now() - 400 * 86400000,
-      ),
-    );
+    for (const key of [
+      "krk:v2:observations",
+      "krk:v2:predictions",
+      "krk:v2:shadow-predictions",
+      "krk:v2:comparison-records",
+      "krk:v2:collection-slots",
+      "krk:v2:mosmix-runs",
+    ]) {
+      assert.ok(
+        commands.some((c) => c[0] === "PERSIST" && c[1] === key),
+        key,
+      );
+      assert.ok(
+        !commands.some(
+          (c) =>
+            ["EXPIRE", "ZREMRANGEBYSCORE"].includes(String(c[0])) &&
+            c[1] === key,
+        ),
+        key,
+      );
+    }
   } finally {
     globalThis.fetch = fetchBefore;
     Date.now = nowBefore;

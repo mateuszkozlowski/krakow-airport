@@ -17,7 +17,13 @@ export type ComparisonRecord = {
   observedVisibility: number | null;
   tafIssueAt: string | null;
   tafFetchedAt: string | null;
-  forecasts: { lead: Lead; target: string; taf: number | null }[];
+  forecasts: {
+    lead: Lead;
+    target: string;
+    taf: number | null;
+    tafPrevailing?: boolean | null;
+    tafAny?: boolean | null;
+  }[];
 };
 
 // A prevailing condition or a TEMPO group is not a numeric probability.
@@ -90,6 +96,17 @@ export function comparisonRecord(
         lead,
         target,
         taf: period ? explicitTafProbability(period) : null,
+        tafPrevailing:
+          period?.conditions.visibility == null
+            ? null
+            : period.conditions.visibility < 1000,
+        tafAny:
+          !period ||
+          period.conditions.visibility === null ||
+          period.scenarios.some((s) => s.conditions.visibility === null)
+            ? null
+            : period.conditions.visibility < 1000 ||
+              period.scenarios.some((s) => s.conditions.visibility! < 1000),
       };
     }),
   };
