@@ -151,7 +151,7 @@ test("published pages include the requested AdSense account tag", async () => {
     const original = readFileSync(`prototypes/claude/${route.filename}`, "utf8");
     const html = decorateClaudeDocument(original, route.locale, { ...route, production: true });
     assert.equal((html.match(/<meta name="google-adsense-account" content="ca-pub-2158235492134914">/g) ?? []).length, 1, route.path);
-    assert.equal((html.match(/<script async src="https:\/\/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js\?client=ca-pub-2158235492134914" crossorigin="anonymous"><\/script>/g) ?? []).length, 1, route.path);
+    assert.equal((html.match(/<script async src="https:\/\/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js\?client=ca-pub-2158235492134914" crossorigin="anonymous"><\/script>/g) ?? []).length, /\/(?:prywatnosc|privacy)$/.test(route.path) ? 0 : 1, route.path);
   }
 });
 
@@ -317,7 +317,7 @@ test("fog and ILS guides publish the figures from the reproducible analysis", ()
   }
 });
 
-test("quality chart uses paired scores and explains the TAF approximation", async () => {
+test("quality details use paired scores, and only a single best score is named", async () => {
   const { applyLiveQuality } = await import("../src/lib/weather/claude-quality");
   const { evaluate } = await import("../src/lib/weather/quality");
   const { evaluateShadow } = await import("../src/lib/weather/shadow-quality");
@@ -330,8 +330,11 @@ test("quality chart uses paired scores and explains the TAF approximation", asyn
   const quality = { available: true, ...evaluate([], []), shadow: { available: true, ...shadow } };
   for (const [locale, name] of [["pl", "jakosc-prognozy"], ["en", "forecast-quality"]] as const) {
     const html = applyLiveQuality(readFileSync(`prototypes/claude/${name}.html`, "utf8"), locale, quality, now);
-    assert.match(html, /class="quality-chart"/);
-    assert.match(html, /class="quality-track" aria-hidden="true"/);
+    assert.match(html, /<details class="qd"><summary>(?:Szczegóły|Details)<\/summary>/);
+    const named = locale === "pl" ? "Na razie najmniej myli się mój model." : "So far my model has the smallest error.";
+    assert.ok(!html.includes(named), "a tie has no leader");
+    const ahead = { ...quality, shadow: { ...quality.shadow, paired: { ...shadow.paired, model: { ...shadow.paired.model, brier: 0.01 } } } };
+    assert.ok(applyLiveQuality(readFileSync(`prototypes/claude/${name}.html`, "utf8"), locale, ahead, now).includes(named));
     assert.ok(html.includes(locale === "pl" ? "TAF (przybliżenie)" : "TAF (approximation)"));
     assert.ok(html.includes(locale === "pl" ? "tę samą mgłę" : "the same fog"));
   }

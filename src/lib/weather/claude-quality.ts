@@ -50,16 +50,18 @@ export function applyLiveQuality(
           })
           .join("")}</tbody></table></div>`
       : "";
-  const chart = shadow.available && model.samples >= 30 &&
-    [shadow.paired.model, shadow.paired.taf, shadow.paired.persistence].every((row) => row.brier !== null && Number.isFinite(row.brier))
-    ? (() => {
-        const rows = [shadow.paired.model, shadow.paired.taf, shadow.paired.persistence];
-        const labels = pl ? ["Model widzialności", "TAF (przybliżenie)", "Bez zmian pogody"] : ["Visibility model", "TAF (approximation)", "No change in weather"];
-        const max = Math.max(...rows.map((row) => row.brier!), 0.0001);
-        const number = new Intl.NumberFormat(pl ? "pl-PL" : "en-GB", { minimumFractionDigits: 4, maximumFractionDigits: 4 });
-        return `<figure class="quality-chart"><figcaption>${pl ? "Błąd prognozy · mniej znaczy lepiej" : "Forecast error · lower is better"}</figcaption>${rows.map((row, i) => `<div class="quality-row"><span>${labels[i]}</span><span class="quality-track" aria-hidden="true"><i style="width:${Math.max(1, Math.round(row.brier! / max * 100))}%"></i></span><strong>${number.format(row.brier!)}</strong></div>`).join("")}</figure>`;
-      })()
+  const scores = (["model", "taf", "persistence"] as const).map((key) => shadow.paired[key].brier);
+  const best = scores.every((score) => score !== null && Number.isFinite(score)) ? Math.min(...(scores as number[])) : null;
+  // A tie has no leader, and a few comparisons are too little to name one.
+  const first = scores.indexOf(best);
+  const leader = table && best !== null && scores.filter((score) => score === best).length === 1
+    ? (pl
+        ? ["Na razie najmniej myli się mój model.", "Na razie najmniej myli się prognoza lotniska.", "Na razie najmniej myli się założenie, że pogoda się nie zmieni."]
+        : ["So far my model has the smallest error.", "So far the airport forecast has the smallest error.", "So far the assumption that nothing changes has the smallest error."])[first]
     : "";
+  const separate = pl
+    ? "To osobny sprawdzian, z inną granicą widzialności niż na początku strony, więc liczb nie można porównywać."
+    : "This is a separate test with a different visibility limit from the one at the top of the page, so the numbers can't be compared.";
   const date = new Intl.DateTimeFormat(pl ? "pl-PL" : "en-GB", {
     timeZone: "Europe/Warsaw",
     day: "numeric",
@@ -72,9 +74,9 @@ export function applyLiveQuality(
   const resultId = pl ? "wyniki" : "results";
   let html = template.replace(
     new RegExp(`<section id="${resultId}">[\\s\\S]*?<\\/section>`),
-    `<section id="${resultId}"><h2>${heading}</h2><p>${summary}</p><p>${caution}</p>${chart}${table}<p>${explanation}</p></section>`,
+    `<section id="${resultId}"><h2>${heading}</h2><p>${separate}</p><p>${summary}${leader ? ` ${leader}` : ""}</p><p>${caution}</p>${table ? `<details class="qd"><summary>${pl ? "Szczegóły" : "Details"}</summary>${table}<p>${explanation}</p></details>` : ""}</section>`,
   );
-  if (chart) html = html.replace("</head>", '<style>article .quality-chart{margin:22px 0;padding:20px 0;border-top:1px solid #d5e8f525;border-bottom:1px solid #d5e8f525}article .quality-chart figcaption{font-size:14px;color:#c4d3e3;margin-bottom:16px}article .quality-row{display:grid;grid-template-columns:180px 1fr auto;align-items:center;gap:14px;margin:12px 0;font-size:15px}article .quality-row strong{font-weight:500;min-width:52px;text-align:right;font-variant-numeric:tabular-nums}article .quality-track{height:6px;border-radius:4px;background:#d5e8f520;overflow:hidden}article .quality-track i{display:block;height:100%;border-radius:4px;background:#7de7d4}@media(max-width:599px){article .quality-row{grid-template-columns:1fr auto;gap:6px 12px}article .quality-track{grid-column:1/-1;grid-row:auto}article .quality-row strong{grid-column:2;grid-row:1}}</style></head>');
+  if (table) html = html.replace("</head>", '<style>.qd{border-top:1px solid var(--line);margin-top:18px}.qd summary{display:flex;align-items:center;min-height:52px;cursor:pointer;color:#a8f2e2;font-weight:500}.qd .tb{margin-top:4px}</style></head>');
   html = html.replace(
     new RegExp(`(<section id="${pl ? "synoptyk" : "forecaster"}"><h2>[^<]*</h2>)[\\s\\S]*?</section>`),
     (_, title: string) => `${title}${forecasterResults(quality, pl, now)}</section>`,

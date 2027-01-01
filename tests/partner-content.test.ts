@@ -20,8 +20,6 @@ for (const [path, host, label] of [
   ["/en/diverted-flight", "leadstar.pl", "Booking.com"],
   ["/pl/przekierowany-lot", "airhelp.tpk.mx", "AirHelp"],
   ["/en/diverted-flight", "airhelp.tpk.mx", "AirHelp"],
-  ["/pl/mgla-balice", "airalo.tpk.mx", "Airalo"],
-  ["/en/fog-at-krakow-airport", "airalo.tpk.mx", "Airalo"],
   ["/pl/poradniki", "leadstar.pl", "Fly.pl"],
   ["/en/guides", "leadstar.pl", "Fly.pl"],
 ] as const) test(`contextual affiliate is labelled and safe: ${path} ${label}`, () => {
@@ -34,7 +32,7 @@ for (const [path, host, label] of [
     assert.equal(url.searchParams.get("pid"), "113532");
     assert.equal(url.searchParams.get("tid"), label === "Booking.com" ? "3093" : label === "eSky" ? "4255" : "5766");
   } else {
-    assert.equal(url.pathname, label === "Airalo" ? "/h85pu3fm" : "/3BQgti8u");
+    assert.equal(url.pathname, "/3BQgti8u");
   }
   assert.match(match[0], /target="_blank"/);
   assert.match(match[0], /rel="sponsored nofollow noopener noreferrer"/);
@@ -94,6 +92,8 @@ test("diversion guidance keeps direct claiming before the affiliate offer", () =
 });
 
 test("support links use the owner's account and fog statistics stay free of affiliate links", () => {
+  for (const path of ["/pl/mgla-balice", "/en/fog-at-krakow-airport"])
+    assert.doesNotMatch(page(path), /airalo|leadstar\.pl|airhelp/i);
   for (const path of ["/pl", "/en", "/pl/kiedy-mgla-balice", "/en/fog-season-krakow-airport"]) {
     const html = page(path);
     assert.match(html, /href="https:\/\/buycoffee\.to\/mateusz-kozlowski"/);

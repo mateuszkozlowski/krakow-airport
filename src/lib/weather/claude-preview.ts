@@ -550,6 +550,10 @@ export function decorateClaudeDocument(
     "g",
   );
   html = html.replace(filenamePattern, (filename) => links[filename]);
+  if (options.path)
+    html = html
+      .replace("<body>", `<body><a class="skip" href="#tresc">${locale === "pl" ? "Przejdź do treści" : "Skip to content"}</a>`)
+      .replace("<main", '<main id="tresc" tabindex="-1"');
   if (options.path) {
     // The asset base points at /claude-preview/, so fragment-only links must
     // explicitly target the current page. Preserve its query (e.g. app source).
@@ -559,6 +563,11 @@ export function decorateClaudeDocument(
       (_, prefix: string, quote: string, fragment: string) => `${prefix}${quote}${destination}#${fragment}${quote}`);
   }
   const guidesUrl = locale === "pl" ? "/pl/poradniki" : "/en/guides";
+  // "page" marks this very page, "true" a page that belongs to the section.
+  const place = options.path === guidesUrl || options.kind === "guide" ? guidesUrl : options.path;
+  if (place)
+    html = html.replace(/<header\b[\s\S]*?<\/header>/, (header) =>
+      header.replace(new RegExp(`(<nav\\b[^>]*>[\\s\\S]*?)<a\\b([^>]*href="${place}(?:\\?[^"]*)?")`), `$1<a aria-current="${place === options.path ? "page" : "true"}"$2`));
   const methodUrl = locale === "pl" ? "/pl/metodologia" : "/en/methodology";
   html = html.replace(/<footer\b[^>]*>[\s\S]*?<\/footer>/, (footer) => {
     if (footer.includes(`href="${guidesUrl}"`)) return footer;
@@ -569,6 +578,8 @@ export function decorateClaudeDocument(
   });
   const privacy =
     options.path === "/pl/prywatnosc" || options.path === "/en/privacy";
+  // This page has its own cookie settings. Google's script would add a second, floating button.
+  if (privacy) html = html.replace(/<script async src="https:\/\/pagead2[^>]*><\/script>/, "");
   html = html.replace(
     /<!--zg-->[\s\S]*?<!--\/zg-->/g,
     privacy

@@ -72,9 +72,10 @@ test("the app page offers the download at the top and in the instructions, and t
   }
 });
 
-test("the notice keeps its own rule in the stylesheet", () => {
+test("the notice stays in the page and never covers it", () => {
   const css = readFileSync("public/claude-preview/aplikacja.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-  assert.match(css, /\}\s*\.apka-c\{position:fixed/);
+  assert.doesNotMatch(css, /\.apka-c[^{]*\{[^}]*position:fixed/);
+  for (const file of ["nowa", "home"]) assert.match(read(`${file}.html`), /<div id="note"><\/div><dl class="dt" id="dt">/);
   assert.match(css, /\.ios \.apka\{display:none!important\}/);
 });
 
@@ -83,6 +84,20 @@ test("the app page speaks to Android, to a computer and to an iPhone", () => {
     const html = read(`${f}.html`);
     assert.ok(html.includes('class="apka-q"') && html.includes('class="ap-i"'), f);
     for (const [, src] of html.matchAll(/src="(\/claude-preview\/aplikacja\/[^"]+)"/g)) assert.ok(existsSync(`public${src}`), src);
+  }
+});
+
+// The menu, the footer and the skip link come from one place, so a new page gets them without any work.
+test("every page marks its place in the menu and has the same footer and a skip link", () => {
+  for (const r of claudeRoutes) {
+    const html = decorateClaudeDocument(read(r.filename), r.locale, { ...r, production: true });
+    const header = html.match(/<header\b[\s\S]*?<\/header>/)![0];
+    const index = r.locale === "pl" ? "/pl/poradniki" : "/en/guides", app = r.locale === "pl" ? "/pl/aplikacja" : "/en/android-app";
+    const marked = [...header.matchAll(/<a aria-current="(page|true)"[^>]*href="([^"?]+)/g)].map((m) => `${m[1]} ${m[2]}`);
+    assert.deepEqual(marked, r.kind === "guide" ? [`true ${index}`] : r.path === index || r.path === app ? [`page ${r.path}`] : [], r.path);
+    assert.equal((html.match(/<footer class="ap-ft(?: w)?">/g) ?? []).length, 1, r.path);
+    assert.ok(html.includes(`<body><a class="skip" href="${r.path}#tresc">`), r.path);
+    assert.equal((html.match(/id="tresc"/g) ?? []).length, 1, r.path);
   }
 });
 

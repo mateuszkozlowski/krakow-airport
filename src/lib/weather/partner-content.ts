@@ -4,7 +4,6 @@ const urls = {
   booking: "https://leadstar.pl/c?pid=113532&tid=3093&ha=1159818751&r=9112",
   esky: "https://leadstar.pl/c?pid=113532&tid=4255&ha=553205780&r=3135",
   fly: "https://leadstar.pl/c?pid=113532&tid=5766&ha=2136958803&r=4939",
-  airalo: "https://airalo.tpk.mx/h85pu3fm",
   airhelp: "https://airhelp.tpk.mx/3BQgti8u",
   coffee: "https://buycoffee.to/mateusz-kozlowski",
 } as const;
@@ -62,11 +61,6 @@ export function addPartnerContent(html: string, path: string | undefined, locale
     html = inSection(html, pl ? "reklamacja" : "claim", pl
       ? `<p>Przekierowanie z powodu mgły nie daje automatycznie prawa do odszkodowania. Reklamację możesz złożyć samodzielnie. AirHelp bezpłatnie sprawdzi sprawę, a za odzyskanie pieniędzy pobiera opłatę; sprawdź <a href="https://www.airhelp.pl/nasze-oplaty/" target="_blank" rel="noopener noreferrer">cennik</a>.</p>${partnerLink(urls.airhelp, "Sprawdź sprawę w AirHelp", locale)}`
       : `<p>A fog diversion does not automatically entitle you to compensation. You can claim directly from the airline. AirHelp checks cases for free and charges if it recovers compensation; see its <a href="https://www.airhelp.com/en/our-fees/" target="_blank" rel="noopener noreferrer">fees</a>.</p>${partnerLink(urls.airhelp, "Check your case with AirHelp", locale)}`);
-  }
-  if (path === "/pl/mgla-balice" || path === "/en/fog-at-krakow-airport") {
-    html = inSection(html, pl ? "przed-wyjazdem" : "before-you-leave", pl
-      ? `<p>Przed podróżą poza UE sprawdź koszty roamingu i to, czy Twój telefon obsługuje eSIM.</p>${partnerLink(urls.airalo, "Sprawdź pakiety danych w Airalo", locale)}`
-      : `<p>Before travelling outside the EU, check your roaming costs and whether your phone supports eSIM.</p>${partnerLink(urls.airalo, "Explore data plans on Airalo", locale)}`);
   }
   if (path === "/pl/poradniki" || path === "/en/guides") {
     const label = pl ? "Oferty wycieczek na Fly.pl" : "Holiday offers on Fly.pl (in Polish)";
