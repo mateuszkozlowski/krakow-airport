@@ -3,6 +3,7 @@
 // Output is NDJSON, so large archives can be streamed or compressed by the caller.
 import { createHash } from "node:crypto";
 import { createWriteStream } from "node:fs";
+import { gunzipSync } from "node:zlib";
 import { once } from "node:events";
 import { resolve } from "node:path";
 
@@ -21,7 +22,7 @@ const keys = [
   "krk:v2:observations", "krk:v2:predictions", "krk:v2:shadow-predictions",
   "krk:v2:comparison-records", "krk:v2:collection-slots", "krk:v2:mosmix-runs",
   "krk:v2:metar-receipts", "krk:v2:taf-issues",
-  "krk:v2:fog-inputs", "krk:v2:fog-local", "krk:v2:fog-v2-predictions", "krk:v2:fog-v2-collection",
+  "krk:v2:fog-inputs", "krk:v2:fog-local", "krk:v2:fog-v2-predictions", "krk:v2:fog-v2-collection", "krk:v2:decision-audit",
 ];
 const pageSize = 250;
 async function command(...args) {
@@ -56,7 +57,13 @@ try {
       for(const [member,score] of pairs) {
         if(!Number.isFinite(Number(score))) throw Error("Invalid sorted-set score");
         let value=member;try {value=JSON.parse(value);} catch { /* slot member */ }
-        await write({type:"record",key,score:Number(score),value});counts[key]++;
+        let decodedDecision;
+        if (key === "krk:v2:decision-audit" && value?.encoding === "gzip+base64") {
+          const bytes = gunzipSync(Buffer.from(value.data, "base64"), {maxOutputLength: 10 * 1024 * 1024});
+          if (createHash("sha256").update(bytes).digest("hex") !== value.sha256) throw Error("Decision audit checksum mismatch");
+          decodedDecision = JSON.parse(bytes.toString("utf8"));
+        }
+        await write({type:"record",key,score:Number(score),value,...(decodedDecision ? {decodedDecision} : {})});counts[key]++;
       }
       if(pairs.length<pageSize) break;
     }

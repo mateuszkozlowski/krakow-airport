@@ -2,13 +2,14 @@ import "server-only";
 import { hasStorage, storage } from "@/lib/cache";
 import artifact2h from "./artifacts/fog-2h-v2.json";
 import artifact6h from "./artifacts/fog-6h-v2.json";
-import { shadowPrediction } from "./fog-shadow";
+import { shadowPrediction, type ShadowPrediction } from "./fog-shadow";
 import { extraFeatures } from "./fog-v2-features";
 import { fetchFogInputs, type FogInputs } from "./fog-v2-inputs";
 import type { Observation, Snapshot } from "./model";
 import { explicitTafProbability } from "./mosmix-comparison";
 import { researchFeatures } from "./research-features";
 import { verificationIndex } from "./verification";
+import { saveDecisionAudit, v1SkipReasons } from "./decision-audit";
 
 interface Artifact {
   id: string;
@@ -33,7 +34,7 @@ const localKey = "krk:v2:fog-local";
 const collectionKey = "krk:v2:fog-v2-collection";
 // Keep source observations and predictions for research; none of these
 // archives has an automatic expiry. The public API only scans a bounded window.
-const scoredPeriod = 90 * day;
+const scoredPeriod = 400 * day;
 
 const sigmoid = (z: number) =>
   1 / (1 + Math.exp(-Math.max(-700, Math.min(700, z))));
@@ -79,17 +80,33 @@ export interface FogV2Prediction {
   tafProbability: number | null;
   tafIssueAt: string | null;
   persistenceProbability: 0 | 1;
+  features: Record<string, number>;
+}
+export interface FogV2Attempt {
+  modelId: string;
+  leadHours: number;
+  status: "predicted" | "skipped";
+  reason?: string;
+  missing?: string[];
+  prediction?: FogV2Prediction;
 }
 /** Research forecasts. They never change the public weather assessment. */
 export function fogV2Predictions(
   snapshot: Snapshot,
   inputs: Pick<FogInputs, "near" | "synop">,
   recordedAt: string,
-): { predictions: FogV2Prediction[]; missing: string[] } {
+): { predictions: FogV2Prediction[]; missing: string[]; v1: ShadowPrediction | null; attempts: FogV2Attempt[] } {
   // v1 already checks that METAR is fresh and its 24 h history is complete.
   const v1 = shadowPrediction(snapshot, recordedAt);
+  const attempts: FogV2Attempt[] = [];
+  const stop = (missing: string[], reason: string) => {
+    for (const model of fogV2Models)
+      if (!attempts.some((attempt) => attempt.modelId === model.id))
+        attempts.push({ modelId: model.id, leadHours: model.leadHours, status: "skipped", reason, missing });
+    return { predictions: [], missing, v1, attempts };
+  };
   const o = snapshot.observed;
-  if (!v1 || !o) return { predictions: [], missing: ["EPKK"] };
+  if (!v1 || !o) return stop(["EPKK"], "v1_preconditions_or_epkk_missing");
   const observed = Date.parse(o.at);
   const recorded = Date.parse(recordedAt);
   const unique = new Map<string, Observation>();
@@ -103,7 +120,7 @@ export function fogV2Predictions(
   let missing: string[] = [];
   for (const model of fogV2Models) {
     const base = researchFeatures(o, history, model.leadHours, true);
-    if (!base) return { predictions: [], missing: ["EPKK"] };
+    if (!base) return stop(["EPKK"], "base_features_unavailable");
     const extra = extraFeatures(
       base,
       observed,
@@ -113,9 +130,10 @@ export function fogV2Predictions(
     );
     missing = extra.missing;
     // Training had almost no gaps, so a guess with missing stations is unverified.
-    if (missing.length) return { predictions: [], missing };
-    const probability = fogV2Probability(model, { ...base, ...extra.features });
-    if (probability === null) return { predictions: [], missing: ["schema"] };
+    if (missing.length) return stop(missing, "required_station_missing");
+    const features = { ...base, ...extra.features };
+    const probability = fogV2Probability(model, features);
+    if (probability === null) return stop(["schema"], "model_or_features_invalid");
     const target = observed + model.leadHours * hour;
     const taf =
       snapshot.sources.taf.state === "fresh" &&
@@ -134,7 +152,7 @@ export function fogV2Predictions(
             Date.parse(p.end) > target,
         )
       : null;
-    predictions.push({
+    const prediction: FogV2Prediction = {
       id: `${model.id}:${Math.floor(recorded / hour)}`,
       modelId: model.id,
       leadHours: model.leadHours,
@@ -148,54 +166,89 @@ export function fogV2Predictions(
         : null,
       tafIssueAt: taf?.issued ?? null,
       persistenceProbability: v1.persistenceProbability,
-    });
+      features,
+    };
+    predictions.push(prediction);
+    attempts.push({ modelId: model.id, leadHours: model.leadHours, status: "predicted", prediction });
   }
-  return { predictions, missing };
+  return { predictions, missing, v1, attempts };
 }
 /** Saves raw inputs first, then freezes at most one forecast per model and hour. */
 export async function collectFogV2(snapshot: Snapshot) {
   if (!hasStorage()) throw new Error("History storage unavailable");
-  const inputs = await fetchFogInputs();
-  const now = Date.parse(inputs.recordedAt);
-  const { local, ...known } = inputs;
-  await storage("ZADD", inputsKey, now, JSON.stringify(known));
-  if (local.length)
-    await storage(
-      "ZADD",
-      localKey,
+  let stage = "fetch_inputs";
+  const failureContext: Record<string, unknown> = {};
+  try {
+    const inputs = await fetchFogInputs();
+    stage = "archive_inputs";
+    failureContext.inputs = inputs;
+    const now = Date.parse(inputs.recordedAt);
+    const { local, ...known } = inputs;
+    await storage("ZADD", inputsKey, now, JSON.stringify(known));
+    if (local.length)
+      await storage(
+        "ZADD",
+        localKey,
+        now,
+        JSON.stringify({ recordedAt: inputs.recordedAt, local }),
+      );
+    const saved = await storage<string[]>(
+      "ZRANGEBYSCORE",
+      inputsKey,
+      now - 7 * hour,
       now,
-      JSON.stringify({ recordedAt: inputs.recordedAt, local }),
     );
-  const saved = await storage<string[]>(
-    "ZRANGEBYSCORE",
-    inputsKey,
-    now - 7 * hour,
-    now,
-  );
-  // Later downloads win, so a corrected SYNOP replaces the earlier value.
-  const synop = new Map<string, FogInputs["synop"][number]>();
-  for (const entry of saved.map((s) => JSON.parse(s) as Pick<FogInputs, "synop">))
-    for (const report of entry.synop)
-      synop.set(`${report.station} ${report.at}`, report);
-  const { predictions, missing } = fogV2Predictions(
-    snapshot,
-    { near: inputs.near, synop: [...synop.values()] },
-    inputs.recordedAt,
-  );
-  for (const p of predictions)
-    await storage(
-      "EVAL",
-      "if redis.call('EXISTS',KEYS[1]) == 0 then redis.call('ZADD',KEYS[2],ARGV[1],ARGV[2]); redis.call('SET',KEYS[1],'1'); return 1 end return 0",
-      2,
-      `krk:v2:fog-v2-prediction:${p.id}`,
-      predictionsKey,
-      Date.parse(p.recordedAt),
-      JSON.stringify(p),
+    // Later downloads win, so a corrected SYNOP replaces the earlier value.
+    const synop = new Map<string, FogInputs["synop"][number]>();
+    for (const entry of saved.map((s) => JSON.parse(s) as Pick<FogInputs, "synop">))
+      for (const report of entry.synop)
+        synop.set(`${report.station} ${report.at}`, report);
+    stage = "evaluate";
+    failureContext.inputs = { ...inputs, synop: [...synop.values()] };
+    const { predictions, missing, v1, attempts } = fogV2Predictions(
+      snapshot,
+      { near: inputs.near, synop: [...synop.values()] },
+      inputs.recordedAt,
     );
-  const result = { predictions: predictions.length, missing, failed: inputs.failed };
-  await storage("ZADD", collectionKey, now, JSON.stringify({ recordedAt: inputs.recordedAt, ...result }));
-  await Promise.all([inputsKey, localKey, predictionsKey, collectionKey].map((key) => storage("PERSIST", key)));
-  return result;
+    failureContext.v1Comparison = v1;
+    failureContext.predictions = predictions;
+    failureContext.attempts = attempts;
+    failureContext.missing = missing;
+    stage = "archive_predictions";
+    const stored: Record<string, boolean> = {};
+    failureContext.stored = stored;
+    for (const p of predictions) {
+      const inserted = await storage<number>(
+        "EVAL",
+        "if redis.call('EXISTS',KEYS[1]) == 0 then redis.call('ZADD',KEYS[2],ARGV[1],ARGV[2]); redis.call('SET',KEYS[1],'1'); return 1 end return 0",
+        2,
+        `krk:v2:fog-v2-prediction:${p.id}`,
+        predictionsKey,
+        Date.parse(p.recordedAt),
+        JSON.stringify(p),
+      );
+      stored[p.modelId] = inserted === 1;
+    }
+    // Store the exact vectors used by inference, and the inputs available at the time.
+    await saveDecisionAudit("fog-v2", inputs.recordedAt, snapshot, {
+      inputs: { recordedAt: inputs.recordedAt, near: inputs.near, synop: [...synop.values()], local: inputs.local, failed: inputs.failed },
+      v1Comparison: v1 ? { status: "predicted", prediction: v1 } : { status: "skipped", reasons: v1SkipReasons(snapshot, inputs.recordedAt) },
+      decisions: attempts.map((attempt) => attempt.status === "predicted"
+        ? { ...attempt, stored: stored[attempt.modelId] ?? false }
+        : attempt),
+    }).catch((error) => console.error("Fog v2 decision audit failed", error));
+    stage = "archive_status";
+    const result = { predictions: predictions.length, missing, failed: inputs.failed };
+    await storage("ZADD", collectionKey, now, JSON.stringify({ recordedAt: inputs.recordedAt, ...result }));
+    await Promise.all([inputsKey, localKey, predictionsKey, collectionKey].map((key) => storage("PERSIST", key)));
+    return result;
+  } catch (error) {
+    await saveDecisionAudit("fog-v2", new Date().toISOString(), snapshot, {
+      status: "failed", stage, reason: "collection_or_inference_failed",
+      errorType: error instanceof Error ? error.name : "UnknownError", ...failureContext,
+    }).catch((auditError) => console.error("Fog v2 failure audit failed", auditError));
+    throw error;
+  }
 }
 
 const emptyScore = () => ({

@@ -43,3 +43,5 @@ Modele mgły v2 dla 2 i 6 godzin zapisują wyłącznie badawcze prognozy równol
 `fogV2` w `/api/weather/quality` ocenia ostatnie 400 dni i pokazuje liczbę wywołań i predykcji z ostatniej doby oraz ostatnie brakujące lub niedostępne źródła. `all` i `allCurrentlyClear` zestawiają model z v1 i utrzymaniem pomiaru bez wymogu liczbowego TAF; `paired` i `currentlyClear` zawierają wyłącznie te same godziny z jednoznacznym, wyraźnie zapisanym PROB. Sam TEMPO lub kategoria TAF nie jest prawdopodobieństwem 0%. Liczba próbek i wystąpień jest ważniejsza od wczesnego rankingu Brier.
 
 Zbiory `krk:v2:fog-inputs`, `krk:v2:fog-local`, `krk:v2:fog-v2-predictions` i `krk:v2:fog-v2-collection` nie mają automatycznego terminu wygaśnięcia. Eksport badawczy obejmuje je razem z pozostałymi zbiorami. Pierwsze prognozy wymagają zebrania historii SYNOP, w tym odczytu sprzed trzech godzin. Kontroluj miejsce w bazie i wykonuj niezależne kopie; `PERSIST` nie jest backupem.
+
+Sposób zapisu i eksportu prób decyzji opisuje `docs/decision-audit.md`.

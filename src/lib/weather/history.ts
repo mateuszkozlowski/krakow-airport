@@ -9,6 +9,8 @@ import {
 } from "./fog-shadow";
 import { evaluateShadow } from "./shadow-quality";
 import { comparisonRecord } from "./mosmix-comparison";
+import { saveDecisionAudit, v1SkipReasons } from "./decision-audit";
+import { configuredRisk } from "./service";
 const qualityWindow = 90 * 86400000;
 export const comparisonKey = "krk:v2:comparison-records";
 export const collectionKey = "krk:v2:collection-slots";
@@ -58,17 +60,33 @@ export async function collect(
   // Same issued model, TAF and persistence target. Atomic first-write wins;
   // retries and later TAF revisions cannot replace the recorded prediction.
   const shadow = shadowPrediction(snapshot, recordedAt);
+  let shadowStored: boolean | null = null;
   if (shadow) {
-    await storage(
-      "EVAL",
-      "if redis.call('EXISTS',KEYS[1]) == 0 then redis.call('ZADD',KEYS[2],ARGV[1],ARGV[2]); redis.call('SET',KEYS[1],'1'); return 1 end return 0",
-      2,
-      `krk:v2:shadow-prediction:${shadow.id}`,
-      shadowKey,
-      Date.parse(shadow.recordedAt),
-      JSON.stringify(shadow),
-    );
+    try {
+      const inserted = await storage<number>(
+        "EVAL",
+        "if redis.call('EXISTS',KEYS[1]) == 0 then redis.call('ZADD',KEYS[2],ARGV[1],ARGV[2]); redis.call('SET',KEYS[1],'1'); return 1 end return 0",
+        2,
+        `krk:v2:shadow-prediction:${shadow.id}`,
+        shadowKey,
+        Date.parse(shadow.recordedAt),
+        JSON.stringify(shadow),
+      );
+      shadowStored = inserted === 1;
+    } catch (error) {
+      await saveDecisionAudit("weather-and-v1", recordedAt, snapshot, {
+        riskConfig: configuredRisk(),
+        shadow: { status: "predicted", stored: null, archiveFailed: true, prediction: shadow },
+      }).catch((auditError) => console.error("Weather decision audit failed", auditError));
+      throw error;
+    }
   }
+  // The audit is best-effort and must not interrupt weather or notifications.
+  await saveDecisionAudit("weather-and-v1", recordedAt, snapshot, {
+    riskConfig: configuredRisk(),
+    shadow: shadow ? { status: "predicted", stored: shadowStored, prediction: shadow }
+      : { status: "skipped", reasons: v1SkipReasons(snapshot, recordedAt) },
+  }).catch((error) => console.error("Weather decision audit failed", error));
   const recorded = Date.parse(recordedAt);
   const comparison = comparisonRecord(snapshot, recordedAt);
   const slot = Math.floor(recorded / 1800000);
