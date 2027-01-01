@@ -65,7 +65,7 @@ test("quality and methodology use the guide layout and matching localized breadc
       const template = readFileSync(`prototypes/claude/${route.filename}`, "utf8");
       const content = route.kind === "quality" ? page(locale, evaluate(predictions, observations, now)) : template;
       const html = decorateClaudeDocument(content, locale, { ...route, production: true });
-      assert.match(html, /<main class="gd"><div class="hero"><div class="cv">/);
+      assert.match(html, /<main id="tresc" tabindex="-1" class="gd"><div class="hero"><div class="cv">/);
       assert.match(html, /<div class="cols"><details class='toc'>/);
       assert.doesNotMatch(html, /\.gd \.cols\{display:block\}/);
       const crumb = html.match(/<nav class="crumb"[^>]*>[\s\S]*?<\/nav>/)![0];
@@ -94,7 +94,7 @@ test("all passenger guides retain the shared guide header and breadcrumb links",
   for (const route of claudeRoutes.filter((r) => r.kind === "guide")) {
     const source = readFileSync(`prototypes/claude/${route.filename}`, "utf8");
     const html = decorateClaudeDocument(source, route.locale, { ...route, production: true });
-    assert.match(html, /<main class="gd"><div class="hero"><div class="cv">/, route.path);
+    assert.match(html, /<main id="tresc" tabindex="-1" class="gd"><div class="hero"><div class="cv">/, route.path);
     const crumb = html.match(/<nav class="crumb"[^>]*>[\s\S]*?<\/nav>/)![0];
     assert.ok(crumb.includes(`href="/${route.locale}"`), route.path);
     assert.ok(crumb.includes(route.locale === "pl" ? 'href="/pl/poradniki"' : 'href="/en/guides"'), route.path);
