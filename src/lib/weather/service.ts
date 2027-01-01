@@ -294,7 +294,7 @@ const missing = (detail: string): SourceStatus => ({
   fetchedAt: null,
   detail,
 });
-export async function getWeather(options: { aviationOnly?: boolean } = {}): Promise<Snapshot> {
+export async function getWeather(options: { aviationOnly?: boolean; refreshMetar?: boolean } = {}): Promise<Snapshot> {
   const config = configuredRisk();
   const useModel = !options.aviationOnly && modelEnabled();
   // DWD MOSMIX covers the hours after the TAF. Open-Meteo is only a backup, so
@@ -308,7 +308,7 @@ export async function getWeather(options: { aviationOnly?: boolean } = {}): Prom
       })
     : Promise.resolve(null);
   const [m, t, n, e, x, w] = await Promise.allSettled([
-    cached("metar", metars),
+    cached("metar", metars, 48 * 3600, options.refreshMetar ? 0 : 180),
     cached("taf", tafs),
     primary.then((ready) =>
       useModel && !ready ? cached("model", model, 6 * 3600, 900) : null,

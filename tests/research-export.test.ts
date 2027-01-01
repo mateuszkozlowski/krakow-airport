@@ -11,10 +11,11 @@ test("read-only research export writes all pages, timestamps and a matching dige
   const dir=await mkdtemp(join(tmpdir(),"krk-export-"));
   const file=join(dir,"history.ndjson");
   const calls: string[]=[];
+  const keys = new Set<string>();
   const server=createServer(async (req,res)=>{
     const chunks:Buffer[]=[];for await(const chunk of req)chunks.push(Buffer.from(chunk));
     const args=JSON.parse(Buffer.concat(chunks).toString()) as (string|number)[];calls.push(String(args[0]));
-    const key=String(args[1]);let result:unknown=[];
+    const key=String(args[1]);keys.add(key);let result:unknown=[];
     if(key==="krk:v2:observations") {
       if(args[0]==="ZREVRANGE") result=['{"raw":"b"}',"2"];
       if(args[0]==="ZRANGEBYSCORE") result=[["{\"raw\":\"a\"}","1"],["{\"raw\":\"b\"}","2"]];
@@ -39,6 +40,7 @@ test("read-only research export writes all pages, timestamps and a matching dige
     assert.equal(lines[0].type,"manifest");assert.equal(lines.length,3);assert.equal(lines[1].score,1);assert.equal(lines[2].value.raw,"b");
     const summary=JSON.parse(first.output);assert.equal(summary.sha256,createHash("sha256").update(bytes).digest("hex"));
     assert.deepEqual(new Set(calls),new Set(["ZREVRANGE","ZRANGEBYSCORE"]));
+    for (const key of ["krk:v2:fog-inputs", "krk:v2:fog-local", "krk:v2:fog-v2-predictions", "krk:v2:fog-v2-collection"]) assert.ok(keys.has(key));
     const second=await run();assert.notEqual(second.code,0);assert.deepEqual(await readFile(file),bytes);
   } finally {server.close();await rm(dir,{recursive:true,force:true});}
 });

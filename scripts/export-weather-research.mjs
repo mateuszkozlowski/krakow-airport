@@ -21,6 +21,7 @@ const keys = [
   "krk:v2:observations", "krk:v2:predictions", "krk:v2:shadow-predictions",
   "krk:v2:comparison-records", "krk:v2:collection-slots", "krk:v2:mosmix-runs",
   "krk:v2:metar-receipts", "krk:v2:taf-issues",
+  "krk:v2:fog-inputs", "krk:v2:fog-local", "krk:v2:fog-v2-predictions", "krk:v2:fog-v2-collection",
 ];
 const pageSize = 250;
 async function command(...args) {

@@ -31,7 +31,7 @@ async function source(
 ): Promise<SourceHealth> {
   try {
     const [rows, count] = await Promise.all([
-      storage<string[]>("ZREVRANGE", key, 0, 0),
+      storage<string[]>("ZREVRANGE", key, 0, type === "metar" ? 255 : 0),
       storage<number>("ZCOUNT", key, now - 86400000, now),
     ]);
     if (!rows.length)
@@ -70,7 +70,11 @@ async function source(
         ),
       };
     }
-    const receipt = JSON.parse(rows[0]) as AviationReceipt;
+    // Several recovered reports can share one receipt timestamp. Select the
+    // newest issue among that batch, not Redis's lexical tie-break order.
+    const receipts = rows.map((row) => JSON.parse(row) as AviationReceipt);
+    receipts.sort((a, b) => Date.parse(b.recordedAt) - Date.parse(a.recordedAt) || Date.parse(b.issuedAt) - Date.parse(a.issuedAt));
+    const receipt = receipts[0];
     return {
       available: true,
       lastRecordedAt: receipt.recordedAt,
