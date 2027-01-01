@@ -74,11 +74,16 @@ test("a measurement worse than the forecast gives no end time", () => {
   assert.match(v.detail, /poprawę w ciągu godziny/);
 });
 
-test("without a recent report the sentence says where it comes from", () => {
+test("forecast-only verdict omits the missing-report message", () => {
   const list = hours((i) => (i < 5 ? clear : fog));
   const v = say(clear, list, "pl", { current: current(clear, false), present: list[0] })!;
   assert.match(v.headline, /^Spokojnie do 6:00$/);
-  assert.match(v.detail, /Nie ma świeżego pomiaru/);
+  assert.equal(v.detail, "");
+  assert.equal(say(clear, list, "en", { current: current(clear, false), present: list[0] })!.detail, "");
+  const fogHours = hours((i) => (i < 5 ? fog : clear));
+  const fogVerdict = say(fog, fogHours, "pl", { current: current(fog, false), present: fogHours[0] })!;
+  assert.equal(fogVerdict.level, 4);
+  assert.equal(fogVerdict.detail, assessmentOutlook({ level: 4 }, "pl", "arrival").message);
   assert.equal(say(clear, list, "pl", { current: current(clear, false), present: null }), null);
 });
 
