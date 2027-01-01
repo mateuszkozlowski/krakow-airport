@@ -106,10 +106,15 @@ export function shadowPrediction(
   const probability = features ? fogProbability(features) : null;
   if (probability === null || !features) return null;
   const target = new Date(observed + fogModel.leadHours * hour).toISOString();
+  const tafIssued = Date.parse(snapshot.taf?.issued ?? "");
+  const tafFetched = Date.parse(snapshot.sources.taf.fetchedAt ?? "");
   const tafKnown =
     snapshot.sources.taf.state === "fresh" &&
     snapshot.taf &&
-    Date.parse(snapshot.taf.issued) <= recorded &&
+    Number.isFinite(tafIssued) &&
+    Number.isFinite(tafFetched) &&
+    tafIssued <= tafFetched &&
+    tafFetched <= recorded &&
     Date.parse(snapshot.taf.end) > Date.parse(target);
   const period = tafKnown
     ? snapshot.forecast.find(
