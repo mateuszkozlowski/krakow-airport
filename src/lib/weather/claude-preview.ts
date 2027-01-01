@@ -594,10 +594,6 @@ export function decorateClaudeDocument(
     "</body>",
     `<link rel="stylesheet" href="/claude-preview/consent-popup.css"><script src="/claude-preview/consent-popup.js?v=20261227-1" data-analytics="${options.production ? "on" : "off"}" data-ga-id="${options.gaId && /^G-[A-Z0-9]+$/.test(options.gaId) ? options.gaId : ""}"></script></body>`,
   );
-  if (options.path === "/pl" || options.path === "/en") {
-    html = html.replace("</head>", '<link rel="stylesheet" href="/claude-preview/android-test-invite.css"></head>')
-      .replace("</body>", '<script src="/claude-preview/android-test-invite.js" defer></script></body>');
-  }
   html = html.replace(/<aside class="ad"[^>]*>[\s\S]*?<\/aside>/g, "");
   html = html.replace(
     "</footer>",
