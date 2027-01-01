@@ -2,10 +2,12 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
 import references from "./fixtures/fog-v2-parity.json";
 import { extraFeatures, selectSynop } from "../src/lib/weather/fog-v2-features";
 import type { NearReport, SynopReport } from "../src/lib/weather/fog-v2-features";
 import { parseLocal, parseNear, parseSynop } from "../src/lib/weather/fog-v2-inputs";
+import { fogProbability } from "../src/lib/weather/fog-shadow";
 import {
   collectFogV2,
   evaluateFogV2,
@@ -130,6 +132,19 @@ test("v2 records only explicit TAF probability known when the prediction was mad
   period.scenarios[0].conditions.visibility = 700;
   snapshot.sources.taf.fetchedAt = recorded;
   assert.deepEqual(fogV2Predictions(snapshot, inputs(), recorded).predictions.map((p) => p.tafProbability), [null, null]);
+});
+test("audit keeps a partial 2h decision when the 6h model cannot be evaluated", () => {
+  const model = fogV2Models[1];
+  const original = model.features;
+  try {
+    model.features = [...original, "missing_feature"];
+    const result = fogV2Predictions(sample(), inputs(), recorded);
+    assert.deepEqual(result.predictions, [], "the pre-existing all-or-nothing publication is unchanged");
+    assert.equal(result.attempts[0].status, "predicted");
+    assert.equal(result.attempts[0].prediction!.leadHours, 2);
+    assert.equal(result.attempts[1].status, "skipped");
+    assert.deepEqual(result.attempts[1].missing, ["schema"]);
+  } finally { model.features = original; }
 });
 test("missing stations stop the forecast instead of becoming guesses", () => {
   const data = inputs();
@@ -260,9 +275,12 @@ test("collector saves inputs, reuses earlier SYNOP and survives one provider fai
     let result: unknown = 1;
     if (c[0] === "ZADD") sets.set(String(c[1]), [...(sets.get(String(c[1])) ?? []), [Number(c[2]), String(c[3])]]);
     if (c[0] === "ZRANGEBYSCORE") result = (sets.get(String(c[1])) ?? []).map((e) => e[1]);
-    if (c[0] === "EVAL" && !once.has(String(c[3]))) {
-      once.add(String(c[3]));
-      sets.set(String(c[4]), [...(sets.get(String(c[4])) ?? []), [Number(c[5]), String(c[6])]]);
+    if (c[0] === "EVAL") {
+      if (once.has(String(c[3]))) result = 0;
+      else {
+        once.add(String(c[3]));
+        sets.set(String(c[4]), [...(sets.get(String(c[4])) ?? []), [Number(c[5]), String(c[6])]]);
+      }
     }
     return Response.json({ result });
   }) as typeof fetch;
@@ -280,6 +298,27 @@ test("collector saves inputs, reuses earlier SYNOP and survives one provider fai
     assert.equal(JSON.parse(sets.get("krk:v2:fog-local")![0][1]).local[0].temperature.value, 3.5);
     assert.equal(sets.get("krk:v2:fog-inputs")!.length, 5);
     assert.equal(sets.get("krk:v2:fog-v2-predictions")!.length, 2);
+    const traces = sets.get("krk:v2:decision-audit")!.map(([, row]) => {
+      const envelope = JSON.parse(row);
+      return JSON.parse(gunzipSync(Buffer.from(envelope.data, "base64")).toString());
+    });
+    assert.ok(traces.some((trace) => trace.details.decisions.every((d: { status: string }) => d.status === "skipped")));
+    const calculated = traces.find((trace) => trace.details.decisions.every((d: { status: string }) => d.status === "predicted"));
+    assert.ok(calculated);
+    assert.equal(calculated.details.decisions.length, 2);
+    assert.ok(calculated.details.decisions.every((d: { stored: boolean }) => d.stored));
+    const repeated = traces.at(-1);
+    assert.ok(repeated.details.decisions.every((d: { stored: boolean }) => !d.stored));
+    assert.ok(calculated.details.decisions.every((d: { prediction: { features: Record<string, number> } }) => Object.keys(d.prediction.features).length > 20));
+    for (const decision of calculated.details.decisions) {
+      const model = fogV2Models.find((item) => item.id === decision.modelId)!;
+      assert.equal(fogV2Probability(model, decision.prediction.features), decision.prediction.modelProbability);
+    }
+    const v1 = calculated.details.v1Comparison.prediction;
+    assert.equal(fogProbability(v1.features), v1.modelProbability);
+    assert.equal(calculated.details.inputs.near.length, 4);
+    assert.ok(calculated.details.inputs.synop.length >= 6);
+    assert.equal(calculated.details.v1Comparison.status, "predicted");
     for (const key of ["krk:v2:fog-inputs", "krk:v2:fog-local", "krk:v2:fog-v2-predictions", "krk:v2:fog-v2-collection"]) {
       assert.ok(commands.some((c) => c[0] === "PERSIST" && c[1] === key));
       assert.ok(!commands.some((c) => ["EXPIRE", "ZREMRANGEBYSCORE", "DEL"].includes(String(c[0])) && c[1] === key));
@@ -290,5 +329,35 @@ test("collector saves inputs, reuses earlier SYNOP and survives one provider fai
     for (const [i, name] of ["UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN"].entries())
       if (saved[i] === undefined) delete process.env[name];
       else process.env[name] = saved[i];
+  }
+});
+
+test("an interrupted research collection records the failed stage when audit storage still works", async () => {
+  const saved = [process.env.UPSTASH_REDIS_REST_URL, process.env.UPSTASH_REDIS_REST_TOKEN];
+  const originalFetch = globalThis.fetch;
+  process.env.UPSTASH_REDIS_REST_URL = "https://fog-storage.test";
+  process.env.UPSTASH_REDIS_REST_TOKEN = "test-token";
+  const audit: string[] = [];
+  globalThis.fetch = (async (input, init) => {
+    const url = String(input);
+    if (url.includes("danepubliczne.imgw.pl") || url.includes("aviationweather.gov")) return Response.json([]);
+    assert.equal(url, "https://fog-storage.test");
+    const c = JSON.parse(String(init!.body)) as (string | number)[];
+    if (c[0] === "ZADD" && c[1] === "krk:v2:fog-inputs") throw Error("failed");
+    if (c[0] === "ZADD" && c[1] === "krk:v2:decision-audit") audit.push(String(c[3]));
+    return Response.json({ result: 1 });
+  }) as typeof fetch;
+  try {
+    await assert.rejects(collectFogV2(sample()));
+    assert.equal(audit.length, 1);
+    const envelope = JSON.parse(audit[0]);
+    const trace = JSON.parse(gunzipSync(Buffer.from(envelope.data, "base64")).toString());
+    assert.equal(trace.details.status, "failed");
+    assert.equal(trace.details.stage, "archive_inputs");
+    assert.deepEqual(trace.details.inputs.failed.sort(), ["local", "near", "synop"]);
+  } finally {
+    globalThis.fetch = originalFetch;
+    for (const [i, name] of ["UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN"].entries())
+      if (saved[i] === undefined) delete process.env[name]; else process.env[name] = saved[i];
   }
 });
