@@ -29,14 +29,14 @@ export type ComparisonRecord = {
 // A prevailing condition or a TEMPO group is not a numeric probability.
 // A single explicit PROB group for the event can be scored as stated; other
 // combinations would need assumptions about timing or joint probabilities.
-export function explicitTafProbability(period: Period): number | null {
+export function explicitTafProbability(period: Period, threshold = 1000): number | null {
   if (
     period.conditions.visibility === null ||
-    period.conditions.visibility < 1000
+    period.conditions.visibility < threshold
   )
     return null;
   const changes = period.scenarios.filter(
-    (s) => s.conditions.visibility === null || s.conditions.visibility < 1000,
+    (s) => s.conditions.visibility === null || s.conditions.visibility < threshold,
   );
   if (changes.length !== 1) return null;
   const change = changes[0];

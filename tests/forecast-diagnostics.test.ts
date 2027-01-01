@@ -73,6 +73,27 @@ test("aviation archive only records genuinely received fresh observations and TA
   );
 });
 
+test("collector recovers recent METARs with their real later receipt time", () => {
+  const s = snapshot();
+  const older = observation("EPKK 052330Z 08003KT 2000 BR BKN004 04/03 Q1015", "2026-10-05T23:30:00.000Z");
+  const delayed = observation("EPKK 050000Z 08003KT 2000 BR BKN004 04/03 Q1015", "2026-10-05T00:00:00.000Z");
+  const tooOld = observation("EPKK 041700Z 08003KT 2000 BR BKN004 04/03 Q1015", "2026-10-04T17:00:00.000Z");
+  const future = observation("EPKK 060030Z 08003KT 2000 BR BKN004 04/03 Q1015", stamp(0, 30));
+  s.history = [s.observed!, older, older, delayed, tooOld, future];
+  const rows = aviationReceipts(s, stamp(0, 6));
+  const metars = rows.filter((r) => r.kind === "metar");
+  assert.equal(metars.length, 3);
+  assert.equal(metars[2].receipt.issuedAt, delayed.at);
+  assert.equal(metars[2].receipt.recordedAt, stamp(0, 6));
+  assert.equal(metars[2].receipt.discoveredViaHistory, true);
+  assert.equal(metars[1].receipt.issuedAt, older.at);
+  assert.equal(metars[1].receipt.fetchedAt, stamp(0, 5));
+  assert.equal(metars[1].receipt.recordedAt, stamp(0, 6));
+  assert.equal(metars[1].receipt.discoveredViaHistory, true);
+  assert.equal(metars[0].receipt.discoveredViaHistory, undefined);
+  assert.equal(aviationReceipts(s, stamp(0, 4)).length, 0);
+});
+
 test("independent calibration works without numeric TAF and categorical comparisons share hours", () => {
   const target = stamp(4),
     now = Date.parse(stamp(5));
@@ -186,7 +207,8 @@ test("TAF archive stores first receipt once, preserves revisions, and reports so
   process.env.UPSTASH_REDIS_REST_URL = "https://storage.invalid";
   process.env.UPSTASH_REDIS_REST_TOKEN = "test";
   const locks = new Set<string>(),
-    sets = new Map<string, Map<string, number>>();
+    sets = new Map<string, Map<string, number>>(),
+    commands: (string | number)[][] = [];
   const z = (key: string) => {
     if (!sets.has(key)) sets.set(key, new Map());
     return sets.get(key)!;
@@ -194,9 +216,11 @@ test("TAF archive stores first receipt once, preserves revisions, and reports so
   let failTaf = false;
   globalThis.fetch = async (_input, init) => {
     const c = JSON.parse(String(init?.body)) as (string | number)[];
+    commands.push(c);
     let result: unknown = 1;
     if (failTaf && String(c[1]).includes("taf-issues"))
       throw Error("storage error");
+    if (c[0] === "MGET") result = c.slice(1).map((key) => locks.has(String(key)) ? "1" : null);
     if (c[0] === "EVAL") {
       const lock = String(c[3]);
       if (locks.has(lock)) result = 0;
@@ -207,9 +231,9 @@ test("TAF archive stores first receipt once, preserves revisions, and reports so
     }
     if (c[0] === "ZREVRANGE")
       result = [...z(String(c[1]))]
-        .sort((a, b) => b[1] - a[1])
+        .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
         .map(([v]) => v)
-        .slice(0, 1);
+        .slice(0, Number(c[3]) + 1);
     if (c[0] === "ZCOUNT")
       result = [...z(String(c[1])).values()].filter(
         (t) => t >= Number(c[2]) && t <= Number(c[3]),
@@ -218,17 +242,21 @@ test("TAF archive stores first receipt once, preserves revisions, and reports so
   };
   try {
     const a = snapshot();
+    a.history.push(observation("EPKK 052330Z 08003KT 2000 BR BKN004 04/03 Q1015", "2026-10-05T23:30:00.000Z"));
     await Promise.all([
       archiveAviation(a, stamp(0, 6)),
       archiveAviation(a, stamp(0, 6)),
     ]);
+    const beforeRepeat = commands.filter((c) => c[0] === "EVAL").length;
+    await archiveAviation(a, stamp(0, 6));
+    assert.equal(commands.filter((c) => c[0] === "EVAL").length, beforeRepeat, "already archived reports do not cause repeated writes");
     const amended = snapshot();
     amended.taf!.raw += " AMD";
     await archiveAviation(amended, stamp(0, 6));
-    assert.equal(z("krk:v2:metar-receipts").size, 1);
+    assert.equal(z("krk:v2:metar-receipts").size, 2);
     assert.equal(z("krk:v2:taf-issues").size, 2);
     const health = await getSourceQuality(now);
-    assert.equal(health.metar.last24h, 1);
+    assert.equal(health.metar.last24h, 2);
     assert.equal(health.taf.last24h, 2);
     assert.equal(health.metar.lastIssuedAt, stamp(0));
     assert.equal(health.metar.lastFetchedAt, stamp(0, 5));

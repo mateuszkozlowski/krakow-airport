@@ -220,12 +220,16 @@ test("paired scoring excludes hindsight, missing TAF and missing observations; i
 test("a MOSMIX failure cannot stop aviation history, notifications or publication", async () => {
   const calls: string[] = [];
   const response = await runCollection({
-    getWeather: async () => sample(),
+    getWeather: async (options) => { assert.deepEqual(options, { refreshMetar: true }); return sample(); },
     collect: async () => {
       calls.push("history");
     },
     archiveAviation: async () => {
       calls.push("aviation");
+    },
+    collectFogV2: async () => {
+      calls.push("fog-v2");
+      throw Error("research unavailable");
     },
     collectMosmix: async () => {
       calls.push("mosmix");
@@ -241,7 +245,8 @@ test("a MOSMIX failure cannot stop aviation history, notifications or publicatio
     },
   });
   assert.equal(response.status, 200);
-  assert.deepEqual(calls, ["history", "mosmix", "aviation", "push", "post"]);
+  assert.deepEqual((await response.json()).fogV2.failed, ["fog-v2"]);
+  assert.deepEqual(calls, ["history", "mosmix", "aviation", "fog-v2", "push", "post"]);
 });
 
 test("all four horizons score the same target using only forecasts available at their cutoff", () => {
@@ -285,9 +290,13 @@ test("all four horizons score the same target using only forecasts available at 
 test("failure of aviation archive does not block the collector or notifications", async () => {
   const calls: string[] = [];
   const response = await runCollection({
-    getWeather: async () => sample(),
+    getWeather: async (options) => { assert.deepEqual(options, { refreshMetar: true }); return sample(); },
     collect: async () => {
       calls.push("history");
+    },
+    collectFogV2: async () => {
+      calls.push("fog-v2");
+      throw Error("research unavailable");
     },
     collectMosmix: async () => {
       calls.push("mosmix");
@@ -306,5 +315,6 @@ test("failure of aviation archive does not block the collector or notifications"
     },
   });
   assert.equal(response.status, 200);
-  assert.deepEqual(calls, ["history", "mosmix", "aviation", "push", "post"]);
+  assert.deepEqual((await response.json()).fogV2.failed, ["fog-v2"]);
+  assert.deepEqual(calls, ["history", "mosmix", "aviation", "fog-v2", "push", "post"]);
 });

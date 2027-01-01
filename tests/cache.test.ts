@@ -88,3 +88,22 @@ test("storage rejects insecure Redis endpoints before transmitting credentials",
     else process.env.UPSTASH_REDIS_REST_URL = previous;
   }
 });
+
+test("forced collector refresh bypasses a still-fresh cached result but keeps its timestamp on failure", async () => {
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  delete process.env.UPSTASH_REDIS_REST_TOKEN;
+  const before = Date.now; let now = before(); Date.now = () => now;
+  try {
+    let calls = 0;
+    const fetcher = async () => { calls++; return calls; };
+    const old = await cached("test-forced-metar", fetcher);
+    now += 60000;
+    assert.equal((await cached("test-forced-metar", fetcher)).data, 1);
+    const fresh = await cached("test-forced-metar", fetcher, 48 * 3600, 0);
+    assert.equal(fresh.data, 2); assert.equal(fresh.fetchedAt, now);
+    now += 1000;
+    const fallback = await cached("test-forced-metar", async () => { throw Error("offline"); }, 48 * 3600, 0);
+    assert.equal(fallback.data, 2); assert.equal(fallback.fetchedAt, fresh.fetchedAt);
+    assert.ok(old.fetchedAt < fresh.fetchedAt);
+  } finally { Date.now = before; if (token !== undefined) process.env.UPSTASH_REDIS_REST_TOKEN = token; }
+});
