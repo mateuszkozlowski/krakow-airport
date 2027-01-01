@@ -165,7 +165,6 @@ export function verdict(input: {
   const level = likely(outlook);
   // Not enough data about the present: the page says so itself.
   if (level === null || !hours.length) return null;
-  const note = measured ? "" : pl ? "Nie ma świeżego pomiaru, to ocena z samej prognozy." : "There is no recent report, so this comes from the forecast alone.";
   const text = (...parts: string[]) => parts.filter(Boolean).join(" ");
   const last = hours.length;
   // Where the airport forecast ends, nobody knows the cloud height any more.
@@ -192,11 +191,11 @@ export function verdict(input: {
       const better = known(0) && !trouble(0);
       return {
         level, name, headline: name, from: hours[0].at,
-        detail: text(effect, better ? (pl ? "Prognoza zapowiada poprawę w ciągu godziny." : "The forecast expects better weather within an hour.") : "", note),
+        detail: text(effect, better ? (pl ? "Prognoza zapowiada poprawę w ciągu godziny." : "The forecast expects better weather within an hour.") : ""),
       };
     }
     const open = end >= last || !known(end) || (hours[end - 1].source === "TAF" && hours[end].source === "model");
-    return { level, name, headline: `${name} ${span(end, open)}`, detail: text(effect, note), from: end < last ? hours[end].at : hours[last - 1].at + hour };
+    return { level, name, headline: `${name} ${span(end, open)}`, detail: effect, from: end < last ? hours[end].at : hours[last - 1].at + hour };
   }
 
   if (input.fogEnded !== null && measured)
@@ -209,7 +208,7 @@ export function verdict(input: {
   let end = 0;
   while (end < last && known(end) && !trouble(end)) end++;
   const calm = pl ? "Spokojnie" : "Good conditions";
-  const result = (headline: string): Verdict => ({ level: 1, name: "", headline, detail: note, from: hours[0].at });
+  const result = (headline: string): Verdict => ({ level: 1, name: "", headline, detail: "", from: hours[0].at });
   if (end === last) return result(pl ? "Spokojnie dziś i jutro" : "Good conditions today and tomorrow");
   if (!end) return trouble(0) ? result(pl ? "Teraz spokojnie" : "Good conditions for now") : null;
   // A window of an hour or two that ends only for lack of data says little.

@@ -11,8 +11,8 @@ export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
   const locale: Locale =
     new URL(request.url).searchParams.get("lang") === "en" ? "en" : "pl";
-  const now = Date.now();
   const snapshot = await getPublicWeather();
+  const now = Date.now();
   const filename = locale === "pl" ? "nowa.html" : "home.html";
   const template = await readFile(
     join(process.cwd(), "prototypes", "claude", filename),

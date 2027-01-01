@@ -11,7 +11,6 @@ export const dynamic = "force-dynamic";
 
 // Public data for the Android app: only the language comes from the request.
 export async function GET(request: Request) {
-  const now = Date.now();
   const locale = new URL(request.url).searchParams.get("locale") === "en" ? "en" : "pl";
   const route = claudeRoute(`/${locale}`);
   if (!route) return Response.json({ error: "unavailable" }, { status: 503 });
@@ -25,6 +24,7 @@ export async function GET(request: Request) {
         return null;
       }),
     ]);
+    const now = Date.now();
     // Four runs a day. An old run must not be shown as a forecast.
     const recent = days && now - Date.parse(days.data.issued) < 18 * 3600000 ? days.data : null;
     const body: AppForecast = {
