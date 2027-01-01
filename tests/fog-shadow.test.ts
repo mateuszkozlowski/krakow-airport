@@ -78,6 +78,18 @@ test("shadow collection rejects old/future/missing input and future-issued TAF",
   snapshot.observed!.conditions.dewpoint = null;
   assert.equal(shadowPrediction(snapshot), null);
 });
+test("v1 uses TAF only when its receipt time is known and precedes prediction", () => {
+  const snapshot = sample();
+  for (const fetchedAt of [null, "invalid", "2026-10-06T04:59:00.000Z", "2026-10-06T06:06:00.000Z"]) {
+    snapshot.sources.taf.fetchedAt = fetchedAt;
+    const prediction = shadowPrediction(snapshot)!;
+    assert.equal(prediction.tafProbability, null);
+    assert.equal(prediction.tafRaw, null);
+    assert.equal(prediction.modelProbability, shadowPrediction(sample())!.modelProbability);
+  }
+  snapshot.sources.taf.fetchedAt = recorded;
+  assert.equal(shadowPrediction(snapshot)!.tafProbability, 0.4);
+});
 test("paired scoring uses 550m and the same subset; missing TAF is not zero", () => {
   const base = shadowPrediction(sample())!;
   const verifying = observation("EPKK 060800Z 00000KT 0800 BR BKN002 03/03 Q1015", base.target);
