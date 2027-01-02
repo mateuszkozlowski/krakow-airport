@@ -80,5 +80,5 @@ export interface Snapshot {
   taf: { raw: string; issued: string; end: string } | null;
   fogSignal: "increasing" | "possible" | null;
   /** Official IMGW warnings for the airport district; absent if unavailable. */
-  warnings?: { event: string; degree: 1 | 2 | 3; from: string; to: string }[];
+  warnings?: { event: string; degree: 1 | 2 | 3; from: string; to: string; text?: string }[];
 }

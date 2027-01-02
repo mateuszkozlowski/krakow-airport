@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { recentDays } from "@/lib/weather/days";
 import { getPublicWeather } from "@/lib/weather/public-snapshot";
 import type { Locale } from "@/lib/weather/model";
 import { renderClaudePreview } from "@/lib/weather/claude-preview";
@@ -11,7 +12,7 @@ export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
   const locale: Locale =
     new URL(request.url).searchParams.get("lang") === "en" ? "en" : "pl";
-  const snapshot = await getPublicWeather();
+  const [snapshot, days] = await Promise.all([getPublicWeather(), recentDays()]);
   const now = Date.now();
   const filename = locale === "pl" ? "nowa.html" : "home.html";
   const template = await readFile(
@@ -24,6 +25,7 @@ export async function GET(request: Request) {
     operation: url.searchParams.get("operation") ?? undefined,
   });
   const html = renderClaudePreview(snapshot, now, locale, template, {
+    days,
     requested: selection.requested,
     initialAt: selection.at,
     operation: selection.operation,

@@ -75,7 +75,7 @@ test("the app page offers the download at the top and in the instructions, and t
 test("the notice stays in the page and never covers it", () => {
   const css = readFileSync("public/claude-preview/aplikacja.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
   assert.doesNotMatch(css, /\.apka-c[^{]*\{[^}]*position:fixed/);
-  for (const file of ["nowa", "home"]) assert.match(read(`${file}.html`), /<div id="note"><\/div><dl class="dt" id="dt">/);
+  for (const file of ["nowa", "home"]) assert.match(read(`${file}.html`), /<dl class="dt" id="dt"><\/dl>[\s\S]*<div id="note"><\/div>\s*<(?:div|section|aside) class="mo/);
   assert.match(css, /\.ios \.apka\{display:none!important\}/);
 });
 

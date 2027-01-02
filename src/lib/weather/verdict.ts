@@ -210,8 +210,8 @@ export function verdict(input: {
   const calm = pl ? "Spokojnie" : "Good conditions";
   const result = (headline: string): Verdict => ({ level: 1, name: "", headline, detail: "", from: hours[0].at });
   if (end === last) return result(pl ? "Spokojnie dziś i jutro" : "Good conditions today and tomorrow");
-  if (!end) return trouble(0) ? result(pl ? "Teraz spokojnie" : "Good conditions for now") : null;
+  if (!end) return trouble(0) ? result(pl ? "Pogoda teraz nie przeszkadza" : "Weather isn’t getting in the way right now") : null;
   // A window of an hour or two that ends only for lack of data says little.
-  if (!trouble(end) && end < 3) return result(pl ? "Teraz spokojnie" : "Good conditions for now");
+  if (!trouble(end) && end < 3) return result(pl ? "Pogoda teraz nie przeszkadza" : "Weather isn’t getting in the way right now");
   return result(`${calm} ${span(end, !trouble(end))}`);
 }

@@ -8,12 +8,16 @@ import { productAboutContent } from "./product-about";
 import { addPartnerContent } from "./partner-content";
 import { addAppPromo } from "../app/promo";
 import { shareForecastPeriod } from "./forecast";
-import { passengerOutlook, visibilityText } from "./presentation";
-import { currentWarning, warningHeadline, warningLine } from "./imgw";
+import { passengerOutlook, visibilityText, type PassengerOutlook } from "./presentation";
+import { warningHeadline, warningsFor } from "./imgw";
+import { hourHazards, rows, saying, weatherEvents, when, type DayChances, type EventHour, type Kind, type WeatherEvent } from "./events";
 import { assess, configAt, defaultConfig } from "./engine";
 import { airportReports } from "./reports";
 import { fogEnded, verdict, type Verdict } from "./verdict";
 import type { Assessment, Conditions, Locale, Snapshot } from "./model";
+
+/** The level to draw: what the headline says. Good visibility without a known cloud base counts as calm. */
+const expectedLevel = (o: PassengerOutlook) => (o.tone === "visibility" ? 1 : o.headline ?? o.level);
 
 const missing: Assessment = {
   level: null,
@@ -63,7 +67,6 @@ const coverText = {
   pl: ["pochmurno", "częściowe", "brak"],
   en: ["overcast", "partial", "none"],
 };
-const imgwUrl = "https://meteo.imgw.pl/";
 // Templates are edited independently of this file. A silent miss would publish
 // the prototype's sample data, so every miss is logged and fails the tests.
 function patch(html: string, from: string | RegExp, to: string | ((match: string) => string)) {
@@ -205,6 +208,31 @@ export function renderClaudePreview(
     const level = now48[op]?.level;
     if (level && level > (results[0][op].level ?? 0) && (dep.fresh || level > 1)) results[0][op] = { ...results[0][op], level, message: now48[op]!.headline };
   }
+  const warnings = warningsFor(snapshot, locale, now);
+  // The same spells and the same levels for the page and for the app.
+  const events = { dep: [] as PageEvent[], arr: [] as PageEvent[] };
+  const levels = { dep: [] as HourLevels[], arr: [] as HourLevels[] };
+  for (const op of ["dep", "arr"] as const) {
+    const operation = op === "dep" ? "departure" : "arrival";
+    const hours: EventHour[] = data.map((row, i) => {
+      const at = Number(row[0]);
+      const outlook = results[i][op];
+      if (!i && dep.fresh) return { at, source: "TAF", outlook, conditions: dep.conditions, scenarios: [] };
+      const p = shareForecastPeriod(snapshot, new Date(at).toISOString(), now);
+      return { at, source: p?.source ?? null, outlook, conditions: p?.conditions ?? null, scenarios: p?.scenarios ?? [] };
+    });
+    levels[op] = hours.map((h) => {
+      const expected = expectedLevel(h.outlook);
+      const { level } = h.outlook;
+      return {
+        expected,
+        possible: level !== null && level > (expected ?? 0) ? level : null,
+        kind: hourHazards(h, operation)[0]?.kind ?? null,
+      };
+    });
+    events[op] = weatherEvents(hours, operation, locale, now, options.days ?? null)
+      .map((e) => ({ ...e, when: when(e, now, locale), say: saying(e, now, locale) }));
+  }
   if (
     options.requested &&
     (!Number.isFinite(selectedMs) ||
@@ -323,26 +351,26 @@ export function renderClaudePreview(
       `<dl class="dt" id="dt">${cells}</dl>`,
     );
   const rvr = !initial ? insights.rvr : null;
+  // Room for the rows below the scene before the script fills them in.
+  const named = (e: { kind: string | null; name: string }) => initialVerdict?.headline.startsWith(e.kind === "wind" ? (locale === "pl" ? "Silny wiatr" : "Strong wind") : e.name);
+  const count = rows(events[initialOp].filter((e) => e.start > now || !named(e)), now).length + (warnings.length ? 1 : 0);
+  if (count) {
+    html = patch(html, '<section class="hero" id="hero"', `<section class="hero" id="hero" style="--rh:${Math.max(142, count * 50 + 36)}px;--rd:212px"`);
+    html = patch(html, '<ul class="rows" id="rows"', `<ul class="rows" id="rows" style="--rn:${count * 50 + 12}px"`);
+  }
   if (rvr) html = html.replace('<p class="runway-reading" id="runway-reading" hidden></p>', `<p class="runway-reading" id="runway-reading">${htmlText(rvr)}</p>`);
-  const warning = warningLine(snapshot, locale, now);
-  if (warning)
-    html = patch(
-      html,
-      '<p class="wrn" id="wrn" hidden></p>',
-      `<p class="wrn" id="wrn" data-d="${currentWarning(snapshot, now)!.degree}"><a href="${imgwUrl}">${htmlText(warning)}</a></p>`,
-    );
   html = html.replace('let KRK_INSIGHTS={"trend":null,"cloudTrend":null,"rvr":null,"rvrMarker":null};', `let KRK_INSIGHTS=${safeJson(insights)};`);
   // Preserve the submitted HTML and its visual code on disk; replace only the
   // prototype's hard-coded data at response time with the application's model.
   html = patch(
     html,
     /const D=\[[^\n]*;\n/,
-    `const D=${safeJson(data)};\nconst KRK_RESULTS=${safeJson(results)};\nconst KRK_INITIAL=${safeJson({ index: initial, op: initialOp })};\nlet KRK_OBS=${safeJson(dep.fresh && dep.observedAt ? new Intl.DateTimeFormat(locale === "pl" ? "pl-PL" : "en-GB", { timeZone: "Europe/Warsaw", hour: "numeric", minute: "2-digit" }).format(new Date(dep.observedAt)).replace(/^0(?=\d)/, "") : null)};\n`,
+    `const D=${safeJson(data)};\nconst KRK_RESULTS=${safeJson(results.map((r, i) => ({ dep: { ...r.dep, ...levels.dep[i] }, arr: { ...r.arr, ...levels.arr[i] } })))};\nconst KRK_INITIAL=${safeJson({ index: initial, op: initialOp })};\nlet KRK_OBS=${safeJson(dep.fresh && dep.observedAt ? new Intl.DateTimeFormat(locale === "pl" ? "pl-PL" : "en-GB", { timeZone: "Europe/Warsaw", hour: "numeric", minute: "2-digit" }).format(new Date(dep.observedAt)).replace(/^0(?=\d)/, "") : null)};\n`,
   );
   html = patch(
     html,
-    "let KRK_NOW=null,KRK_REPORTS=null;",
-    `let KRK_NOW=${safeJson(now48)};\nlet KRK_REPORTS=${safeJson(airportReports(snapshot, locale, now))};`,
+    "let KRK_NOW=null,KRK_REPORTS=null,KRK_NEXT={arr:[],dep:[]},KRK_WARN=[];",
+    `let KRK_NOW=${safeJson(now48)};\nlet KRK_REPORTS=${safeJson(airportReports(snapshot, locale, now))};\nlet KRK_NEXT=${safeJson(events)};\nlet KRK_WARN=${safeJson(warnings)};`,
   );
   html = patch(
     html,
@@ -370,7 +398,7 @@ export function renderClaudePreview(
     "h:q.getHours(),hm:q.getHours()+':'+String(q.getMinutes()).padStart(2,'0'),d:q.getDate()",
   );
   html = patch(html, "hh=x.h+':00'", "hh=x.hm");
-  html = patch(html, "H[cur].h+':00'", "H[cur].hm");
+  html = patch(html, /H\[cur\]\.h\+':00'/g, "H[cur].hm");
   html = patch(html, /\$\{day\(x\)\} \$\{x\.h\}:00/g, "${day(x)} ${x.hm}");
   html = patch(
     html,
@@ -418,23 +446,26 @@ export function renderClaudePreview(
     (line) => `function populateWhen(){${line}}populateWhen();`,
   );
   const refreshCode = String.raw`
-let krkLastRefresh=Date.now(),krkRefreshing=false;
+let krkLastRefresh=Date.now(),krkRefreshing=false,krkHeld=null;
+/* New data waits until the finger leaves the timeline or the scene. */
+$('hero').addEventListener('pointerdown',()=>{krkHeld=()=>{}});for(const k of['pointerup','pointercancel'])addEventListener(k,()=>{const done=krkHeld;krkHeld=null;if(done)done()});
 async function krkRefreshWeather(){
  if(document.hidden||krkRefreshing)return;krkRefreshing=true;
  try{
   const u=new URL('/api/claude-preview',location.origin);u.searchParams.set('lang',document.documentElement.lang==='en'?'en':'pl');u.searchParams.set('operation',op==='arr'?'arrival':'departure');if(cur)u.searchParams.set('at',new Date(H[cur].t).toISOString());
   const response=await fetch(u,{cache:'no-store',signal:AbortSignal.timeout(15000)});if(!response.ok)throw Error('weather');const body=await response.text();
-  const raw=body.match(/^const D=([^\n]*);$/m),res=body.match(/^const KRK_RESULTS=([^\n]*);$/m),obs=body.match(/^let KRK_OBS=([^\n]*);$/m),ins=body.match(/^let KRK_INSIGHTS=([^\n]*);$/m),say=body.match(/^let KRK_NOW=([^\n]*);$/m),rep=body.match(/^let KRK_REPORTS=([^\n]*);$/m);if(!raw||!res||!obs||!ins||!say||!rep)throw Error('weather');
+  const raw=body.match(/^const D=([^\n]*);$/m),res=body.match(/^const KRK_RESULTS=([^\n]*);$/m),obs=body.match(/^let KRK_OBS=([^\n]*);$/m),ins=body.match(/^let KRK_INSIGHTS=([^\n]*);$/m),say=body.match(/^let KRK_NOW=([^\n]*);$/m),rep=body.match(/^let KRK_REPORTS=([^\n]*);$/m),nxt=body.match(/^let KRK_NEXT=([^\n]*);$/m),war=body.match(/^let KRK_WARN=([^\n]*);$/m);if(!raw||!res||!obs||!ins||!say||!rep||!nxt||!war)throw Error('weather');
   const rows=JSON.parse(raw[1]),scores=JSON.parse(res[1]),insights=JSON.parse(ins[1]);if(!insights||typeof insights!=='object')throw Error('weather');if(!Array.isArray(rows)||rows.length!==scores.length||rows.length<1)throw Error('weather');
-  const selected=cur?H[cur].t:null;const next=rows.map(([t,src,ens,d,a,c,sc],i)=>{const q=new Date(new Date(t).toLocaleString('en-US',{timeZone:'Europe/Warsaw'}));return{t,src,ens,h:q.getHours(),hm:q.getHours()+':'+String(q.getMinutes()).padStart(2,'0'),d:q.getDate(),w:q.getDay(),c:cond(c),dep:ev(d),arr:ev(a),sc:sc.map(([k,p,c,d,a])=>({k,p,c:cond(c),dep:ev(d),arr:ev(a)})),model:scores[i]}});
-  const wn=body.match(/<p class="wrn" id="wrn"[^>]*>(?:<a[^>]*>([^<]*)<\/a>)?<\/p>/),wl=$('wrn');if(wn&&wl){wl.hidden=!wn[1];wl.dataset.d=(wn[0].match(/data-d="(\d)"/)||[])[1]||'';wl.innerHTML=wn[1]?'<a href="https://meteo.imgw.pl/">'+wn[1]+'</a>':''}
-  H.splice(0,H.length,...next);N=H.length;KRK_OBS=JSON.parse(obs[1]);KRK_INSIGHTS=insights;KRK_NOW=JSON.parse(say[1]);KRK_REPORTS=JSON.parse(rep[1]);showReports();const found=selected===null?0:H.findIndex((x,i)=>i>0&&x.t===selected);cur=found<0?0:found;
-  HS.innerHTML=H.map((x,i)=>'<i style="--i:'+i+'"></i>').join('');lw=0;populateWhen();draw();if(selected!==null&&found<0)keep();krkLastRefresh=Date.now();clearTimeout(krkTimer);krkTimer=setTimeout(krkExpire,600000);
+  const next=rows.map(([t,src,ens,d,a,c,sc],i)=>{const q=new Date(new Date(t).toLocaleString('en-US',{timeZone:'Europe/Warsaw'}));return{t,src,ens,h:q.getHours(),hm:q.getHours()+':'+String(q.getMinutes()).padStart(2,'0'),d:q.getDate(),w:q.getDay(),c:cond(c),dep:ev(d),arr:ev(a),sc:sc.map(([k,p,c,d,a])=>({k,p,c:cond(c),dep:ev(d),arr:ev(a)})),model:scores[i]}});
+  if(krkHeld)await new Promise(done=>krkHeld=done);
+  const selected=cur?H[cur].t:null;H.splice(0,H.length,...next);N=H.length;KRK_OBS=JSON.parse(obs[1]);KRK_INSIGHTS=insights;KRK_NOW=JSON.parse(say[1]);KRK_REPORTS=JSON.parse(rep[1]);KRK_NEXT=JSON.parse(nxt[1]);KRK_WARN=JSON.parse(war[1]);showReports();if($('imgw').open)showWarnings();const found=selected===null?0:H.findIndex((x,i)=>i>0&&x.t===selected);cur=found<0?0:found;
+  /* The same spell in the new data: one in progress starts a little later each time. */
+  if(sel)sel=found<0&&selected!==null?null:KRK_NEXT[op].find(e=>e.name===sel.name&&e.start<sel.end&&e.end>sel.start)||null;lw=0;populateWhen();draw();if(selected!==null&&found<0)keep();krkLastRefresh=Date.now();clearTimeout(krkTimer);krkTimer=setTimeout(krkExpire,600000);
  }catch(e){
   krkExpire();
  } finally{krkRefreshing=false}
 }
-function krkExpire(){if(Date.now()-krkLastRefresh>=599000){const message=document.documentElement.lang==='en'?'Weather data unavailable':'Brak aktualnych danych o pogodzie';H.forEach(x=>{x.model={dep:{level:null,message},arr:{level:null,message}};x.c=cond([null,null,[],null,null,null,null,null]);x.dep=ev([null,['missing'],null]);x.arr=ev([null,['missing'],null]);x.sc=[]});KRK_OBS=null;KRK_NOW=null;KRK_INSIGHTS={trend:null,cloudTrend:null,rvr:null,rvrMarker:null};draw()}}
+function krkExpire(){if(Date.now()-krkLastRefresh>=599000){const message=document.documentElement.lang==='en'?'Weather data unavailable':'Brak aktualnych danych o pogodzie';H.forEach(x=>{x.model={dep:{level:null,message},arr:{level:null,message}};x.c=cond([null,null,[],null,null,null,null,null]);x.dep=ev([null,['missing'],null]);x.arr=ev([null,['missing'],null]);x.sc=[]});KRK_OBS=null;KRK_NOW=null;KRK_NEXT={arr:[],dep:[]};sel=null;KRK_INSIGHTS={trend:null,cloudTrend:null,rvr:null,rvrMarker:null};draw()}}
 let krkTimer=setTimeout(krkExpire,600000);window.krkRefreshWeather=krkRefreshWeather;setInterval(krkRefreshWeather,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-krkLastRefresh>=300000)krkRefreshWeather()});
 `;
   html = patch(
@@ -443,12 +474,7 @@ let krkTimer=setTimeout(krkExpire,600000);window.krkRefreshWeather=krkRefreshWea
     `${refreshCode}}</script><!--zg-->`,
   );
 
-  const measured = locale === "pl" ? "Pomiar z" : "Measured at";
-  html = patch(
-    html,
-    `n?\`${measured} \${hh}\``,
-    `n?(KRK_OBS ? \`${measured} \${KRK_OBS}\` : '')`,
-  );
+  html = patch(html, "const obs=n?hh:''", "const obs=n&&KRK_OBS||''");
   html = patch(
     html,
     locale === "pl"
@@ -468,7 +494,11 @@ let krkTimer=setTimeout(krkExpire,600000);window.krkRefreshWeather=krkRefreshWea
   return decorateClaudeDocument(html, locale, options);
 }
 
+type PageEvent = WeatherEvent & { when: string; say: string };
+type HourLevels = { expected: number | null; possible: number | null; kind: Kind | null };
 export type ClaudeDocumentOptions = {
+  /** Ten-day chances, for spells after the 48-hour timeline. */
+  days?: DayChances | null;
   requested?: boolean;
   initialAt?: string | null;
   operation?: "arrival" | "departure";

@@ -70,13 +70,22 @@ test("Claude preview uses the existing current and forecast assessments, includi
       ["arr", "arrival"],
     ] as const) {
       const current = currentView(data, operation, locale, now);
-      assert.deepEqual(results[0][key], {
+      const said = ({ expected, possible, kind, ...rest }: Record<string, unknown>) => {
+        void expected; void possible; void kind;
+        return rest;
+      };
+      assert.deepEqual(said(results[0][key]), {
         level: current.level,
         message: current.message,
       });
       for (let i = 1; i < results.length; i++) {
         const p = shareForecastPeriod(data, iso(now + i * 3600000), now);
-        assert.deepEqual(results[i][key], passengerOutlook(p, operation, locale));
+        const outlook = passengerOutlook(p, operation, locale);
+        assert.deepEqual(said(results[i][key]), outlook);
+        // What is drawn: the level in the headline, and a worse one only as possible.
+        const expected = outlook.tone === "visibility" ? 1 : outlook.headline ?? outlook.level;
+        assert.equal(results[i][key].expected, expected);
+        assert.equal(results[i][key].possible, outlook.level !== null && outlook.level > (expected ?? 0) ? outlook.level : null);
       }
     }
     assert.equal(results.at(-1).dep.level, null);
@@ -180,10 +189,9 @@ test("shared links retain exact minutes and use the requested model assessment",
   const results = JSON.parse(html.match(/const KRK_RESULTS=(.*);\n/)![1]);
   assert.equal(rows[init.index][0], Date.parse(at));
   assert.equal(init.op, "arr");
-  assert.deepEqual(
-    results[init.index].arr,
-    passengerOutlook(shareForecastPeriod(data, at, now), "arrival", "pl"),
-  );
+  const { expected, possible, kind, ...said } = results[init.index].arr;
+  assert.deepEqual(said, passengerOutlook(shareForecastPeriod(data, at, now), "arrival", "pl"));
+  assert.deepEqual([expected, possible, kind], [said.headline ?? said.level, null, "fog"]);
   assert.match(html, /hm:q\.getHours\(\)/);
 });
 

@@ -1,9 +1,10 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { cached } from "@/lib/cache";
 import { claudeRoute } from "@/lib/claude-routes";
-import { appPage, fetchAppDays, type AppForecast } from "@/lib/weather/app-forecast";
+import { appPage, type AppForecast } from "@/lib/weather/app-forecast";
+import { recentDays } from "@/lib/weather/days";
 import { getPublicWeather } from "@/lib/weather/public-snapshot";
+import { warningsFor } from "@/lib/weather/imgw";
 import { airportReports } from "@/lib/weather/reports";
 
 export const runtime = "nodejs";
@@ -19,21 +20,17 @@ export async function GET(request: Request) {
       getPublicWeather(),
       readFile(join(process.cwd(), "prototypes", "claude", route.filename), "utf8"),
       readFile(join(process.cwd(), "public", "claude-preview", "grafika.js"), "utf8"),
-      cached("mosmix-days", fetchAppDays, 12 * 3600, 1800).catch((error) => {
-        console.error("Ten-day forecast unavailable", error);
-        return null;
-      }),
+      recentDays(),
     ]);
     const now = Date.now();
-    // Four runs a day. An old run must not be shown as a forecast.
-    const recent = days && now - Date.parse(days.data.issued) < 18 * 3600000 ? days.data : null;
     const body: AppForecast = {
       version: 1,
       generatedAt: new Date(now).toISOString(),
       observedAt: snapshot.observed?.at ?? null,
-      ...appPage(snapshot, now, locale, template, graphics),
-      days: recent && { from: recent.from, hours: recent.hours },
+      ...appPage(snapshot, now, locale, template, graphics, days),
+      days,
       reports: airportReports(snapshot, locale, now),
+      warnings: warningsFor(snapshot, locale, now),
     };
     return Response.json(body, {
       headers: {
