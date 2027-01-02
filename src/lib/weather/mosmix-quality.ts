@@ -10,6 +10,7 @@ import {
 import type { Observation } from "./model";
 import { forecastDiagnostics } from "./forecast-diagnostics";
 import { getSourceQuality } from "./source-quality";
+import { compareIcon, iconArchiveKey, iconAttemptsKey, type IconRun } from "./icon-comparison";
 
 const retention = 400 * 86400000;
 export async function getMosmixQuality(now = Date.now()) {
@@ -28,8 +29,9 @@ export async function getMosmixQuality(now = Date.now()) {
         available: false,
         ...forecastDiagnostics([], [], [], now),
       },
+      iconEu: { available: false, lastRecordedAt: null, runsLast24h: null, latestAttempt: null, horizons: compareIcon([], [], [], [], now) },
     };
-  const [last, count, obs, predictions, mosmix] = await Promise.allSettled([
+  const [last, count, obs, predictions, mosmix, icon, iconLast, iconCount, iconAttempt] = await Promise.allSettled([
     storage<string[]>("ZREVRANGE", collectionKey, 0, 0, "WITHSCORES"),
     storage<number>("ZCOUNT", collectionKey, now - 86400000, now),
     storage<string[]>(
@@ -45,6 +47,10 @@ export async function getMosmixQuality(now = Date.now()) {
       now - retention,
       "+inf",
     ),
+    storage<string[]>("ZRANGEBYSCORE", iconArchiveKey, now - retention, "+inf"),
+    storage<string[]>("ZREVRANGE", iconArchiveKey, 0, 0, "WITHSCORES"),
+    storage<number>("ZCOUNT", iconArchiveKey, now - 86400000, now),
+    storage<string[]>("ZREVRANGE", iconAttemptsKey, 0, 0),
   ]);
   let collection = unavailable;
   if (last.status === "fulfilled" && count.status === "fulfilled") {
@@ -63,6 +69,18 @@ export async function getMosmixQuality(now = Date.now()) {
     available: false,
     ...forecastDiagnostics([], [], [], now),
   };
+  const iconEu: { available: boolean; lastRecordedAt: string | null; runsLast24h: number | null; latestAttempt: { recordedAt: string; status: string; stage: string; issued: string | null; errorType: string | null } | null; horizons: ReturnType<typeof compareIcon> } = {
+    available: false, lastRecordedAt: null, runsLast24h: null, latestAttempt: null, horizons: compareIcon([], [], [], [], now),
+  };
+  if (iconAttempt.status === "fulfilled" && iconAttempt.value.length) {
+    try { iconEu.latestAttempt = JSON.parse(iconAttempt.value[0]); } catch { /* Leave unavailable. */ }
+  }
+  if (iconLast.status === "fulfilled" && iconCount.status === "fulfilled") {
+    const time = Number(iconLast.value[1]);
+    iconEu.available = icon.status === "fulfilled" && obs.status === "fulfilled" && predictions.status === "fulfilled" && mosmix.status === "fulfilled";
+    iconEu.lastRecordedAt = iconLast.value.length > 1 && Number.isFinite(time) ? new Date(time).toISOString() : null;
+    iconEu.runsLast24h = iconCount.value;
+  }
   if (
     obs.status === "fulfilled" &&
     predictions.status === "fulfilled" &&
@@ -87,7 +105,17 @@ export async function getMosmixQuality(now = Date.now()) {
           now,
         ),
       };
+      if (icon.status === "fulfilled" && iconEu.available) {
+        iconEu.horizons = compareIcon(
+          predictions.value.map((s) => JSON.parse(s) as ComparisonRecord),
+          icon.value.map((s) => JSON.parse(s) as IconRun),
+          mosmix.value.map((s) => JSON.parse(s) as MosmixArchive),
+          obs.value.map((s) => JSON.parse(s) as Observation),
+          now,
+        );
+      }
     } catch {
+      iconEu.available = false;
       /* One bad history record must not break the existing quality API. */
     }
   }
@@ -96,5 +124,6 @@ export async function getMosmixQuality(now = Date.now()) {
     mosmixComparison: comparison,
     sourceHealth: await getSourceQuality(now),
     forecastDiagnostics: diagnostics,
+    iconEu,
   };
 }

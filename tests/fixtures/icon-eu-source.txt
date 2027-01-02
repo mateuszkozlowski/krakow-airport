@@ -1,0 +1,5 @@
+DWD Open Data, ICON-EU native grid, run 2027-01-02 15:00 UTC, forecast +6 h.
+Source: Deutscher Wetterdienst, CC BY 4.0, https://opendata.dwd.de/weather/nwp/v1/m/icon-eu/
+Variables T_2M, TD_2M, WW. Grid UUID 832c1507fbc73eb384139890094d2c60.
+Independently decoded using ecCodes: cell 561473 at 50.08327293395996 N, 19.769636154174805 E:
+T_2M = 275.7064666748047 K; TD_2M = 272.3327941894531 K; WW = 3.

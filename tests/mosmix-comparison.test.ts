@@ -67,6 +67,7 @@ test("MOSMIX preserves raw 48-hour values and original acquisition and issue tim
   data.values.VV![1] = 542.3;
   data.values.wwM = data.time.map(() => 62.4);
   data.values.Nl = data.time.map(() => 73.2);
+  data.values.RRS1c![1] = 0.62;
   const result = archiveMosmix(data, fetched, fetched);
   assert.equal(result.issued, data.issued);
   assert.equal(result.fetchedAt, new Date(fetched).toISOString());
@@ -75,6 +76,7 @@ test("MOSMIX preserves raw 48-hour values and original acquisition and issue tim
   assert.equal(result.values.VV[0], 542.3);
   assert.equal(result.values.wwM[0], 62.4);
   assert.equal(result.values.Nl[0], 73.2);
+  assert.equal(result.values.RRS1c[0], 0.62);
   assert.deepEqual(Object.keys(result.values), [
     "VV",
     "VV10",
@@ -85,6 +87,8 @@ test("MOSMIX preserves raw 48-hour values and original acquisition and issue tim
     "Td",
     "FF",
     "DD",
+    "RRS1c",
+    "ww",
   ]);
   assert.throws(() => archiveMosmix(data, fetched + 1, fetched));
 });
@@ -116,6 +120,16 @@ test("only an explicit and unambiguous TAF probability is numeric", () => {
     comparisonRecord(s, stamp(0, 5)).forecasts.find((f) => f.lead === 6)?.taf,
     null,
   );
+});
+
+test("TAF snow alternatives are categorical, including PROB, with unknown kept unknown", () => {
+  const s = sample(), period = s.forecast.find((p) => p.start <= stamp(4) && p.end > stamp(4))!;
+  period.conditions.weather = [];
+  period.scenarios[0].conditions.weather = ["-SN"];
+  const forecast = comparisonRecord(s, stamp(0, 5)).forecasts.find((f) => f.lead === 3)!;
+  assert.equal(forecast.tafSnowPrevailing, false); assert.equal(forecast.tafSnowAny, true);
+  period.scenarios[0].conditions.weather = ["BLSN"];
+  assert.equal(comparisonRecord(s, stamp(0, 5)).forecasts.find((f) => f.lead === 3)!.tafSnowAny, null);
 });
 
 test("a collection exactly on the hour still starts before the forecast lead", () => {
@@ -317,4 +331,35 @@ test("failure of aviation archive does not block the collector or notifications"
   assert.equal(response.status, 200);
   assert.deepEqual((await response.json()).fogV2.failed, ["fog-v2"]);
   assert.deepEqual(calls, ["history", "mosmix", "aviation", "fog-v2", "push", "post"]);
+});
+
+test("ICON research failure happens after notifications and cannot stop them", async () => {
+  const calls: string[] = [];
+  const response = await runCollection({
+    getWeather: async () => sample(), collect: async () => {},
+    collectMosmix: async () => {}, archiveAviation: async () => {},
+    collectFogV2: async () => ({ predictions: 0, missing: [], failed: [] }),
+    sendNotifications: async () => { calls.push("push"); return { sent: 0, failed: 0, disabled: true, deferred: 0 }; },
+    publishWeather: async () => { calls.push("post"); return { enabled: false, published: false }; },
+    collectIconEu: async () => { calls.push("icon"); throw Error("fixture unavailable"); },
+  });
+  assert.equal(response.status, 200);
+  assert.deepEqual(calls, ["push", "post", "icon"]);
+});
+
+test("ICON research is skipped when the collector lacks safe remaining time", async () => {
+  const realNow = Date.now, start = realNow();
+  const calls: string[] = [];
+  Date.now = () => start;
+  try {
+    const response = await runCollection({
+      getWeather: async () => sample(), collect: async () => {},
+      collectMosmix: async () => {}, archiveAviation: async () => {},
+      collectFogV2: async () => ({ predictions: 0, missing: [], failed: [] }),
+      sendNotifications: async () => { calls.push("push"); Date.now = () => start + 30000; return { sent: 0, failed: 0, disabled: true, deferred: 0 }; },
+      publishWeather: async () => { calls.push("post"); return { enabled: false, published: false }; },
+      collectIconEu: async () => { calls.push("icon"); return { status: "saved", issued: "test" }; },
+    });
+    assert.equal(response.status, 200); assert.deepEqual(calls, ["push", "post"]);
+  } finally { Date.now = realNow; }
 });

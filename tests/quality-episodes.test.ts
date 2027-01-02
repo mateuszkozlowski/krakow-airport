@@ -44,7 +44,7 @@ test("the quality page shows four counts and never one accuracy percentage", () 
     assert.doesNotMatch(part, /%|undefined|NaN|null/);
     assert.ok(part.includes(locale === "pl" ? "zapowiedziała 2 z 3" : "2 of 3"));
     assert.ok(part.includes(locale === "pl" ? "Pomijam 1 godzinę" : "leave out 1 hour"));
-    assert.ok(part.includes(locale === "pl" ? "26 grudnia, 4:00–8:00" : "26 December, 4:00–8:00"));
+    assert.ok(part.includes(locale === "pl" ? "26 grudnia, 4:00–8:00" : "26 December, 4AM–8AM"));
   }
 });
 

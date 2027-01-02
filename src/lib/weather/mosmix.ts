@@ -165,8 +165,14 @@ export function mosmixPeriods(
       cavok: false,
       temperature,
       dewpoint: dew === null ? null : Math.round((dew - 273.15) * 10) / 10,
-      // One millimetre of water makes roughly one centimetre of fresh snow.
-      snowfallCm: at("RRS1c", i, 0, 100),
+      // RRS1c is water equivalent for the hour ENDING at its valid time,
+      // not snow depth. Associate the next hourly value with [start,start+1h).
+      // Do not guess missing or non-consecutive hours, or convert mm to cm.
+      snowfallCm: null,
+      solidPrecipitation:
+        Date.parse(data.time[i + 1] ?? "") === start + hour && at("RRS1c", i + 1, 0, 100) !== null
+          ? { from: new Date(start).toISOString(), to: new Date(start + hour).toISOString(), waterMm: at("RRS1c", i + 1, 0, 100)! }
+          : null,
       weather,
       wind: speed === null ? null : {
         direction: at("DD", i, 0, 360),
@@ -183,6 +189,7 @@ export function mosmixPeriods(
         // The chance is about fog only, not about the rain or snow of that hour.
         weather: [fogCode],
         snowfallCm: null,
+        solidPrecipitation: null,
       };
       scenarios.push({
         kind: "PROB",

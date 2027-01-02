@@ -6,6 +6,7 @@ import { archiveAviation } from "./aviation-archive";
 import { collectFogV2 } from "./fog-v2";
 import { sendNotifications } from "./notifications";
 import { publishWeather } from "@/lib/twitter";
+import { collectIconEu } from "./icon-archive";
 
 const dependencies = {
   getWeather,
@@ -15,8 +16,9 @@ const dependencies = {
   collectFogV2,
   sendNotifications,
   publishWeather,
+  collectIconEu,
 };
-export async function runCollection(deps: typeof dependencies = dependencies) {
+export async function runCollection(deps: Omit<typeof dependencies, "collectIconEu"> & { collectIconEu?: typeof collectIconEu } = dependencies) {
   try {
     const deadline = Date.now() + 45000;
     const snapshot = await deps.getWeather({ refreshMetar: true });
@@ -39,7 +41,13 @@ export async function runCollection(deps: typeof dependencies = dependencies) {
     });
     const notifications = await deps.sendNotifications(snapshot, deadline);
     const publication = await deps.publishWeather(snapshot);
-    const [, , fogV2] = await Promise.all([mosmix, aviation, research]);
+    // Slow experimental grid decoding begins only after notifications and
+    // publication. A provider failure must not block either existing task.
+    const icon = Date.now() < deadline - 20000 ? deps.collectIconEu?.().catch((error) => {
+      console.error("ICON-EU research collection failed", error);
+      return null;
+    }) : undefined;
+    const [, , fogV2] = await Promise.all([mosmix, aviation, research, icon]);
     return Response.json(
       { collected: true, notifications, publication, fogV2 },
       {

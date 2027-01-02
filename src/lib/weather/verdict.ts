@@ -36,7 +36,7 @@ const onDay = {
 export function until(at: number, now: number, locale: Locale) {
   const pl = locale === "pl";
   const [h, m] = part(at, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).split(":");
-  const clock = h === "00" && m === "00" ? (pl ? "północy" : "midnight") : `${+h}:${m}`;
+  const clock = h === "00" && m === "00" ? (pl ? "północy" : "midnight") : pl ? `${+h}:${m}` : `${+h % 12 || 12}${m === "00" ? "" : `:${m}`}${+h < 12 ? "AM" : "PM"}`;
   if (at - now < 18 * hour) return clock;
   // Midnight belongs to the evening that it ends.
   const day = clock === "północy" || clock === "midnight" ? at - hour : at;

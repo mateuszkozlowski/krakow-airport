@@ -42,6 +42,22 @@ const with_ = (changes: Partial<Record<string, (number | null)[]>>) => {
 const at = (periods: Period[], iso: string) =>
   periods.find((p) => p.start === iso)!;
 
+test("MOSMIX solid precipitation is water equivalent for the preceding hour, not snow depth", () => {
+  const data = parseMosmix(kml);
+  data.values.RRS1c![10] = 9;
+  data.values.RRS1c![11] = 1.2;
+  data.values.ww![10] = 71;
+  const period = at(mosmixPeriods(data, now, defaultConfig), "2026-12-27T20:00:00.000Z");
+  assert.deepEqual(period.conditions.solidPrecipitation, {
+    from: "2026-12-27T20:00:00.000Z", to: "2026-12-27T21:00:00.000Z", waterMm: 1.2,
+  });
+  assert.equal(period.conditions.snowfallCm, null);
+  assert.ok(!period.arrival.reasons.includes("heavySnow"));
+  assert.ok(period.arrival.reasons.includes("snow"));
+  data.time[11] = new Date(Date.parse(data.time[11]) + 3600000).toISOString();
+  assert.equal(at(mosmixPeriods(data, now, defaultConfig), "2026-12-27T20:00:00.000Z").conditions.solidPrecipitation, null);
+});
+
 function zip(text: string) {
   const body = deflateRawSync(Buffer.from(text, "latin1"));
   const local = Buffer.alloc(30), central = Buffer.alloc(46), end = Buffer.alloc(22);

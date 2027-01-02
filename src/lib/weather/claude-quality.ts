@@ -134,7 +134,9 @@ function forecasterResults(q: Quality, pl: boolean, now: number) {
   const episodes = q.episodes.map((e) => {
     // Each comparison describes a full hour, so the last one ends an hour later.
     const from = Date.parse(e.from), to = Date.parse(e.to) + 3600_000;
-    const clock = (at: number) => date(at, { hour: "numeric", minute: "2-digit" }).replace(/^0(?=\d)/, "");
+    const clock = (at: number) => pl
+      ? date(at, { hour: "numeric", minute: "2-digit" }).replace(/^0(?=\d)/, "")
+      : new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Warsaw", hour: "numeric", minute: "2-digit", hour12: true }).format(new Date(at)).replace(":00", "").replace(/\s+/g, "");
     const low = e.hits + e.misses;
     const text = !low
       ? pl ? `Fałszywy alarm. Najniższa widzialność to ${metres(e.lowest)}.` : `False alarm. The lowest visibility was ${metres(e.lowest)}.`
