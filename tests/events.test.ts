@@ -1,10 +1,41 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
 import { assess, configAt, defaultConfig } from "../src/lib/weather/engine";
 import { hazards, hourHazards, rows, saying, weatherEvents, when, whenLong, type EventHour } from "../src/lib/weather/events";
 import { passengerOutlook } from "../src/lib/weather/presentation";
 import type { Conditions, Operation, Scenario } from "../src/lib/weather/model";
+
+test("event controls keep both events and return to now on a second click or Escape", () => {
+  for (const template of ["nowa.html", "home.html"]) {
+    const html = readFileSync(new URL(`../prototypes/claude/${template}`, import.meta.url), "utf8");
+    const source = html.slice(html.indexOf("$('rows').onclick="), html.indexOf("/* minione zjawisko"));
+    const rows: { onclick?: (e: unknown) => void } = {};
+    const now = { parentNode: { classList: { add() {}, remove() {} } } };
+    const events = [{ start: 1, end: 2, peak: 1, name: "Fog" }, { start: 2, end: 3, peak: 2, name: "Wind" }];
+    let keydown: (e: { key: string }) => void = () => {};
+    const context = {
+      $: (id: string) => id === "rows" ? rows : id === "nw" ? now : { focus() {} },
+      sel: null, cur: 0, op: "arr", N: 3, H: [{ t: 0 }, { t: 1 }, { t: 2 }], KRK_NEXT: { arr: events },
+      draw() {}, history: { replaceState() {} }, location: { pathname: "/" },
+      document: { querySelector: () => null }, setTimeout() {},
+      addEventListener: (_: string, handler: typeof keydown) => { keydown = handler; },
+    };
+    runInNewContext(source, context);
+    const click = (event: typeof events[number]) => rows.onclick!({ target: { closest: () => ({ classList: { contains: () => false }, dataset: { e: String(event.start), n: event.name } }) } });
+    click(events[0]);
+    assert.equal(context.cur, 1);
+    click(events[1]);
+    assert.equal(context.cur, 2);
+    assert.equal(events.length, 2);
+    click(events[1]);
+    assert.equal(context.cur, 0);
+    click(events[0]);
+    keydown({ key: "Escape" });
+    assert.equal(context.cur, 0);
+  }
+});
 
 const hour = 3600000;
 const clear: Conditions = { visibility: 9999, ceiling: null, wind: { direction: 250, speed: 5, gust: null, variable: false }, weather: [], temperature: 5, dewpoint: 1, rvr: [], cavok: true };
