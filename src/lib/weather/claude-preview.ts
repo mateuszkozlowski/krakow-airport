@@ -231,7 +231,7 @@ export function renderClaudePreview(
       };
     });
     events[op] = weatherEvents(hours, operation, locale, now, options.days ?? null)
-      .map((e) => ({ ...e, when: when(e, now, locale), say: saying(e, now, locale) }));
+      .map((e) => ({ ...e, when: when(e, now, locale, true), say: saying(e, now, locale, true) }));
   }
   if (
     options.requested &&
@@ -365,7 +365,7 @@ export function renderClaudePreview(
   html = patch(
     html,
     /const D=\[[^\n]*;\n/,
-    `const D=${safeJson(data)};\nconst KRK_RESULTS=${safeJson(results.map((r, i) => ({ dep: { ...r.dep, ...levels.dep[i] }, arr: { ...r.arr, ...levels.arr[i] } })))};\nconst KRK_INITIAL=${safeJson({ index: initial, op: initialOp })};\nlet KRK_OBS=${safeJson(dep.fresh && dep.observedAt ? new Intl.DateTimeFormat(locale === "pl" ? "pl-PL" : "en-GB", { timeZone: "Europe/Warsaw", hour: "numeric", minute: "2-digit" }).format(new Date(dep.observedAt)).replace(/^0(?=\d)/, "") : null)};\n`,
+    `const D=${safeJson(data)};\nconst KRK_RESULTS=${safeJson(results.map((r, i) => ({ dep: { ...r.dep, ...levels.dep[i] }, arr: { ...r.arr, ...levels.arr[i] } })))};\nconst KRK_INITIAL=${safeJson({ index: initial, op: initialOp })};\nlet KRK_OBS=${safeJson(dep.fresh && dep.observedAt ? new Intl.DateTimeFormat(locale === "pl" ? "pl-PL" : "en-US", { timeZone: "Europe/Warsaw", hour: "numeric", minute: "2-digit", hour12: locale === "en" }).format(new Date(dep.observedAt)).replace(/^0(?=\d)/, "") : null)};\n`,
   );
   html = patch(
     html,
@@ -395,7 +395,7 @@ export function renderClaudePreview(
   html = patch(
     html,
     "h:q.getHours(),d:q.getDate()",
-    "h:q.getHours(),hm:q.getHours()+':'+String(q.getMinutes()).padStart(2,'0'),d:q.getDate()",
+    locale === "en" ? "h:q.getHours(),hm:us(q.getHours(),q.getMinutes()),d:q.getDate()" : "h:q.getHours(),hm:q.getHours()+':'+String(q.getMinutes()).padStart(2,'0'),d:q.getDate()",
   );
   html = patch(html, "hh=x.h+':00'", "hh=x.hm");
   html = patch(html, /H\[cur\]\.h\+':00'/g, "H[cur].hm");
@@ -456,7 +456,7 @@ async function krkRefreshWeather(){
   const response=await fetch(u,{cache:'no-store',signal:AbortSignal.timeout(15000)});if(!response.ok)throw Error('weather');const body=await response.text();
   const raw=body.match(/^const D=([^\n]*);$/m),res=body.match(/^const KRK_RESULTS=([^\n]*);$/m),obs=body.match(/^let KRK_OBS=([^\n]*);$/m),ins=body.match(/^let KRK_INSIGHTS=([^\n]*);$/m),say=body.match(/^let KRK_NOW=([^\n]*);$/m),rep=body.match(/^let KRK_REPORTS=([^\n]*);$/m),nxt=body.match(/^let KRK_NEXT=([^\n]*);$/m),war=body.match(/^let KRK_WARN=([^\n]*);$/m);if(!raw||!res||!obs||!ins||!say||!rep||!nxt||!war)throw Error('weather');
   const rows=JSON.parse(raw[1]),scores=JSON.parse(res[1]),insights=JSON.parse(ins[1]);if(!insights||typeof insights!=='object')throw Error('weather');if(!Array.isArray(rows)||rows.length!==scores.length||rows.length<1)throw Error('weather');
-  const next=rows.map(([t,src,ens,d,a,c,sc],i)=>{const q=new Date(new Date(t).toLocaleString('en-US',{timeZone:'Europe/Warsaw'}));return{t,src,ens,h:q.getHours(),hm:q.getHours()+':'+String(q.getMinutes()).padStart(2,'0'),d:q.getDate(),w:q.getDay(),c:cond(c),dep:ev(d),arr:ev(a),sc:sc.map(([k,p,c,d,a])=>({k,p,c:cond(c),dep:ev(d),arr:ev(a)})),model:scores[i]}});
+  const next=rows.map(([t,src,ens,d,a,c,sc],i)=>{const q=new Date(new Date(t).toLocaleString('en-US',{timeZone:'Europe/Warsaw'}));return{t,src,ens,h:q.getHours(),hm:document.documentElement.lang==='en'?us(q.getHours(),q.getMinutes()):q.getHours()+':'+String(q.getMinutes()).padStart(2,'0'),d:q.getDate(),w:q.getDay(),c:cond(c),dep:ev(d),arr:ev(a),sc:sc.map(([k,p,c,d,a])=>({k,p,c:cond(c),dep:ev(d),arr:ev(a)})),model:scores[i]}});
   if(krkHeld)await new Promise(done=>krkHeld=done);
   const selected=cur?H[cur].t:null;H.splice(0,H.length,...next);N=H.length;KRK_OBS=JSON.parse(obs[1]);KRK_INSIGHTS=insights;KRK_NOW=JSON.parse(say[1]);KRK_REPORTS=JSON.parse(rep[1]);KRK_NEXT=JSON.parse(nxt[1]);KRK_WARN=JSON.parse(war[1]);showReports();if($('imgw').open)showWarnings();const found=selected===null?0:H.findIndex((x,i)=>i>0&&x.t===selected);cur=found<0?0:found;
   /* The same spell in the new data: one in progress starts a little later each time. */

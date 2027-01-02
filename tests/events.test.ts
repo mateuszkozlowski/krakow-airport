@@ -166,3 +166,16 @@ test("a calm headline never comes with an expected hazard", () => {
   // A short spell counts as expected up to level 3, as in the headline.
   assert.deepEqual([x.level, x.expected, h.outlook.headline], [4, 3, 3]);
 });
+
+test("website event times are explicit in Polish and use the US clock in English", () => {
+  const now = local(2, 12);
+  const event = { i: 1, start: local(3, 3), end: local(3, 9) };
+  assert.equal(when(event, now, "pl", true), "Jutro 3:00–9:00");
+  assert.equal(when(event, now, "en", true), "Tomorrow 3AM–9AM");
+  assert.equal(when({ ...event, start: local(3, 0), end: local(3, 12) }, now, "en", true), "Tomorrow 12AM–12PM");
+  assert.equal(when({ ...event, start: local(3, 3) + 5 * 60000 }, now, "en", true), "Tomorrow 3:05AM–9AM");
+  assert.equal(when(event, now, "en"), "Tomorrow 3–9", "the existing app event contract remains unchanged");
+  const across = { i: 1, start: local(3, 0), end: local(5, 7) };
+  assert.equal(when(across, now, "pl", true), "Nd. 0:00 do wt. 7:00");
+  assert.equal(when(across, now, "en", true), "Sun 12AM to Tue 7AM");
+});

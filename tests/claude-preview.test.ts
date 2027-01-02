@@ -311,7 +311,7 @@ test("fog and ILS guides publish the figures from the reproducible analysis", ()
     assert.match(html, /Iowa Environmental Mesonet/);
     assert.equal(facts.episodesOverHour.nightMedianEnd, 7.5);
     assert.equal(facts.episodesOverHour.nightP90End, 10.5);
-    assert.match(html, locale === "pl" ? /do 7:30, a w dziewięciu na dziesięć do 10:30/ : /by 7:30 half the time, and by 10:30 nine times out of ten/);
+    assert.match(html, locale === "pl" ? /do 7:30, a w dziewięciu na dziesięć do 10:30/ : /by 7:30AM half the time, and by 10:30AM nine times out of ten/);
     assert.match(html, locale === "pl" ? /43,5 godziny/ : /43\.5 hours/);
   }
   for (const [locale, file, path] of [

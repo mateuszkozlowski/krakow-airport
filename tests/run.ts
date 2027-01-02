@@ -59,3 +59,6 @@ import "./research-export.test";
 import "./runway-lighting.test";
 
 import "./decision-audit.test";
+import "./icon-grib.test";
+import "./icon-archive.test";
+import "./icon-comparison.test";

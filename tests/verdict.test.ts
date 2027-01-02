@@ -38,13 +38,13 @@ const say = (c: Conditions, list: VerdictHour[], locale: Locale = "pl", extra: P
 test("calm hours end where the first worse hour starts", () => {
   const list = hours((i) => (i >= 6 && i < 9 ? mist : clear));
   assert.equal(say(clear, list)!.headline, "Spokojnie do 7:00");
-  assert.equal(say(clear, list, "en")!.headline, "Good conditions until 7:00");
+  assert.equal(say(clear, list, "en")!.headline, "Good conditions until 7AM");
   assert.equal(say(clear, list)!.level, 1);
 });
 
 test("a window that ends for lack of data says at least", () => {
   assert.equal(say(clear, hours((i) => (i < 10 ? clear : null)))!.headline, "Spokojnie co najmniej do 11:00");
-  assert.equal(say(clear, hours((i) => (i < 10 ? clear : null)), "en")!.headline, "Good conditions until at least 11:00");
+  assert.equal(say(clear, hours((i) => (i < 10 ? clear : null)), "en")!.headline, "Good conditions until at least 11AM");
   assert.equal(say(clear, hours((i) => (i < 2 ? clear : null)))!.headline, "Pogoda teraz nie przeszkadza");
   assert.equal(say(clear, hours(() => clear))!.headline, "Spokojnie dziś i jutro");
 });

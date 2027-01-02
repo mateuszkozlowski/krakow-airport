@@ -14,6 +14,8 @@ const fields = [
   "Td",
   "FF",
   "DD",
+  "RRS1c",
+  "ww",
 ] as const;
 
 export function archiveMosmix(

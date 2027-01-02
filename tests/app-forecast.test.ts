@@ -42,7 +42,7 @@ for (const [locale, file, fog, fine] of [
     assert.match(hours[1].arr[2], fog);
     assert.match(hours[10].arr[2], fine);
     assert.equal(hours[10].arr[0], 1);
-    assert.match(say.arr!.headline, locale === "pl" ? /^Gęsta mgła do 18:00$/ : /^Dense fog until 18:00$/);
+    assert.match(say.arr!.headline, locale === "pl" ? /^Gęsta mgła do 18:00$/ : /^Dense fog until 6PM$/);
     assert.equal(say.arr!.level, 4);
     // App 1.5 takes hours[i] and drops what has already begun, so a spell in progress stays out of its list.
     assert.deepEqual(say.arr!.next, events.arr);

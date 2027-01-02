@@ -54,6 +54,8 @@ async function source(
         "Td",
         "FF",
         "DD",
+        "RRS1c",
+        "ww",
       ];
       return {
         available: true,

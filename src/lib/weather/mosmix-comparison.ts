@@ -1,5 +1,6 @@
 import type { Observation, Period, Snapshot } from "./model";
 import { verificationIndex } from "./verification";
+import { snowStatus } from "./snow-status";
 
 const hour = 3600000;
 export const comparisonLeads = [3, 6, 12, 24] as const;
@@ -23,6 +24,8 @@ export type ComparisonRecord = {
     taf: number | null;
     tafPrevailing?: boolean | null;
     tafAny?: boolean | null;
+    tafSnowPrevailing?: boolean | null;
+    tafSnowAny?: boolean | null;
   }[];
 };
 
@@ -107,6 +110,11 @@ export function comparisonRecord(
             ? null
             : period.conditions.visibility < 1000 ||
               period.scenarios.some((s) => s.conditions.visibility! < 1000),
+        tafSnowPrevailing: period ? snowStatus(period.conditions.weather) : null,
+        tafSnowAny: period ? (() => {
+          const parts = [snowStatus(period.conditions.weather), ...period.scenarios.map((s) => snowStatus(s.conditions.weather))];
+          return parts.includes(true) ? true : parts.includes(null) ? null : false;
+        })() : null,
       };
     }),
   };

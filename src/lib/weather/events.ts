@@ -239,34 +239,37 @@ function shape(e: Spell, now: number) {
 }
 const clock = (t: { h: number; m: number }) =>
   `${t.h}:${String(t.m).padStart(2, "0")}`;
+const usClock = (t: { h: number; m: number }) => `${t.h % 12 || 12}${t.m ? `:${String(t.m).padStart(2, "0")}` : ""}${t.h < 12 ? "AM" : "PM"}`;
 const bare = (t: { h: number; m: number }, end = false) => `${end && !t.h && !t.m ? 24 : t.h}${t.m ? `:${String(t.m).padStart(2, "0")}` : ""}`;
 
 /** "Jutro 1–9": the first column of a row. The same cases as in the app, see tests/fixtures/when.json. */
-export function when(e: Spell, now: number, locale: Locale): string {
+export function when(e: Spell, now: number, locale: Locale, display = false): string {
   const pl = locale === "pl";
   const { n, a, z, last, crosses, ahead, night, long } = shape(e, now);
   const small = (w: number) => (pl ? short.pl[w].toLowerCase() : short.en[w]);
+  const time = (t: { h: number; m: number }, end = false) => display ? (pl ? clock(t) : usClock(t)) : bare(t, end);
   const midnight = !z.h && !z.m;
   if (e.start <= now) {
-    const hourText = midnight ? (pl ? "północy" : "midnight") : clock(z);
+    const hourText = midnight ? (pl ? "północy" : "midnight") : display && !pl ? usClock(z) : clock(z);
     return `${pl ? "do" : "until"} ${long ? `${small(last.week)} ` : ""}${hourText}`;
   }
   const S = short[locale];
   if (e.i < 0) return crosses ? `${S[a.week]}/${small(last.week)}` : S[a.week];
   // Someone still awake after midnight may take "tomorrow" for the day after they sleep.
   const day = ahead === 0 ? (pl ? "Dziś" : "Today") : ahead === 1 && n.h >= 4 ? (pl ? "Jutro" : "Tomorrow") : S[a.week];
-  const range = `${bare(a)}–${bare(z, true)}`;
+  const range = `${time(a)}–${time(z, true)}`;
   if (!crosses) return `${day} ${range}`;
   if (night) return ahead === 0 ? `${pl ? "Noc" : "Tonight"} ${range}` : `${S[a.week]}/${small(last.week)} ${range}`;
-  return `${ahead === 0 ? day : S[a.week]} ${bare(a)} ${pl ? "do" : "to"} ${small(last.week)} ${bare(z, true)}`;
+  return `${ahead === 0 ? day : S[a.week]} ${time(a)} ${pl ? "do" : "to"} ${small(last.week)} ${time(z, true)}`;
 }
 
 /** "w nocy z soboty na niedzielę, od 22:00 do 6:00": the same after a tap. */
-export function whenLong(e: Spell, now: number, locale: Locale): string {
+export function whenLong(e: Spell, now: number, locale: Locale, display = false): string {
   const pl = locale === "pl";
   const { n, a, z, last, crosses, ahead, night } = shape(e, now);
   const midnight = !z.h && !z.m;
-  const A = clock(a), Z = midnight ? (pl ? "północy" : "midnight") : clock(z);
+  const time = display && !pl ? usClock : clock;
+  const A = time(a), Z = midnight ? (pl ? "północy" : "midnight") : time(z);
   if (e.start <= now) {
     if (n.date === last.date) return pl ? `do ${Z}` : `until ${Z}`;
     return pl ? `do ${full.of[last.week]}, ${Z}` : `until ${Z} on ${full.en[last.week]}`;
@@ -285,12 +288,12 @@ export function whenLong(e: Spell, now: number, locale: Locale): string {
 }
 
 /** The sentence under the big number, or about the weather itself when nothing is left to chance. */
-export function saying(e: Spell & Pick<WeatherEvent, "name" | "of" | "percent">, now: number, locale: Locale): string {
+export function saying(e: Spell & Pick<WeatherEvent, "name" | "of" | "percent">, now: number, locale: Locale, display = false): string {
   const pl = locale === "pl";
   const { a, z, crosses } = shape(e, now);
-  if (e.percent === null) return `${e.name}, ${whenLong(e, now, locale)}`;
+  if (e.percent === null) return `${e.name}, ${whenLong(e, now, locale, display)}`;
   const time = e.start > now && e.i >= 0 && !crosses && (z.h || z.m)
-    ? pl ? `między ${clock(a)} a ${clock(z)}` : `between ${clock(a)} and ${clock(z)}`
-    : whenLong(e, now, locale);
+    ? pl ? `między ${clock(a)} a ${clock(z)}` : `between ${display ? usClock(a) : clock(a)} and ${display ? usClock(z) : clock(z)}`
+    : whenLong(e, now, locale, display);
   return pl ? `szans na ${e.of} ${time}` : `chance of ${e.of} ${time}`;
 }

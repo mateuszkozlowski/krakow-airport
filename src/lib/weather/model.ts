@@ -27,6 +27,8 @@ export interface Conditions {
   cavok: boolean;
   windShear?: boolean;
   snowfallCm?: number | null;
+  /** Forecast solid-precipitation water equivalent over the original hour. */
+  solidPrecipitation?: { from: string; to: string; waterMm: number } | null;
   cape?: number | null;
   /** Effective cloud cover in per cent; only the DWD forecast provides it. */
   cloudCover?: number | null;
