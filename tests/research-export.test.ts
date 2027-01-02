@@ -48,7 +48,7 @@ test("read-only research export writes all pages, timestamps and a matching dige
     assert.equal(lines[3].key,"krk:v2:decision-audit");assert.equal(lines[3].value.encoding,"gzip+base64");assert.equal(lines[3].decodedDecision.details.reason,"missing");
     const summary=JSON.parse(first.output);assert.equal(summary.sha256,createHash("sha256").update(bytes).digest("hex"));
     assert.deepEqual(new Set(calls),new Set(["ZREVRANGE","ZRANGEBYSCORE"]));
-    for (const key of ["krk:v2:fog-inputs", "krk:v2:fog-local", "krk:v2:fog-v2-predictions", "krk:v2:fog-v2-collection", "krk:v2:decision-audit", "krk:v2:icon-eu-runs", "krk:v2:icon-eu-attempts"]) assert.ok(keys.has(key));
+    for (const key of ["krk:v2:fog-inputs", "krk:v2:fog-local", "krk:v2:fog-v2-predictions", "krk:v2:fog-v2-collection", "krk:v2:decision-audit", "krk:v2:icon-eu-runs", "krk:v2:icon-eu-attempts", "krk:v2:winter-precip-research"]) assert.ok(keys.has(key));
     const second=await run();assert.notEqual(second.code,0);assert.deepEqual(await readFile(file),bytes);
   } finally {server.close();await rm(dir,{recursive:true,force:true});}
 });

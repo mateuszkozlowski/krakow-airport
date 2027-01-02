@@ -260,6 +260,7 @@ test("collector saves inputs, reuses earlier SYNOP and survives one provider fai
   const once = new Set<string>();
   let offset = 0;
   let localWorks = false;
+  let winterFails = false;
   globalThis.fetch = (async (input, init) => {
     const url = String(input);
     if (url.includes("/api/data/synop")) return Response.json(synopIds.map((id) => row(id, offset)));
@@ -272,6 +273,8 @@ test("collector saves inputs, reuses earlier SYNOP and survives one provider fai
     assert.equal(url, "https://fog-storage.test");
     const c = JSON.parse(String(init!.body)) as (string | number)[];
     commands.push(c);
+    if (winterFails && c[0] === "EVAL" && c[4] === "krk:v2:winter-precip-research")
+      return new Response("failed", { status: 503 });
     let result: unknown = 1;
     if (c[0] === "ZADD") sets.set(String(c[1]), [...(sets.get(String(c[1])) ?? []), [Number(c[2]), String(c[3])]]);
     if (c[0] === "ZRANGEBYSCORE") result = (sets.get(String(c[1])) ?? []).map((e) => e[1]);
@@ -324,6 +327,11 @@ test("collector saves inputs, reuses earlier SYNOP and survives one provider fai
       assert.ok(!commands.some((c) => ["EXPIRE", "ZREMRANGEBYSCORE", "DEL"].includes(String(c[0])) && c[1] === key));
     }
     assert.ok(commands.filter((c) => c[0] === "EVAL").every((c) => !String(c[1]).includes("'EX'")));
+    winterFails = true;
+    const stillWorks = await collectFogV2(snapshot);
+    assert.equal(stillWorks.predictions, 2, "winter storage failure does not stop fog collection");
+    const failedAudit = JSON.parse(gunzipSync(Buffer.from(JSON.parse(sets.get("krk:v2:decision-audit")!.at(-1)![1]).data, "base64")).toString());
+    assert.equal(failedAudit.details.winter.status, "failed");
   } finally {
     globalThis.fetch = originalFetch;
     for (const [i, name] of ["UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN"].entries())

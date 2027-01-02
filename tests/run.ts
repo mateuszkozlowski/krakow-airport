@@ -62,3 +62,5 @@ import "./decision-audit.test";
 import "./icon-grib.test";
 import "./icon-archive.test";
 import "./icon-comparison.test";
+
+import "./winter-research.test";

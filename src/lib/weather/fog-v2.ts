@@ -5,6 +5,7 @@ import artifact6h from "./artifacts/fog-6h-v2.json";
 import { shadowPrediction, type ShadowPrediction } from "./fog-shadow";
 import { extraFeatures } from "./fog-v2-features";
 import { fetchFogInputs, type FogInputs } from "./fog-v2-inputs";
+import { collectWinterEvidence } from "./winter-archive";
 import type { Observation, Snapshot } from "./model";
 import { explicitTafProbability } from "./mosmix-comparison";
 import { researchFeatures } from "./research-features";
@@ -180,6 +181,15 @@ export async function collectFogV2(snapshot: Snapshot) {
   const failureContext: Record<string, unknown> = {};
   try {
     const inputs = await fetchFogInputs();
+    // Reuse the same IMGW request. A failure in the experimental archive does
+    // not block the established fog research or any passenger notification.
+    const winter = await collectWinterEvidence(snapshot, inputs)
+      .then((result) => ({ status: result.stored ? "stored" : "duplicate", id: result.id, errorType: null }))
+      .catch((error: unknown) => {
+        console.error("Winter precipitation research failed", error);
+        return { status: "failed", id: null, errorType: error instanceof Error ? error.name : "UnknownError" };
+      });
+    failureContext.winter = winter;
     stage = "archive_inputs";
     failureContext.inputs = inputs;
     const now = Date.parse(inputs.recordedAt);
@@ -233,6 +243,7 @@ export async function collectFogV2(snapshot: Snapshot) {
     await saveDecisionAudit("fog-v2", inputs.recordedAt, snapshot, {
       inputs: { recordedAt: inputs.recordedAt, near: inputs.near, synop: [...synop.values()], local: inputs.local, failed: inputs.failed },
       v1Comparison: v1 ? { status: "predicted", prediction: v1 } : { status: "skipped", reasons: v1SkipReasons(snapshot, inputs.recordedAt) },
+      winter,
       decisions: attempts.map((attempt) => attempt.status === "predicted"
         ? { ...attempt, stored: stored[attempt.modelId] ?? false }
         : attempt),
