@@ -26,6 +26,7 @@ import "./runway-appearance.test";
 
 import "./claude-preview.test";
 import "./app-forecast.test";
+import "./events.test";
 
 import "./grafika-source.test";
 import "./precipitation-descriptions.test";

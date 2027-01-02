@@ -45,13 +45,13 @@ test("calm hours end where the first worse hour starts", () => {
 test("a window that ends for lack of data says at least", () => {
   assert.equal(say(clear, hours((i) => (i < 10 ? clear : null)))!.headline, "Spokojnie co najmniej do 11:00");
   assert.equal(say(clear, hours((i) => (i < 10 ? clear : null)), "en")!.headline, "Good conditions until at least 11:00");
-  assert.equal(say(clear, hours((i) => (i < 2 ? clear : null)))!.headline, "Teraz spokojnie");
+  assert.equal(say(clear, hours((i) => (i < 2 ? clear : null)))!.headline, "Pogoda teraz nie przeszkadza");
   assert.equal(say(clear, hours(() => clear))!.headline, "Spokojnie dziś i jutro");
 });
 
 test("trouble within an hour is not hidden behind a calm window", () => {
   const v = say(clear, hours((i) => (i < 4 ? fog : clear)))!;
-  assert.equal(v.headline, "Teraz spokojnie");
+  assert.equal(v.headline, "Pogoda teraz nie przeszkadza");
   assert.equal(v.from, top + hour);
 });
 

@@ -43,44 +43,31 @@ for (const [path, host, label] of [
   }
 });
 
-test("fog guidance starts hidden and points to the existing localized guide", () => {
-  for (const [path, destination] of [["/pl", "/pl/mgla-balice"], ["/en", "/en/fog-at-krakow-airport"]] as const) {
+test("the guide button starts hidden and the end of the timeline points to the app", () => {
+  for (const [path, guide, app] of [["/pl", "/pl/mgla-balice", "/pl/aplikacja"], ["/en", "/en/fog-at-krakow-airport", "/en/android-app"]] as const) {
     const html = page(path);
-    assert.ok(html.includes(`id="fog-help" href="${destination}" hidden`));
-    assert.ok(html.includes("$('fog-help').hidden=!guide"));
+    assert.ok(html.includes(`id="go" href="${guide}" hidden`));
+    assert.ok(html.includes(`id="fog-help" href="${app}?z=os" hidden`));
   }
 });
 
-test("contextual weather links follow the selected assessment and preserve fog and delay priority", () => {
-  for (const [file, locale] of [["nowa", "pl"], ["home", "en"]] as const) {
+test("the guide under a spell follows what it is", () => {
+  for (const [file, locale, guides] of [
+    ["nowa", "pl", { fog: ["Jak mgła wpływa na loty", "mgla-balice"], weather: ["Burza, śnieg i wiatr a loty", "burza-snieg-wiatr"], delay: ["Co robić przy opóźnieniu", "opozniony-lot"] }],
+    ["home", "en", { fog: ["How fog affects flights", "fog-at-krakow-airport"], weather: ["Storms, snow, wind and flights", "storms-snow-wind-flights"], delay: ["What to do about a delay", "delayed-flight"] }],
+  ] as const) {
     const source = readFileSync(`prototypes/claude/${file}.html`, "utf8");
-    const definition = source.match(/^const guideFor=.*$/m)?.[0];
+    const definition = source.match(/^const guideOf=.*$/m)?.[0];
     assert.ok(definition, file);
-    const guideFor = runInNewContext(`${definition}\nguideFor`) as (x: unknown, r: unknown, v: unknown, op: string) => string | null;
-    const assessment = (level: number, reasons: string[] = []) => ({ level, reasons });
-    const point = (weather: string[], reasons: string[], level = 2, scenarios: unknown[] = []) => ({
-      c: { weather }, arr: assessment(level, reasons), dep: assessment(level, reasons), sc: scenarios,
-    });
-    for (const reason of ["thunderstorm", "hail", "squall", "snow", "heavySnow", "freezingRain", "crosswind", "variableWind", "strongWind", "windShear"]) {
-      for (const op of ["arr", "dep"]) {
-        for (const level of [2, 3, 4])
-          assert.equal(guideFor(point([], [reason], level), { l: level }, null, op), "weather", `${locale} ${op} ${reason} level ${level}`);
-        assert.equal(guideFor(point(["FG"], [reason]), { l: 2 }, null, op), "fog", `${locale} fog before ${reason}`);
-        assert.equal(guideFor(point([], [reason], 1), { l: 1 }, null, op), null, `${locale} level 1 ${reason}`);
-      }
-    }
-    assert.equal(guideFor(point(["FG"], ["reducedVisibility"]), { l: 2 }, null, "arr"), "fog");
-    assert.equal(guideFor(point([], []), { l: 2 }, { level: 2, name: null }, "arr"), "delay");
-    assert.equal(guideFor(point(["FG"], ["snow"]), { l: 2 }, { level: 2, name: null }, "arr"), "delay");
-    assert.equal(guideFor(point([], ["lowCeiling"], 3), { l: 3 }, null, "arr"), null);
-    assert.equal(guideFor(point(["SN"], ["lowCeiling"], 3), { l: 3 }, null, "arr"), null);
-    assert.equal(guideFor(point([], ["reducedVisibility"]), { l: 2 }, null, "arr"), null);
-    const scenario = { c: { weather: ["TS"] }, arr: assessment(3, ["thunderstorm"]), dep: assessment(3, ["thunderstorm"]) };
-    assert.equal(guideFor(point([], [], 1, [scenario]), { l: 3 }, null, "arr"), "weather");
-    assert.equal(guideFor(point([], ["lowCeiling"], 3, [{ ...scenario, arr: assessment(1, ["thunderstorm"]) }]), { l: 3 }, null, "arr"), null);
+    const guideOf = runInNewContext(`${definition}\nguideOf`) as (kind: string | null) => [string, string];
+    const check = (kind: string | null, [text, page]: readonly [string, string]) =>
+      assert.deepEqual([...guideOf(kind)], [text, `${page}.html`], `${locale} ${kind}`);
+    check("fog", guides.fog);
+    for (const kind of ["storm", "snow", "wind", "ice", "rain"]) check(kind, guides.weather);
+    check(null, guides.delay);
+    // Links in the script are published with the public addresses.
     const html = page(`/${locale}`);
-    assert.ok(html.includes(locale === "pl" ? "Co zrobić przy burzy, śniegu lub wietrze ↗" : "What to do in storms, snow or wind ↗"));
-    assert.ok(html.includes(locale === "pl" ? "/pl/burza-snieg-wiatr" : "/en/storms-snow-wind-flights"));
+    for (const [text, path] of Object.values(guides)) assert.ok(html.includes(`['${text}','/${locale}/${path}']`), `${locale} ${path}`);
   }
 });
 

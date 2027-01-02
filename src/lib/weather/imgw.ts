@@ -11,6 +11,8 @@ export type WeatherWarning = {
   degree: 1 | 2 | 3;
   from: string;
   to: string;
+  /** The warning in full, exactly as IMGW-PIB wrote it. */
+  text?: string;
 };
 type RawWarning = {
   nazwa_zdarzenia?: unknown;
@@ -18,6 +20,7 @@ type RawWarning = {
   obowiazuje_od?: unknown;
   obowiazuje_do?: unknown;
   teryt?: unknown;
+  tresc?: unknown;
 };
 
 // Only events that can affect a flight or the way to the airport. Frost, heat
@@ -42,6 +45,7 @@ export function parseWarnings(data: unknown): WeatherWarning[] {
         from: local(w.obowiazuje_od),
         to: local(w.obowiazuje_do),
       };
+      if (typeof w.tresc === "string" && w.tresc.trim()) warning.text = w.tresc.trim();
       const key = JSON.stringify(warning);
       if (seen.has(key) || Date.parse(warning.to) <= Date.parse(warning.from)) return [];
       seen.add(key);
@@ -77,14 +81,19 @@ const english: [RegExp, string][] = [
   [/wiatr/i, "strong wind"],
 ];
 
-/** The most serious warning in the next 48 hours. */
-export function currentWarning(
+/** Warnings of the next 48 hours, the most serious first, with names in the language of the reader. */
+export function warningsFor(
   snapshot: Pick<Snapshot, "warnings">,
+  locale: Locale,
   now: number,
-): WeatherWarning | null {
+): (WeatherWarning & { text: string })[] {
   return (snapshot.warnings ?? [])
     .filter((w) => Date.parse(w.to) > now && Date.parse(w.from) < now + 48 * 3600000)
-    .sort((a, b) => b.degree - a.degree || Date.parse(a.from) - Date.parse(b.from))[0] ?? null;
+    .sort((a, b) => b.degree - a.degree || Date.parse(a.from) - Date.parse(b.from))
+    .map((w) => {
+      const name = locale === "pl" ? w.event : (english.find(([re]) => re.test(w.event))?.[1] ?? "severe weather");
+      return { ...w, event: name[0].toLocaleUpperCase(locale) + name.slice(1), text: w.text ?? "" };
+    });
 }
 
 const threats: [RegExp, string, string][] = [
@@ -120,43 +129,4 @@ export function warningHeadline(
   return locale === "pl"
     ? `IMGW ostrzega przed ${threat[1]}`
     : `Polish weather service warns of ${threat[2]}`;
-}
-
-/** The most serious warning in the next 48 hours, as one line of text. */
-export function warningLine(
-  snapshot: Pick<Snapshot, "warnings">,
-  locale: Locale,
-  now: number,
-): string | null {
-  const current = currentWarning(snapshot, now);
-  if (!current) return null;
-  const pl = locale === "pl";
-  const date = (ms: number) =>
-    new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Warsaw" }).format(new Date(ms));
-  const hour = (ms: number) =>
-    new Intl.DateTimeFormat(pl ? "pl-PL" : "en-GB", {
-      timeZone: "Europe/Warsaw", hour: "numeric", minute: "2-digit",
-    }).format(new Date(ms));
-  const day = (ms: number) => {
-    if (date(ms) === date(now)) return pl ? "dziś" : "today";
-    if (date(ms) === date(now + 24 * 3600000)) return pl ? "jutro" : "tomorrow";
-    return new Intl.DateTimeFormat(pl ? "pl-PL" : "en-GB", {
-      timeZone: "Europe/Warsaw", day: "numeric", month: "short",
-    }).format(new Date(ms));
-  };
-  const from = Date.parse(current.from), to = Date.parse(current.to);
-  const same = date(from) === date(to);
-  const event = pl
-    ? current.event.toLocaleLowerCase("pl")
-    : (english.find(([re]) => re.test(current.event))?.[1] ?? "severe weather");
-  const end = (reference: number) =>
-    date(to) === date(reference) ? hour(to) : `${hour(to)} ${day(to)}`;
-  const period = from <= now
-    ? `${pl ? "do" : "until"} ${end(now)}`
-    : pl
-      ? `${day(from)} od ${hour(from)} do ${same ? hour(to) : end(from)}`
-      : `${day(from)} from ${hour(from)} to ${same ? hour(to) : end(from)}`;
-  return pl
-    ? `Ostrzeżenie IMGW ${current.degree}. stopnia: ${event}, ${period}`
-    : `IMGW level ${current.degree} warning: ${event}, ${period}`;
 }

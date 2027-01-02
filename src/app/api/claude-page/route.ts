@@ -5,6 +5,7 @@ import {
   decorateClaudeDocument,
   renderClaudePreview,
 } from "@/lib/weather/claude-preview";
+import { recentDays } from "@/lib/weather/days";
 import { getPublicWeather } from "@/lib/weather/public-snapshot";
 import { getQuality } from "@/lib/weather/history";
 import { applyLiveQuality } from "@/lib/weather/claude-quality";
@@ -62,13 +63,15 @@ export async function GET(request: Request) {
       at: url.searchParams.get("at") ?? undefined,
       operation: url.searchParams.get("operation") ?? undefined,
     });
+    const [snapshot, days] = await Promise.all([getPublicWeather(), recentDays()]);
     html = renderClaudePreview(
-      await getPublicWeather(),
+      snapshot,
       Date.now(),
       route.locale,
       template,
       {
         ...options,
+        days,
         requested: selection.requested,
         initialAt: selection.at,
         operation: selection.operation,

@@ -2,11 +2,33 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { deflateRawSync } from "node:zlib";
+import { runInNewContext } from "node:vm";
 import { assess, configAt, defaultConfig } from "../src/lib/weather/engine";
-import { parseWarnings, warningLine } from "../src/lib/weather/imgw";
+import { parseWarnings, warningsFor } from "../src/lib/weather/imgw";
 import type { Conditions, Period } from "../src/lib/weather/model";
 import { mosmixPeriods, parseMosmix, unzipSingle } from "../src/lib/weather/mosmix";
 import { passengerOutlook } from "../src/lib/weather/presentation";
+
+test("warning rows escape external warning names in text and attributes", () => {
+  for (const template of ["nowa.html", "home.html"]) {
+    const html = readFileSync(new URL(`../prototypes/claude/${template}`, import.meta.url), "utf8");
+    const source = html.slice(html.indexOf("function list(){"), html.indexOf("const guideOf="));
+    const row = { innerHTML: "", contains: () => false, removeAttribute: () => {} };
+    const hero = { style: { setProperty: () => {} } };
+    const go = { hidden: false };
+    const context = {
+      warned: () => [{ event: 'Mgła" onmouseover="alert(1)<img>', degree: 2 }],
+      coming: () => [], sel: null, rowsKey: "", document: { activeElement: null },
+      $: (id: string) => id === "rows" ? row : id === "hero" ? hero : go,
+      low: (s: string) => s.toLowerCase(), until: () => "now", svg: () => "",
+      IC: { warn: "", next: "" },
+      esc: (s: string) => String(s).replace(/[&<>\"]/g, (c) => `&#${c.charCodeAt(0)};`),
+    };
+    runInNewContext(`${source}\nlist();`, context);
+    assert.doesNotMatch(row.innerHTML, /onmouseover="|<img>/);
+    assert.match(row.innerHTML, /&#34; onmouseover=&#34;alert\(1\)&#60;img&#62;/);
+  }
+});
 
 const kml = readFileSync(new URL("./fixtures/mosmix-12566.kml", import.meta.url), "latin1");
 const now = new Date("2026-12-27T11:20:00Z");
@@ -99,13 +121,12 @@ test("IMGW warnings: district, relevant events, local time", () => {
     from: "2026-12-27T17:00:00.000Z", to: "2026-12-28T09:00:00.000Z",
   }]);
   assert.deepEqual(parseWarnings({ message: "brak" }), []);
-  const line = (iso: string, locale: "pl" | "en" = "pl") =>
-    warningLine({ warnings: list }, locale, Date.parse(iso));
-  assert.equal(line("2026-12-27T11:20:00Z"), "Ostrzeżenie IMGW 1. stopnia: oblodzenie, dziś od 18:00 do 10:00 jutro");
-  assert.equal(line("2026-12-28T06:00:00Z"), "Ostrzeżenie IMGW 1. stopnia: oblodzenie, do 10:00");
-  assert.equal(line("2026-12-27T11:20:00Z", "en"), "IMGW level 1 warning: icy surfaces, today from 18:00 to 10:00 tomorrow");
-  assert.equal(line("2026-12-28T09:00:00Z"), null);
-  assert.equal(warningLine({}, "pl", Date.now()), null);
+  const at = (iso: string, locale: "pl" | "en" = "pl") => warningsFor({ warnings: list }, locale, Date.parse(iso));
+  assert.equal(at("2026-12-27T11:20:00Z")[0].event, "Oblodzenie");
+  assert.equal(at("2026-12-27T11:20:00Z", "en")[0].event, "Icy surfaces");
+  // An expired warning is gone at once.
+  assert.deepEqual(at("2026-12-28T09:00:00Z"), []);
+  assert.deepEqual(warningsFor({}, "pl", Date.now()), []);
 });
 
 test("category II limits apply by forecast hour, from 21 January 2027", () => {
@@ -122,4 +143,11 @@ test("category II limits apply by forecast hour, from 21 January 2027", () => {
   assert.equal(level(after, 9999, 100), 3);
   assert.equal(level(after, 9999, 99), 4);
   assert.equal(level(after, 400, null, { ...defaultConfig, cat2From: "off" }), 4);
+});
+
+test("IMGW warnings keep their full text and the worst one comes first", () => {
+  const text = "  Prognozuje się  zamarzanie mokrej nawierzchni dróg i chodników. Ślisko! ";
+  const list = parseWarnings([warning({ tresc: text }), warning({ nazwa_zdarzenia: "Gęsta mgła", stopien: "2", tresc: 5 })]);
+  const shown = warningsFor({ warnings: list }, "en", Date.parse("2026-12-27T11:20:00Z"));
+  assert.deepEqual(shown.map((w) => [w.event, w.degree, w.text]), [["Dense fog", 2, ""], ["Icy surfaces", 1, text.trim()]]);
 });

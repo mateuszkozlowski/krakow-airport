@@ -74,7 +74,8 @@ export async function saveDecisionAudit(
     taf: snapshot.taf,
     ensemble: snapshot.ensemble,
     fogSignal: snapshot.fogSignal,
-    warnings: snapshot.warnings ?? [],
+    // The text of a warning is only for the screen.
+    warnings: (snapshot.warnings ?? []).map(({ event, degree, from, to }) => ({ event, degree, from, to })),
   };
   const snapshotSha256 = createHash("sha256").update(JSON.stringify(fullWeather)).digest("hex");
   const weather = phase === "weather-and-v1" ? fullWeather : {
