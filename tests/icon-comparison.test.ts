@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { compareIcon, type IconRun } from "../src/lib/weather/icon-comparison";
 import type { ComparisonRecord, MosmixArchive } from "../src/lib/weather/mosmix-comparison";
+import { wmoSnow } from "../src/lib/weather/snow-status";
 import { observation } from "../src/lib/weather/parse";
 const target = "2026-12-27T12:00:00.000Z";
 const row: ComparisonRecord = { recordedAt: "2026-12-27T08:30:00.000Z", observedAt: null, observedVisibility: null, tafIssueAt: null, tafFetchedAt: null, forecasts: [{lead:3,target,taf:null}] };
@@ -41,4 +42,11 @@ test("snow scores only snow observed at the airport, not drifting snow or invent
   assert.equal(paired.samples,1); assert.equal(paired.taf.hits,1); assert.equal(paired.icon.hits,1); assert.equal(paired.mosmix.misses,1);
   const blowing = observation("EPKK 271200Z 09003KT 4000 BLSN BKN004 04/02 Q1015", target);
   assert.equal(compareIcon([row],[icon],[snowMosmix],[blowing],later)[0].snowObserved.samples,0);
+});
+
+test("thunderstorm and hail codes do not prove snow is absent", () => {
+  assert.equal(wmoSnow(95), null);
+  assert.equal(wmoSnow(89), null);
+  assert.equal(wmoSnow(75), true);
+  assert.equal(wmoSnow(63), false);
 });
